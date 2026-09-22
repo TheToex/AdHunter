@@ -1,0 +1,19 @@
+# غیرفعال کردن نمایش فایل‌های داخل پوشه
+Options -Indexes
+
+# مسدود کردن دسترسی مستقیم به فایل‌های مخفی
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+# مسدود کردن دسترسی مستقیم به فایل‌های مهم وب‌پنل
+<FilesMatch "^(auth\.php|docker-compose\.yml)$">
+    Require all denied
+</FilesMatch>
+
+# تنظیم هدرهای امنیتی
+<IfModule mod_headers.c>
+    Header set X-XSS-Protection "1; mode=block"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

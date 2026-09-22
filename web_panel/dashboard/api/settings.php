@@ -1,0 +1,111 @@
+<?php
+session_start();
+ini_set('display_errors', 0);
+error_reporting(0);
+header('Content-Type: application/json');
+
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+    exit;
+}
+
+$action = $_GET['action'] ?? '';
+$cookie_file = __DIR__ . '/../../../crawler/Divar_Crawler/divar_cookies.json';
+
+if ($action === 'get_divar_token') {
+    if (file_exists($cookie_file)) {
+        $content = file_get_contents($cookie_file);
+        $data = json_decode($content, true);
+        if ($data && isset($data['token'])) {
+            $token = $data['token'];
+            $masked = substr($token, 0, 15) . '••••••••••' . substr($token, -5);
+            echo json_encode(["status" => "success", "token" => $masked]);
+            exit;
+        }
+    }
+    echo json_encode(["status" => "error", "message" => "Token not found"]);
+    exit;
+}
+
+if ($action === 'save_divar_token') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    
+    if (isset($data['token']) && !empty($data['token'])) {
+        $cookies_dict = ["token" => $data['token']];
+        $dir = dirname($cookie_file);
+        if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+        @file_put_contents($cookie_file, json_encode($cookies_dict, JSON_PRETTY_PRINT));
+        echo json_encode(["status" => "success"]);
+        exit;
+    }
+    echo json_encode(["status" => "error", "message" => "Invalid token"]);
+    exit;
+}
+
+if ($action === 'request_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = $data['phone'] ?? '';
+    
+    if(!$phone) {
+        echo json_encode(["status" => "error", "message" => "شماره موبایل نامعتبر است"]);
+        exit;
+    }
+
+    $ch = curl_init('https://api.divar.ir/v5/auth/authenticate');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    
+    $resData = json_decode($response, true);
+    if ($httpcode == 200 && isset($resData['authenticate_response'])) {
+        echo json_encode(["status" => "success"]);
+    } else {
+        echo json_encode(["status" => "error", "message" => "خطا در ارسال پیامک از سمت دیوار"]);
+    }
+    exit;
+}
+
+if ($action === 'verify_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = $data['phone'] ?? '';
+    $code = $data['code'] ?? '';
+    
+    if(!$phone || !$code) {
+        echo json_encode(["status" => "error", "message" => "اطلاعات ناقص است"]);
+        exit;
+    }
+
+    $ch = curl_init('https://api.divar.ir/v5/auth/confirm');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone, "code" => $code]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    
+    $resData = json_decode($response, true);
+    
+    if ($httpcode == 200 && isset($resData['token'])) {
+        $token = $resData['token'];
+        $cookies_dict = ["token" => $token];
+        $dir = dirname($cookie_file);
+        if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+        @file_put_contents($cookie_file, json_encode($cookies_dict, JSON_PRETTY_PRINT));
+        echo json_encode(["status" => "success"]);
+    } else {
+        $msg = "کد تایید اشتباه است یا منقضی شده";
+        if(isset($resData['message'])) $msg = $resData['message'];
+        echo json_encode(["status" => "error", "message" => $msg]);
+    }
+    exit;
+}
+
+echo json_encode(["status" => "error", "message" => "Invalid action"]);

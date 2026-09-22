@@ -1,0 +1,404 @@
+
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Simorix AdHunter</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <!-- Icons -->
+  <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
+    <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
+  <!-- Charts -->
+  <script src="assets/vendor/js/apexcharts.min.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="assets/logo.svg" width="45" height="45" alt="Logo">
+    </div>
+    <div class="nav-item active" onclick="switchView('view-dashboard', this)"><i class="ph ph-house"></i></div>
+    <div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i></div>
+    <div class="nav-item"><i class="ph ph-file-text"></i></div>
+    
+    <div style="flex: 1;"></div>
+    <div class="nav-item" onclick="switchView('view-settings', this)"><i class="ph ph-gear"></i></div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="search-bar">
+        <i class="ph ph-magnifying-glass"></i>
+        <input type="text" placeholder="جستجو...">
+      </div>
+      <div class="top-actions">
+        <div class="icon-btn"><i class="ph ph-bell"></i></div>
+        <div style="position: relative;" id="profile-dropdown-container">
+          <div class="icon-btn" onclick="toggleProfileMenu()"><i class="ph ph-user"></i></div>
+          
+          <div id="profile-menu" class="dropdown-menu" style="position: absolute; left: 0; top: 120%; background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; width: 200px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; flex-direction: column; gap: 5px; backdrop-filter: blur(10px);">
+            
+            <div class="profile-menu-item" onclick="alert('اشتراک شما: فعال (نسخه پایه)')">
+              <i class="ph ph-crown" style="font-size: 16px;"></i> وضعیت اشتراک
+            </div>
+            
+            <div class="profile-menu-item" onclick="openPasswordModal()">
+              <i class="ph ph-key" style="font-size: 16px;"></i> تغییر رمز عبور
+            </div>
+            
+            <div class="profile-menu-item" onclick="alert('ارتباط با پشتیبانی تلگرام: @simorix')">
+              <i class="ph ph-headset" style="font-size: 16px;"></i> پشتیبانی
+            </div>
+            
+            <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 5px 0;"></div>
+            
+            <div class="profile-menu-item" style="color: #ff4d4f;" onclick="window.location.href='/logout.php'">
+              <i class="ph ph-sign-out" style="font-size: 16px;"></i> خروج از حساب
+            </div>
+            
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Dashboard Grid -->
+    <div id="view-dashboard" class="page-view active">
+      <div class="dashboard-grid">
+      
+      <!-- 1 -->
+      <div class="card">
+        <div class="card-title">وضعیت کلی داده‌ها</div>
+        <div class="chart-container" id="chart1"></div>
+      </div>
+
+      <!-- 2 -->
+      <div class="card">
+        <div class="card-title">داده‌های اخیر</div>
+        <div class="chart-container" id="chart2"></div>
+      </div>
+
+      <!-- 3 -->
+      <div class="card">
+        <div class="card-title">تحلیل زمانی</div>
+        <div class="chart-container" id="chart3"></div>
+      </div>
+
+      <!-- 4 -->
+      <div class="card">
+        <div class="card-title">تعداد کاربران</div>
+        <div class="chart-container" id="chart4"></div>
+      </div>
+
+      <!-- 5. Control Center replacing Contact -->
+      <div class="card center-glow">
+        <div class="card-title" style="text-align: center; color: var(--accent); font-size: 16px;">مرکز فرماندهی اَد هانتر</div>
+        <div class="control-center">
+          <button class="glow-btn" onclick="startCrawler()">اجرای کرالر دیوار</button>
+          <button class="glow-btn outline" onclick="startSender()">اجرای ارسال پیام‌ها</button>
+          <div id="status-msg" class="status-text">سیستم آماده به کار...</div>
+        </div>
+      </div>
+
+      <!-- 6 -->
+      <div class="card">
+        <div class="card-title">ترافیک ورودی/خروجی</div>
+        <div class="chart-container" id="chart6"></div>
+      </div>
+
+      <!-- 7 -->
+      <div class="card">
+        <div class="card-title">منابع مصرفی</div>
+        <div class="progress-list">
+          <div class="progress-item">
+            <span class="p-label">فشار پردازنده</span>
+            <div class="bar-bg"><div class="bar-fill" style="width: 54%"></div></div>
+            <span class="p-val">54.3%</span>
+          </div>
+          <div class="progress-item">
+            <span class="p-label">کرالر دیوار</span>
+            <div class="bar-bg"><div class="bar-fill" style="width: 18%"></div></div>
+            <span class="p-val">18.5%</span>
+          </div>
+          <div class="progress-item">
+            <span class="p-label">پایگاه داده</span>
+            <div class="bar-bg"><div class="bar-fill" style="width: 16%"></div></div>
+            <span class="p-val">16.2%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8 -->
+      <div class="card">
+        <div class="card-title">خطاهای اخیر سیستم</div>
+        <div class="chart-container" id="chart8"></div>
+      </div>
+
+      <!-- 9 -->
+      <div class="card">
+        <div class="card-title">وضعیت سرویس‌ها</div>
+        <div class="chart-container" id="chart9"></div>
+      </div>
+
+    </div>
+      </div> <!-- close view-dashboard -->
+    
+        <!-- Crawler Page View -->
+    <div id="view-crawler" class="page-view" style="display: none; height: 100%;">
+      <div style="display: flex; height: 100%; gap: 20px;">
+        
+        <!-- Inner Sidebar -->
+        <div class="card" style="width: 250px; flex-shrink: 0; padding: 20px;">
+          <h3 class="noselect" style="margin-top: 0; margin-bottom: 20px; font-size: 16px; color: var(--accent);">منوی کرالر</h3>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کرال جدید</div>
+            <div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کرال‌های در حال انجام</div>
+            <div class="inner-nav-item" onclick="switchCrawlerTab('all-crawls', this)">همه کرال‌ها</div>
+          </div>
+        </div>
+        
+        <!-- Crawler Main Area -->
+        <div class="card" style="flex: 1; display: flex; flex-direction: column; overflow-y: auto;">
+          
+          <!-- Tab: New Crawl -->
+          <div id="tab-new-crawl" style="display: flex; flex-direction: column; height: 100%;">
+            
+            <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; margin-top: 30px;">
+              
+              <div style="text-align: center; margin-bottom: 40px;">
+                <h2 class="noselect" style="color: var(--accent); font-size: 24px; font-weight: bold; margin-bottom: 10px;">ابزار کاوش هوشمند</h2>
+                <p style="color: var(--text-muted); font-size: 14px;">برای شروع، پلتفرم و کلیدواژه مورد نظر خود را جستجو کنید</p>
+              </div>
+
+              <div style="background: rgba(18, 23, 33, 0.8); border: 1px solid var(--card-border); padding: 40px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,240,255,0.05); width: 100%; max-width: 500px; backdrop-filter: blur(10px);">
+                
+                <div style="margin-bottom: 25px;">
+                  <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">پلتفرم هدف:</label>
+                  <div style="position: relative;">
+                    <i class="ph ph-target" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+                    <select class="custom-select" id="crawler-platform" autocomplete="off" onchange="showCrawlerForm()" style="padding-right: 45px;">
+                      <option value="" disabled selected hidden>انتخاب کنید</option>
+                      <option value="divar">دیوار (Divar)</option>
+                    </select>
+                  </div>
+                </div>
+                
+                <div id="divar-form" style="display: none;">
+                  <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">کلیدواژه جستجو:</label>
+                  <div style="position: relative;">
+                    <i class="ph ph-magnifying-glass" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+                    <input type="text" id="divar-keyword" class="custom-input" autocomplete="off" placeholder="مثلاً: خودرو، لپ‌تاپ..." style="padding-right: 45px;">
+                  </div>
+                  <button class="glow-btn" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;" onclick="startDivarCrawler()">
+                    <i class="ph ph-rocket-launch" style="font-size: 20px;"></i>
+                    شروع عملیات کرال
+                  </button>
+                </div>
+
+              </div>
+            </div>
+            
+            </div>
+          
+          <!-- Tab: All Crawls -->
+          <div id="tab-all-crawls" style="display: none;">
+            <h3 class="noselect" style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">لیست همه کرال‌ها</h3>
+            <p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>
+          </div>
+
+          <!-- Tab: Running Crawls -->
+          <div id="tab-running-crawls" style="display: none; height: 100%;">
+            <div style="display: flex; height: 100%; gap: 20px;">
+              
+              <!-- Active Tasks List -->
+              <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;">
+                <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px;">
+                  <i class="ph ph-spinner-gap" style="color: var(--accent); font-size: 18px; animation: spin 2s linear infinite;"></i>
+                  <h3 class="noselect" style="margin: 0; font-size: 14px;">تسک‌های فعال</h3>
+                </div>
+                <div id="active-tasks-list" style="display: flex; flex-direction: column; gap: 10px;">
+                  <p id="no-tasks-msg" style="color: var(--text-muted); font-size: 13px; text-align: center; margin: 20px 0;">هیچ پردازشی فعال نیست.</p>
+                  <!-- Tasks will be injected here via JS -->
+                </div>
+              </div>
+              
+              <!-- Terminal Logs -->
+              <div style="flex: 1; display: flex; flex-direction: column;">
+                <h3 class="noselect" style="margin-top: 0; font-size: 15px; margin-bottom: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+                  <i class="ph ph-terminal-window"></i>
+                  لاگ‌های زنده: <span id="current-task-name" style="color: white; font-weight: normal; margin-right: 5px;">هیچکدام</span>
+                </h3>
+                <div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; height: auto;">
+                  <div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>
+                </div>
+              </div>
+              
+            </div>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  
+      <!-- view-settings -->
+      <div id="view-settings" class="page-view" style="display: none; height: 100%;">
+        <div style="display: flex; height: 100%; gap: 20px;">
+          
+          <!-- Settings Inner Sidebar -->
+          <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px;">
+              <i class="ph ph-gear" style="color: var(--accent); font-size: 22px;"></i>
+              <h3 class="noselect" style="margin: 0; font-size: 16px;">تنظیمات سیستم</h3>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="inner-nav-item active" id="nav-settings-sessions">نشست‌ها (Sessions)</div>
+              <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">مدیریت پروکسی‌ها (به زودی)</div>
+              <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">تنظیمات دیتابیس (به زودی)</div>
+            </div>
+          </div>
+          
+          <!-- Settings Main Area -->
+          <div style="flex: 1; display: flex; flex-direction: column; overflow-y: auto;">
+            <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+              <i class="ph ph-key"></i>
+              مدیریت نشست‌های فعال (Authentication)
+            </h3>
+            
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
+              برای اتصال سیستم به پلتفرم‌های مختلف (مثل دیوار، شیپور و...) وضعیت نشست آن‌ها را بررسی کرده و در صورت نیاز توکن جدید ثبت کنید.
+            </p>
+            
+            <!-- Services Grid -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+              
+              <!-- Divar Card -->
+              <div style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;" id="card-divar">
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+                      <i class="ph ph-target" style="font-size: 24px; color: var(--accent);"></i>
+                    </div>
+                    <div>
+                      <h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">دیوار (Divar)</h4>
+                      <div id="badge-divar" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Action Area -->
+                <div id="divar-session-action">
+                   <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px; background: rgba(255,255,255,0.05);" onclick="checkDivarSessionUI()">بررسی وضعیت نشست دیوار</button>
+                </div>
+                
+                <!-- Input Form (Hidden by default) -->
+                <div id="divar-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                   
+                   <!-- Auto Login (SMS) -->
+                   <div id="divar-auto-login">
+                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال خودکار به دیوار، شماره موبایل خود را وارد کنید تا کد تایید ارسال شود:</p>
+                     
+                     <div id="divar-phone-step">
+                       <input type="text" id="input-divar-phone" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" placeholder="مثلاً 09123456789" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px;" onclick="requestDivarCode()">ارسال کد تایید پیامکی</button>
+                     </div>
+                     
+                     <div id="divar-code-step" style="display: none;">
+                       <input type="text" id="input-divar-code" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" placeholder="کد 6 رقمی پیامک شده" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px;" onclick="verifyDivarCode()">تایید و اتصال به دیوار</button>
+                       <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;" onclick="resetDivarAuth()">تغییر شماره / تلاش مجدد</button>
+                     </div>
+                   </div>
+                   
+                   <div style="text-align: center; margin: 15px 0;">
+                     <span style="font-size: 11px; color: rgba(255,255,255,0.2);">──────── یا ────────</span>
+                   </div>
+                   
+                   <!-- Manual Login -->
+                   <div id="divar-manual-login">
+                     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">در صورت بروز مشکل در پیامک، توکن (Token) خود را مستقیماً وارد کنید:</p>
+                     <input type="text" id="input-divar-token" class="custom-input" style="width: 100%; font-size: 12px; padding: 10px; margin-bottom: 10px; direction: ltr; font-family: monospace;" placeholder="eyJhGciOiJIUzI1Ni..." autocomplete="off">
+                     <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="saveDivarTokenUI()">ثبت توکن دستی</button>
+                   </div>
+                   
+                </div>
+                
+              </div>
+              
+              <!-- Placeholder for future sites -->
+              <div style="background: rgba(18, 23, 33, 0.3); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 25px; display: flex; align-items: center; justify-content: center; opacity: 0.5;">
+                <div style="text-align: center;">
+                  <i class="ph ph-plus" style="font-size: 24px; color: var(--text-muted); margin-bottom: 10px;"></i>
+                  <div style="font-size: 13px; color: var(--text-muted);">پلتفرم‌های جدید (به زودی)</div>
+                </div>
+              </div>
+
+            </div>
+            
+          </div>
+          
+        </div>
+      </div>
+  </main>
+
+  <script src="assets/script.js"></script>
+
+    <!-- Custom Alert Modal -->
+  <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
+    
+    <div style="background: linear-gradient(145deg, rgba(20, 25, 40, 0.9), rgba(10, 15, 25, 0.9)); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 20px; width: 90%; max-width: 380px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.1), inset 0 0 20px rgba(0, 240, 255, 0.02); overflow: hidden; animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+      
+      <!-- Header (Top Left LTR) -->
+      <div style="direction: ltr; background: rgba(0, 0, 0, 0.3); padding: 12px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; align-items: center; gap: 10px;">
+        <i class="ph ph-shield-check" style="color: var(--accent); font-size: 18px;"></i>
+        <h3 class="noselect" style="margin: 0; color: #fff; font-size: 13px; font-family: 'Courier New', Courier, monospace; letter-spacing: 1px; font-weight: bold;">SIMORIX ADHUNTER</h3>
+      </div>
+      
+      <!-- Body -->
+      <div style="padding: 40px 25px; color: #e2e8f0; font-size: 15px; line-height: 1.8; text-align: center; direction: rtl;" id="custom-alert-msg">
+      </div>
+      
+      <!-- Footer (Full width button) -->
+      <div style="padding: 0 20px 20px 20px;">
+        <button class="glow-btn" style="width: 100%; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: bold; display: flex; justify-content: center; align-items: center; gap: 8px;" onclick="closeCustomAlert()">
+          متوجه شدم
+        </button>
+      </div>
+      
+    </div>
+  </div>
+  </div>
+
+
+  <!-- Password Change Modal -->
+  <div id="password-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 style="margin-top: 0; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-key" style="color: var(--accent); font-size: 24px;"></i> تغییر رمز عبور
+      </h3>
+      
+      <div style="margin-bottom: 15px;">
+        <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">رمز عبور فعلی</label>
+        <input type="password" id="input-curr-pwd" class="custom-input" style="width: 100%; direction: ltr;">
+      </div>
+      
+      <div style="margin-bottom: 25px;">
+        <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">رمز عبور جدید</label>
+        <input type="password" id="input-new-pwd" class="custom-input" style="width: 100%; direction: ltr;">
+      </div>
+      
+      <div style="display: flex; gap: 15px; margin-top: 10px;">
+        <button class="glow-btn" style="flex: 1;" onclick="submitPasswordChange(this)">ذخیره تغییرات</button>
+        <button class="glow-btn outline" style="flex: 1;" onclick="closePasswordModal()">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>
+
