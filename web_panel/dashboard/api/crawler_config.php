@@ -1,0 +1,57 @@
+<?php
+session_start();
+ini_set('display_errors', 0);
+error_reporting(0);
+header('Content-Type: application/json');
+
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    echo json_encode(["status" => "error", "message" => "Unauthorized"]);
+    exit;
+}
+
+$action = $_GET['action'] ?? '';
+$divar_config_file = __DIR__ . '/../../../crawler/Divar_Crawler/crawler_settings.json';
+
+if ($action === 'get') {
+    $platform = $_GET['platform'] ?? '';
+    if ($platform === 'divar') {
+        if (file_exists($divar_config_file)) {
+            $content = file_get_contents($divar_config_file);
+            echo $content ? $content : json_encode([]);
+        } else {
+            echo json_encode(["REQUEST_DELAY_SECONDS" => 1.5]); // defaults
+        }
+    } else {
+        echo json_encode(["status" => "error", "message" => "Unknown platform"]);
+    }
+    exit;
+}
+
+if ($action === 'save') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        echo json_encode(["status" => "error", "message" => "POST req required"]);
+        exit;
+    }
+    $platform = $_GET['platform'] ?? '';
+    if ($platform === 'divar') {
+        $input = file_get_contents('php://input');
+        $data = json_decode($input, true);
+        
+        $current = [];
+        if (file_exists($divar_config_file)) {
+            $current = json_decode(file_get_contents($divar_config_file), true) ?: [];
+        }
+        
+        if (isset($data['delay'])) {
+            $current['REQUEST_DELAY_SECONDS'] = floatval($data['delay']);
+        }
+        
+        $dir = dirname($divar_config_file);
+        @mkdir($dir, 0777, true);
+        @file_put_contents($divar_config_file, json_encode($current, JSON_PRETTY_PRINT));
+        echo json_encode(["status" => "success", "message" => "تنظیمات با موفقیت ذخیره شد."]);
+    } else {
+        echo json_encode(["status" => "error", "message" => "Unknown platform"]);
+    }
+    exit;
+}

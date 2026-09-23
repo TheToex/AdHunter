@@ -4,7 +4,7 @@ session_set_cookie_params(86400);
 session_start();
 
 if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
-    header("Location: /dashboard/index.html");
+    header("Location: /dashboard/index.php");
     exit();
 }
 
@@ -26,7 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['username'] = $username;
         $_SESSION['last_activity'] = time();
         setcookie(session_name(), session_id(), time() + 86400, "/");
-        header("Location: /dashboard/index.html");
+        header("Location: /dashboard/index.php");
         exit();
     } else {
         $error = "نام کاربری یا رمز عبور اشتباه است!";

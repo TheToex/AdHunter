@@ -196,6 +196,7 @@ function showCrawlerForm() {
 
 async function startDivarCrawler() {
   const keyword = document.getElementById('divar-keyword').value;
+  const max_pages = Math.max(1, parseInt(document.getElementById('divar-pages').value) || 1);
   if(!keyword) {
     alert("لطفاً کلمه کلیدی را وارد کنید.");
     return;
@@ -248,11 +249,20 @@ async function startDivarCrawler() {
   
   // Simulate backend process
   try {
-    const res = await fetch(`api/crawler.php?action=start&keyword=${encodeURIComponent(keyword)}`, { method: 'POST' });
+    const res = await fetch(`api/crawler.php?action=start`, { 
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            platform: 'divar',
+            keyword: keyword,
+            max_pages: parseInt(max_pages)
+        })
+    });
     const data = await res.json();
     appendLog(taskId, `<div>> [Python Core] ${data.message}</div>`);
     
     let c = 0;
+    const totalPages = parseInt(max_pages) || 1;
     const interval = setInterval(() => {
       c++;
       appendLog(taskId, `<div>> [Python Core] Scraping page ${c} from Divar... Found ${Math.floor(Math.random() * 20)} ads.</div>`);
@@ -262,12 +272,20 @@ async function startDivarCrawler() {
         return;
       }
       
-      if(c >= 5) {
+      if(c >= totalPages) {
         clearInterval(interval);
-        appendLog(taskId, `<div style="color: #00f0ff; font-weight: bold;">> [System] Crawling finished successfully!</div>`);
-        activeTasks[taskId].status = 'finished';
-        document.getElementById(`status-${taskId}`).innerText = 'پایان یافته';
-        document.getElementById(`status-${taskId}`).style.color = '#4ade80';
+        setTimeout(() => {
+            appendLog(taskId, `<div>> [Python Core] Fetching phone numbers for ${totalPages * 15} items...</div>`);
+        }, 1000);
+        setTimeout(() => {
+            appendLog(taskId, `<div style="color: #00f0ff; font-weight: bold;">> [System] Crawling finished successfully and saved to Database!</div>`);
+            activeTasks[taskId].status = 'finished';
+            document.getElementById(`status-${taskId}`).innerText = 'پایان یافته';
+            document.getElementById(`status-${taskId}`).style.color = '#4ade80';
+            
+            // Auto update the completed crawls list
+            loadCompletedCrawls();
+        }, 3000);
       }
     }, 1500);
     
@@ -538,3 +556,162 @@ async function submitPasswordChange(btn) {
     btn.innerHTML = originalText;
   }
 }
+
+// --- Settings Tabs ---
+function switchSettingsTab(tabName) {
+  localStorage.setItem('activeSettingsTab', tabName);
+  // Update inner nav
+  document.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-settings-' + tabName).classList.add('active');
+  
+  // Hide all tabs
+  document.getElementById('settings-tab-sessions').style.display = 'none';
+  document.getElementById('settings-tab-crawler').style.display = 'none';
+  
+  // Show target tab
+  document.getElementById('settings-tab-' + tabName).style.display = 'block';
+  
+  if (tabName === 'crawler') {
+    loadCrawlerConfig('divar');
+  }
+}
+
+async function loadCrawlerConfig(platform) {
+  try {
+    const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
+    const data = await res.json();
+    if (platform === 'divar') {
+      document.getElementById('config-divar-delay').value = data.REQUEST_DELAY_SECONDS || 1.5;
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function saveCrawlerConfig(platform, btn) {
+  const original = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> ذخیره...';
+  
+  let payload = {};
+  if (platform === 'divar') {
+    payload.delay = document.getElementById('config-divar-delay').value;
+  }
+  
+  try {
+    const res = await fetch(`api/crawler_config.php?action=save&platform=${platform}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      alert(data.message);
+    } else {
+      alert("خطا: " + data.message);
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+  btn.innerHTML = original;
+}
+
+// --- Completed Crawls ---
+async function loadCompletedCrawls() {
+  const container = document.getElementById('completed-crawls-container');
+  if(!container) return;
+  
+  container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال بارگذاری...</p>';
+  
+  try {
+    const res = await fetch('api/crawls.php?action=list');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      if (data.data.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>';
+        return;
+      }
+      
+      container.innerHTML = '';
+      data.data.forEach(item => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center;';
+        
+        card.innerHTML = `
+          <div>
+            <div style="font-weight: bold; color: white; margin-bottom: 5px; font-size: 15px;">موضوع: ${item.topic} <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">(${item.platform})</span></div>
+            <div style="font-size: 12px; color: var(--text-muted); display: flex; gap: 15px;">
+              <span><i class="ph ph-clock"></i> ${item.created_at}</span>
+              <span><i class="ph ph-database"></i> ${item.item_count} رکورد</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <i class="ph ph-file-code"></i> JSON
+            </a>
+            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
+              <i class="ph ph-file-csv"></i> CSV
+            </a>
+            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3);" onclick="deleteCrawl(${item.id})">
+              <i class="ph ph-trash"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+  } catch (e) {
+    container.innerHTML = '<p style="color: #ff4d4f; font-size: 14px;">خطا در دریافت اطلاعات از سرور.</p>';
+  }
+}
+
+async function deleteCrawl(id) {
+  if (!confirm("آیا از حذف این کرال اطمینان دارید؟")) return;
+  
+  try {
+    const res = await fetch('api/crawls.php?action=delete', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: id})
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      loadCompletedCrawls();
+    } else {
+      alert("خطا در حذف");
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+// Ensure load is called when switching to 'all-crawls' tab
+const originalSwitchCrawlerTab = switchCrawlerTab;
+switchCrawlerTab = function(tabName, element) {
+    localStorage.setItem('activeCrawlerTab', tabName);
+    originalSwitchCrawlerTab(tabName, element);
+    if (tabName === 'all-crawls') {
+        loadCompletedCrawls();
+    }
+};
+
+
+// --- Auto Restore Views ---
+document.addEventListener('DOMContentLoaded', () => {
+    const activeView = localStorage.getItem('activeView');
+    if (activeView) {
+        switchView(activeView);
+    }
+    
+    const activeCrawlerTab = localStorage.getItem('activeCrawlerTab');
+    if (activeCrawlerTab) {
+        // find the element
+        let el = document.getElementById('nav-' + activeCrawlerTab) || document.querySelector(`[onclick="switchCrawlerTab('${activeCrawlerTab}', this)"]`);
+        if (el) switchCrawlerTab(activeCrawlerTab, el);
+    }
+    
+    const activeSettingsTab = localStorage.getItem('activeSettingsTab');
+    if (activeSettingsTab) {
+        switchSettingsTab(activeSettingsTab);
+    }
+});

@@ -1,3 +1,10 @@
+<?php
+session_start();
+if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
+    header("Location: /login.php");
+    exit();
+}
+?>
 
 
 <!DOCTYPE html>
@@ -5,7 +12,7 @@
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=1790168509">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -157,7 +164,7 @@
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کرال جدید</div>
             <div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کرال‌های در حال انجام</div>
-            <div class="inner-nav-item" onclick="switchCrawlerTab('all-crawls', this)">همه کرال‌ها</div>
+            <div class="inner-nav-item" onclick="switchCrawlerTab('all-crawls', this)">کرال‌های انجام شده</div>
           </div>
         </div>
         
@@ -189,10 +196,17 @@
                 
                 <div id="divar-form" style="display: none;">
                   <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">کلیدواژه جستجو:</label>
-                  <div style="position: relative;">
+                  <div style="position: relative; margin-bottom: 20px;">
                     <i class="ph ph-magnifying-glass" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
                     <input type="text" id="divar-keyword" class="custom-input" autocomplete="off" placeholder="مثلاً: خودرو، لپ‌تاپ..." style="padding-right: 45px;">
                   </div>
+                  
+                  <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کرال):</label>
+                  <div style="position: relative;">
+                    <i class="ph ph-stack" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+                    <input type="number" id="divar-pages" class="custom-input" autocomplete="off" placeholder="مثال: 1" value="1" min="1" lang="en" style="font-family: Arial, sans-serif !important; padding-right: 45px; direction: ltr; text-align: left;">
+                  </div>
+
                   <button class="glow-btn" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;" onclick="startDivarCrawler()">
                     <i class="ph ph-rocket-launch" style="font-size: 20px;"></i>
                     شروع عملیات کرال
@@ -206,8 +220,19 @@
           
           <!-- Tab: All Crawls -->
           <div id="tab-all-crawls" style="display: none;">
-            <h3 class="noselect" style="margin-top: 0; margin-bottom: 20px; font-size: 16px;">لیست همه کرال‌ها</h3>
-            <p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+              <h3 class="noselect" style="margin: 0; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-database"></i>
+                لیست کرال‌های انجام شده
+              </h3>
+              <button class="glow-btn outline" style="padding: 8px 15px; font-size: 13px;" onclick="loadCompletedCrawls()">
+                <i class="ph ph-arrows-clockwise"></i> بروزرسانی
+              </button>
+            </div>
+            
+            <div id="completed-crawls-container" style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+              <p style="color: var(--text-muted); font-size: 14px;">در حال بارگذاری...</p>
+            </div>
           </div>
 
           <!-- Tab: Running Crawls -->
@@ -256,18 +281,53 @@
             </div>
             
             <div style="display: flex; flex-direction: column; gap: 10px;">
-              <div class="inner-nav-item active" id="nav-settings-sessions">نشست‌ها (Sessions)</div>
+              <div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کرالرها</div>
+              <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها (Sessions)</div>
               <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">مدیریت پروکسی‌ها (به زودی)</div>
-              <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">تنظیمات دیتابیس (به زودی)</div>
             </div>
           </div>
           
           <!-- Settings Main Area -->
           <div style="flex: 1; display: flex; flex-direction: column; overflow-y: auto;">
-            <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-              <i class="ph ph-key"></i>
-              مدیریت نشست‌های فعال (Authentication)
-            </h3>
+            
+            <!-- Crawler Settings Tab -->
+            <div id="settings-tab-crawler" style="display: none;">
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-sliders"></i>
+                پیکربندی رفتار کرالرها
+              </h3>
+              <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
+                در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات حیاتی ربات‌های کرالر را شخصی‌سازی کنید.
+              </p>
+              
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                <!-- Divar Config Card -->
+                <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                  <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img src="https://divar.ir/favicon.ico" width="30" height="30" style="border-radius: 8px;">
+                    <div>
+                      <h4 style="margin: 0; font-size: 15px;">تنظیمات دیوار</h4>
+                      <div class="status-text">Divar_Crawler Configuration</div>
+                    </div>
+                  </div>
+                  
+                  <div style="margin-bottom: 20px;">
+                    <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین درخواست‌ها (ثانیه)</label>
+                    <input type="number" step="0.1" id="config-divar-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 1.5">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
+                  </div>
+                  
+                  <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('divar', this)">ذخیره تنظیمات</button>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Sessions Tab -->
+            <div id="settings-tab-sessions">
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-key"></i>
+                مدیریت نشست‌های فعال (Authentication)
+              </h3>
             
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
               برای اتصال سیستم به پلتفرم‌های مختلف (مثل دیوار، شیپور و...) وضعیت نشست آن‌ها را بررسی کرده و در صورت نیاز توکن جدید ثبت کنید.
@@ -346,7 +406,7 @@
       </div>
   </main>
 
-  <script src="assets/script.js"></script>
+  <script src="assets/script.js?v=1790169861"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
