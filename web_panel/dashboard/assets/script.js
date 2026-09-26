@@ -19,6 +19,7 @@ function closeCustomAlert() {
 
 // --- SPA Navigation ---
 function switchView(viewId, element) {
+  localStorage.setItem("activeView", viewId);
   // Hide all views
   document.querySelectorAll('.page-view').forEach(el => {
     el.classList.remove('active');
@@ -216,6 +217,7 @@ async function startDivarCrawler() {
     status: 'running'
   };
   
+  updateTasksSpinner();
   // Remove "no tasks" message
   const noTasksMsg = document.getElementById('no-tasks-msg');
   if(noTasksMsg) noTasksMsg.style.display = 'none';
@@ -279,7 +281,7 @@ async function startDivarCrawler() {
         }, 1000);
         setTimeout(() => {
             appendLog(taskId, `<div style="color: #00f0ff; font-weight: bold;">> [System] Crawling finished successfully and saved to Database!</div>`);
-            activeTasks[taskId].status = 'finished';
+            activeTasks[taskId].status = 'finished'; updateTasksSpinner();
             document.getElementById(`status-${taskId}`).innerText = 'پایان یافته';
             document.getElementById(`status-${taskId}`).style.color = '#4ade80';
             
@@ -291,7 +293,7 @@ async function startDivarCrawler() {
     
   } catch (e) {
     appendLog(taskId, `<div style="color: #ff4d4f;">> [Error] Failed to connect to Python crawler service.</div>`);
-    activeTasks[taskId].status = 'error';
+    activeTasks[taskId].status = 'error'; updateTasksSpinner();
     document.getElementById(`status-${taskId}`).innerText = 'خطا در اجرا';
     document.getElementById(`status-${taskId}`).style.color = '#ff4d4f';
   }
@@ -700,8 +702,10 @@ switchCrawlerTab = function(tabName, element) {
 document.addEventListener('DOMContentLoaded', () => {
     const activeView = localStorage.getItem('activeView');
     if (activeView) {
-        switchView(activeView);
+        let el = document.querySelector(`[onclick="switchView('${activeView}', this)"]`);
+        switchView(activeView, el);
     }
+    updateTasksSpinner();
     
     const activeCrawlerTab = localStorage.getItem('activeCrawlerTab');
     if (activeCrawlerTab) {
@@ -715,3 +719,34 @@ document.addEventListener('DOMContentLoaded', () => {
         switchSettingsTab(activeSettingsTab);
     }
 });
+
+// --- Custom Number Input ---
+function adjustPages(delta) {
+    const input = document.getElementById('divar-pages');
+    if (!input) return;
+    let val = parseInt(input.value) || 1;
+    val += delta;
+    if (val < 1) val = 1;
+    input.value = val;
+}
+
+
+// --- Tasks Spinner Sync ---
+function updateTasksSpinner() {
+    const spinner = document.getElementById('running-tasks-spinner');
+    if (!spinner) return;
+    
+    let hasRunning = false;
+    for (const key in activeTasks) {
+        if (activeTasks[key].status === 'running') {
+            hasRunning = true;
+            break;
+        }
+    }
+    
+    if (hasRunning) {
+        spinner.style.animation = 'spin 2s linear infinite';
+    } else {
+        spinner.style.animation = 'none';
+    }
+}

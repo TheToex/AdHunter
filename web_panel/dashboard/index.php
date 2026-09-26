@@ -204,7 +204,16 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                   <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کرال):</label>
                   <div style="position: relative;">
                     <i class="ph ph-stack" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
-                    <input type="number" id="divar-pages" class="custom-input" autocomplete="off" placeholder="مثال: 1" value="1" min="1" lang="en" style="font-family: Arial, sans-serif !important; padding-right: 45px; direction: ltr; text-align: left;">
+                    <input type="number" id="divar-pages" class="custom-input" autocomplete="off" placeholder="مثال: 1" value="1" min="1" lang="en" style="font-family: Arial, sans-serif !important; padding-right: 45px; padding-left: 90px; direction: ltr; text-align: center;">
+                    
+                    <div style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); display: flex; gap: 5px;">
+                      <button type="button" class="glow-btn outline" style="padding: 0; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: 0; border-radius: 8px;" onclick="adjustPages(-1)">
+                        <i class="ph ph-minus"></i>
+                      </button>
+                      <button type="button" class="glow-btn outline" style="padding: 0; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: 0; border-radius: 8px;" onclick="adjustPages(1)">
+                        <i class="ph ph-plus"></i>
+                      </button>
+                    </div>
                   </div>
 
                   <button class="glow-btn" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;" onclick="startDivarCrawler()">
@@ -242,7 +251,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               <!-- Active Tasks List -->
               <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;">
                 <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px;">
-                  <i class="ph ph-spinner-gap" style="color: var(--accent); font-size: 18px; animation: spin 2s linear infinite;"></i>
+                  <i id="running-tasks-spinner" class="ph ph-spinner-gap" style="color: var(--accent); font-size: 18px;"></i>
                   <h3 class="noselect" style="margin: 0; font-size: 14px;">تسک‌های فعال</h3>
                 </div>
                 <div id="active-tasks-list" style="display: flex; flex-direction: column; gap: 10px;">
@@ -406,7 +415,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790169861"></script>
+  <script src="assets/script.js?v=1790399719"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

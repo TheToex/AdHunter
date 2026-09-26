@@ -1,1 +1,9 @@
-<?php\nsession_start();\nif (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {\n    header("Location: /dashboard/index.php");\n} else {\n    header("Location: /login.php");\n}\nexit();\n?>
+<?php
+session_start();
+if (isset($_SESSION["logged_in"]) && $_SESSION["logged_in"] === true) {
+    header("Location: /dashboard/index.php");
+} else {
+    header("Location: /login.php");
+}
+exit();
+?>
