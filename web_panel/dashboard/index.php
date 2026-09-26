@@ -12,7 +12,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=1790410363">
+  <link rel="stylesheet" href="assets/style.css?v=1790412571">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -144,86 +144,100 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     </header>
 
     <!-- Dashboard Grid -->
-    <div id="view-dashboard" class="page-view active">
-      <div class="dashboard-grid">
+    <div id="view-dashboard" class="page-view active" style="overflow-y: auto; padding-right: 5px; padding-left: 15px;">
       
-      <!-- 1 -->
-      <div class="card">
-        <div class="card-title">وضعیت کلی داده‌ها</div>
-        <div class="chart-container" id="chart1"></div>
+      <!-- Stats Row -->
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px;">
+    
+    <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center;">
+      <div style="background: rgba(0, 240, 255, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: var(--accent); margin-bottom: 15px;">
+        <i class="ph ph-database" style="font-size: 28px;"></i>
       </div>
-
-      <!-- 2 -->
-      <div class="card">
-        <div class="card-title">داده‌های اخیر</div>
-        <div class="chart-container" id="chart2"></div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">کل آگهی‌های کرال شده</div>
+        <div style="font-size: 24px; font-weight: bold; color: white; font-family: sans-serif;" id="stat-total-ads">0</div>
       </div>
+    </div>
 
-      <!-- 3 -->
-      <div class="card">
-        <div class="card-title">تحلیل زمانی</div>
-        <div class="chart-container" id="chart3"></div>
+    <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center;">
+      <div style="background: rgba(74, 222, 128, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #4ade80; margin-bottom: 15px;">
+        <i class="ph ph-phone" style="font-size: 28px;"></i>
       </div>
-
-      <!-- 4 -->
-      <div class="card">
-        <div class="card-title">تعداد کاربران</div>
-        <div class="chart-container" id="chart4"></div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">شماره‌های استخراج شده</div>
+        <div style="font-size: 24px; font-weight: bold; color: white; font-family: sans-serif;" id="stat-total-phones">0</div>
       </div>
+    </div>
 
-      <!-- 5. Control Center replacing Contact -->
-      <div class="card center-glow">
-        <div class="card-title" style="text-align: center; color: var(--accent); font-size: 16px;">مرکز فرماندهی اَد هانتر</div>
-        <div class="control-center">
-          <button class="glow-btn" onclick="startCrawler()">اجرای کرالر دیوار</button>
-          <button class="glow-btn outline" onclick="startSender()">اجرای ارسال پیام‌ها</button>
-          <div id="status-msg" class="status-text">سیستم آماده به کار...</div>
+    <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center;">
+      <div style="background: rgba(168, 85, 247, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #a855f7; margin-bottom: 15px;">
+        <i class="ph ph-activity" style="font-size: 28px;"></i>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">تسک‌های فعال پس‌زمینه</div>
+        <div style="font-size: 24px; font-weight: bold; color: white; font-family: sans-serif;" id="stat-active-tasks">0</div>
+      </div>
+    </div>
+
+    <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center; border-color: rgba(74, 222, 128, 0.3); box-shadow: 0 0 20px rgba(74, 222, 128, 0.05);" id="stat-token-card">
+      <div style="background: rgba(74, 222, 128, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #4ade80; margin-bottom: 15px;" id="stat-token-icon-bg">
+        <i class="ph ph-shield-check" style="font-size: 28px;" id="stat-token-icon"></i>
+      </div>
+      <div>
+        <div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">وضعیت نشست‌ها</div>
+        <div style="font-size: 15px; font-weight: bold; color: #4ade80;" id="stat-token-text">در حال بررسی...</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Middle Row (Chart & Quick Actions) -->
+      <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 20px; margin-bottom: 25px;">
+        
+        <!-- Chart -->
+        <div class="card" style="padding: 25px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="font-weight: bold; font-size: 16px; color: white;">نمودار فعالیت (داده‌های جمع‌آوری شده)</div>
+          </div>
+          <div id="dashboard-activity-chart" style="height: 250px; width: 100%;"></div>
         </div>
-      </div>
+        
+        <!-- Quick Actions -->
+        <div class="card" style="padding: 25px; display: flex; flex-direction: column;">
+          <div style="font-weight: bold; font-size: 16px; color: white; margin-bottom: 25px;">عملیات سریع</div>
+          
+          <button class="glow-btn" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px;" onclick="dashboardGotoNewCrawl()">
+            <i class="ph ph-magnifying-glass-plus" style="font-size: 20px;"></i> اجرای کرال جدید
+          </button>
+          
+          <button class="glow-btn outline" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; border-color: rgba(168, 85, 247, 0.4); color: #a855f7;" onclick="alert('بخش ارسال پیام در آپدیت بعدی فعال می‌شود.')">
+            <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i> اجرای کمپین ارسال پیام
+          </button>
+          
+          <button class="glow-btn outline" style="margin-bottom: auto; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px;" onclick="dashboardGotoSessions()">
+            <i class="ph ph-key" style="font-size: 20px;"></i> مدیریت نشست‌ها
+          </button>
 
-      <!-- 6 -->
-      <div class="card">
-        <div class="card-title">ترافیک ورودی/خروجی</div>
-        <div class="chart-container" id="chart6"></div>
-      </div>
-
-      <!-- 7 -->
-      <div class="card">
-        <div class="card-title">منابع مصرفی</div>
-        <div class="progress-list">
-          <div class="progress-item">
-            <span class="p-label">فشار پردازنده</span>
-            <div class="bar-bg"><div class="bar-fill" style="width: 54%"></div></div>
-            <span class="p-val">54.3%</span>
-          </div>
-          <div class="progress-item">
-            <span class="p-label">کرالر دیوار</span>
-            <div class="bar-bg"><div class="bar-fill" style="width: 18%"></div></div>
-            <span class="p-val">18.5%</span>
-          </div>
-          <div class="progress-item">
-            <span class="p-label">پایگاه داده</span>
-            <div class="bar-bg"><div class="bar-fill" style="width: 16%"></div></div>
-            <span class="p-val">16.2%</span>
+          <div style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 15px; text-align: center; border: 1px dashed rgba(255,255,255,0.1); margin-top: 15px;">
+            <div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">نسخه پنل: <span style="color: white; font-weight: bold;">AdHunter v2.0</span><br>وضعیت سرور: <span style="color: #4ade80; font-weight: bold;">آنلاین</span></div>
           </div>
         </div>
+        
       </div>
-
-      <!-- 8 -->
-      <div class="card">
-        <div class="card-title">خطاهای اخیر سیستم</div>
-        <div class="chart-container" id="chart8"></div>
-      </div>
-
-      <!-- 9 -->
-      <div class="card">
-        <div class="card-title">وضعیت سرویس‌ها</div>
-        <div class="chart-container" id="chart9"></div>
+      
+      <!-- Bottom Row: Recent History -->
+      <div class="card" style="padding: 25px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div style="font-weight: bold; font-size: 16px; color: white;">تاریخچه اخیر کرال‌ها</div>
+          <div style="font-size: 13px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px;" onclick="switchView('view-crawler', document.querySelector('[onclick=\'switchView(\'view-crawler\', this)\']')); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls'));">مشاهده همه <i class="ph ph-arrow-left"></i></div>
+        </div>
+        <div id="dashboard-recent-crawls" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">در حال دریافت اطلاعات...</div>
+        </div>
       </div>
 
     </div>
-      </div> <!-- close view-dashboard -->
-    
+
         <!-- Crawler Page View -->
     <div id="view-crawler" class="page-view" style="display: none; height: 100%;">
       <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
@@ -423,7 +437,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                   <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
-                      <i class="ph ph-target" style="font-size: 24px; color: var(--accent);"></i>
+                      <img src="https://divar.ir/favicon.ico" width="28" height="28" style="border-radius: 6px;">
                     </div>
                     <div>
                       <h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">دیوار (Divar)</h4>
@@ -487,7 +501,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790411216"></script>
+  <script src="assets/script.js?v=1790413178"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

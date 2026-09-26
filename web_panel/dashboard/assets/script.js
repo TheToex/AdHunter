@@ -1,4 +1,205 @@
 
+function dashboardGotoNewCrawl() {
+    const crawlerNav = document.querySelector('.sidebar .nav-item:nth-child(3)');
+    if(crawlerNav) switchView('view-crawler', crawlerNav);
+    
+    const newCrawlSub = document.querySelector('[onclick*="switchCrawlerTab(\'new-crawl\'"]');
+    if(newCrawlSub) switchCrawlerTab('new-crawl', newCrawlSub);
+}
+
+function dashboardGotoSessions() {
+    // view-settings is the last nav-item
+    const settingsNav = document.querySelector('.sidebar .nav-item:last-child');
+    if(settingsNav) switchView('view-settings', settingsNav);
+    
+    // Switch inner tab to sessions
+    switchSettingsTab('sessions');
+}
+
+
+// --- Dashboard Logic ---
+async function loadDashboardData() {
+  try {
+    const res = await fetch('api/crawls.php?action=list');
+    const data = await res.json();
+    
+    if(data.status === 'success') {
+      let totalAds = 0;
+      data.data.forEach(item => {
+        totalAds += parseInt(item.item_count) || 0;
+      });
+      
+      // Animate numbers
+      animateNumber('stat-total-ads', totalAds);
+      // Placeholder for phones based on 85% success rate for demo purposes
+      animateNumber('stat-total-phones', Math.floor(totalAds * 0.85));
+      
+      const activeTasksCount = Object.keys(activeTasks).filter(k => activeTasks[k].status === 'running').length;
+      const actEl = document.getElementById('stat-active-tasks');
+      if(actEl) actEl.innerText = activeTasksCount;
+      
+      // Render recent history
+      const recentList = data.data.slice(0, 5);
+      const recentContainer = document.getElementById('dashboard-recent-crawls');
+      if(recentContainer) {
+          if (recentList.length === 0) {
+            recentContainer.innerHTML = '<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">هیچ دیتایی یافت نشد</div>';
+          } else {
+            recentContainer.innerHTML = '';
+            recentList.forEach(item => {
+              recentContainer.innerHTML += `
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+                  <div style="display: flex; align-items: center; gap: 15px;">
+                    <div style="background: rgba(0, 240, 255, 0.1); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+                      <i class="ph ph-robot" style="font-size: 24px;"></i>
+                    </div>
+                    <div>
+                      <div style="color: white; font-weight: bold; font-size: 14px; margin-bottom: 5px;">کرال: ${item.topic}</div>
+                      <div style="color: var(--text-muted); font-size: 11px; display: flex; gap: 15px;">
+                        <span><i class="ph ph-clock"></i> ${item.created_at}</span>
+                        <span><i class="ph ph-list-dashes"></i> ${item.item_count} رکورد</span>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 15px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                    <i class="ph ph-download-simple"></i> فایل json
+                  </a>
+                </div>
+              `;
+            });
+          }
+      }
+      
+      // Render chart
+      const dateMap = {};
+      const today = new Date();
+      for(let i=6; i>=0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const dateStr = d.toISOString().split('T')[0];
+        dateMap[dateStr] = 0;
+      }
+      
+      data.data.forEach(item => {
+        const dateStr = item.created_at.split(' ')[0]; // yyyy-mm-dd
+        if(dateMap[dateStr] !== undefined) {
+          dateMap[dateStr] += parseInt(item.item_count) || 0;
+        }
+      });
+      
+      const chartCategories = Object.keys(dateMap).map(d => d.substr(5).replace('-', '/'));
+      const chartData = Object.values(dateMap);
+      
+      renderDashboardChart(chartCategories, chartData);
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+async function checkDashboardSession() {
+  const icon = document.getElementById('stat-token-icon');
+  const bg = document.getElementById('stat-token-icon-bg');
+  const text = document.getElementById('stat-token-text');
+  const card = document.getElementById('stat-token-card');
+  if(!icon) return;
+  
+  try {
+    const res = await fetch('api/settings.php?action=get_divar_token');
+    const data = await res.json();
+    if(data.status === 'success') {
+      text.innerText = 'متصل و فعال';
+      text.style.color = '#4ade80';
+      icon.className = 'ph ph-shield-check';
+      bg.style.background = 'rgba(74, 222, 128, 0.1)';
+      bg.style.color = '#4ade80';
+      card.style.borderColor = 'rgba(74, 222, 128, 0.3)';
+      card.style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.05)';
+    } else {
+      text.innerText = 'قطع ارتباط / مسدود';
+      text.style.color = '#ff4d4f';
+      icon.className = 'ph ph-warning-circle';
+      bg.style.background = 'rgba(255, 77, 79, 0.1)';
+      bg.style.color = '#ff4d4f';
+      card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
+      card.style.boxShadow = '0 0 20px rgba(255, 77, 79, 0.05)';
+    }
+  } catch(e) {
+     text.innerText = 'خطا در ارتباط';
+  }
+}
+
+function animateNumber(id, end) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  let start = 0;
+  const duration = 1500;
+  const stepTime = 20;
+  const steps = duration / stepTime;
+  const inc = end / steps;
+  const timer = setInterval(() => {
+    start += inc;
+    if(start >= end) {
+      clearInterval(timer);
+      el.innerText = end.toLocaleString('en-US');
+    } else {
+      el.innerText = Math.floor(start).toLocaleString('en-US');
+    }
+  }, stepTime);
+}
+
+function renderDashboardChart(categories, data) {
+  if (typeof ApexCharts === 'undefined') return;
+  const options = {
+    series: [{
+      name: 'رکوردهای جمع‌آوری شده',
+      data: data
+    }],
+    chart: {
+      type: 'area',
+      height: 250,
+      toolbar: { show: false },
+      fontFamily: 'inherit',
+      background: 'transparent'
+    },
+    colors: ['#00f0ff'],
+    fill: {
+      type: 'gradient',
+      gradient: {
+        shadeIntensity: 1,
+        opacityFrom: 0.4,
+        opacityTo: 0.05,
+        stops: [0, 100]
+      }
+    },
+    dataLabels: { enabled: false },
+    stroke: { curve: 'smooth', width: 3 },
+    xaxis: {
+      categories: categories,
+      labels: { style: { colors: 'rgba(255,255,255,0.5)' } },
+      axisBorder: { show: false },
+      axisTicks: { show: false }
+    },
+    yaxis: {
+      labels: { style: { colors: 'rgba(255,255,255,0.5)' } },
+    },
+    grid: {
+      borderColor: 'rgba(255,255,255,0.05)',
+      strokeDashArray: 4,
+      yaxis: { lines: { show: true } }
+    },
+    theme: { mode: 'dark' }
+  };
+
+  const el = document.querySelector("#dashboard-activity-chart");
+  if(el) {
+    el.innerHTML = '';
+    const chart = new ApexCharts(el, options);
+    chart.render();
+  }
+}
+
+
 // --- Custom Alert Override ---
 window.alert = function(msg) {
   const modal = document.getElementById('custom-alert-modal');
@@ -946,6 +1147,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activeSettingsTab) {
         switchSettingsTab(activeSettingsTab);
     }
+    
+    // Load Dashboard
+    loadDashboardData();
+    checkDashboardSession();
+
 });
 
 // --- Custom Number Input ---
