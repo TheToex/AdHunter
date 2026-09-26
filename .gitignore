@@ -1,0 +1,7 @@
+# Logs
+crawler/tasks/*.log
+# Configs & Cookies
+crawler/Divar_Crawler/divar_cookies.json
+crawler/Divar_Crawler/crawler_settings.json
+__pycache__/
+*.pyc

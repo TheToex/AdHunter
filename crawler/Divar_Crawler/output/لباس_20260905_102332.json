@@ -1,0 +1,4037 @@
+[
+  {
+    "source": "divar",
+    "post_id": "Qay43rkI",
+    "title": "پوشاک زیر فی در جا",
+    "price": "۱۰۰,۰۰۰ تومان",
+    "city": "در امام زاده حسن",
+    "phone": "04611787088",
+    "url": "https://divar.ir/v/Qay43rkI",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/ZuO3_3XTPAgagyhB-At72g/15fb2b10-d699-4ef3-bf5a-0acffe98fe2d.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "پوشاک زیر فی در جا",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "Qay43rkI",
+            "web_info": {
+              "title": "پوشاک زیر فی در جا",
+              "district_persian": "امام زاده حسن",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_Qay43rkI_P"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/ZuO3_3XTPAgagyhB-At72g/15fb2b10-d699-4ef3-bf5a-0acffe98fe2d.webp",
+        "bottom_description_text": "در امام زاده حسن",
+        "has_chat": true,
+        "red_text": "پله شده",
+        "middle_description_text": "۱۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "پله",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/stairs.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/stairs.png",
+            "icon_name": "STAIRS",
+            "icon_color": "WHITE_PRIMARY"
+          }
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "Qay43rkI"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "Qay43rkI",
+                      "web_info": {
+                        "title": "پوشاک زیر فی در جا",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "Qay43rkI",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_Qay43rkI_P",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "Qay43rkI",
+            "index": 0,
+            "post_type": "PELLE",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس"
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-08-27T04:59:58.593019Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gaYizIWl",
+    "title": "لباس مجلسی خواهر و مادر عروس وداماد",
+    "price": "۳,۰۰۰,۰۰۰ تومان",
+    "city": "در امام زاده حسن",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gaYizIWl",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/8c0DGxKBwRE4oVQjHp7Z5A/37e2911e-7733-4c29-8d13-8f10c9f78e53.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی خواهر و مادر عروس وداماد",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gaYizIWl",
+            "web_info": {
+              "title": "لباس مجلسی خواهر و مادر عروس وداماد",
+              "district_persian": "امام زاده حسن",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaYizIWl_P"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/8c0DGxKBwRE4oVQjHp7Z5A/37e2911e-7733-4c29-8d13-8f10c9f78e53.webp",
+        "bottom_description_text": "در امام زاده حسن",
+        "has_chat": true,
+        "red_text": "پله شده | فروشگاه",
+        "middle_description_text": "۳,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 20,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "پله",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/stairs.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/stairs.png",
+            "icon_name": "STAIRS",
+            "icon_color": "WHITE_PRIMARY"
+          }
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gaYizIWl"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gaYizIWl",
+                      "web_info": {
+                        "title": "لباس مجلسی خواهر و مادر عروس وداماد",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gaYizIWl",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaYizIWl_P",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gaYizIWl",
+            "index": 1,
+            "post_type": "PELLE",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-04T08:07:40.996114Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabyLHZI",
+    "title": "لباس عروسکی",
+    "price": "۲,۰۰۰,۰۰۰ تومان",
+    "city": "لحظاتی پیش در مختاری",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabyLHZI",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/wEQAp3g0rQE8uw-mTdkSmw/99ff4474-d7a0-47eb-aad8-dc1c335ffc5f.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس عروسکی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabyLHZI",
+            "web_info": {
+              "title": "لباس عروسکی",
+              "district_persian": "مختاری",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabyLHZI_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/wEQAp3g0rQE8uw-mTdkSmw/99ff4474-d7a0-47eb-aad8-dc1c335ffc5f.webp",
+        "bottom_description_text": "لحظاتی پیش در مختاری",
+        "has_chat": true,
+        "middle_description_text": "۲,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabyLHZI"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabyLHZI",
+                      "web_info": {
+                        "title": "لباس عروسکی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabyLHZI",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabyLHZI_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabyLHZI",
+            "index": 0,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس"
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:52:19.592945Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabur-yT",
+    "title": "لباس کار مردانه",
+    "price": "۳,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در شادمان",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabur-yT",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/zQyFZx9QT76fFWWELrgrIw/ae1164b5-00e9-40ec-a68c-fa3d93204711.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس کار مردانه",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabur-yT",
+            "web_info": {
+              "title": "لباس کار مردانه",
+              "district_persian": "شادمان",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabur-yT_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/zQyFZx9QT76fFWWELrgrIw/ae1164b5-00e9-40ec-a68c-fa3d93204711.webp",
+        "bottom_description_text": "دقایقی پیش در شادمان",
+        "has_chat": true,
+        "middle_description_text": "۳,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 6,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۶",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabur-yT"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabur-yT",
+                      "web_info": {
+                        "title": "لباس کار مردانه",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabur-yT",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabur-yT_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabur-yT",
+            "index": 1,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:51:48.769960Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabuLw5v",
+    "title": "لباس مجلسی کاملا نو",
+    "price": "۸,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در پونک",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabuLw5v",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/c25gUq3KsiPKlEHrFloJTA/94c6c6da-0ffc-48ff-b1ea-1c7a552a5517.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی کاملا نو",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabuLw5v",
+            "web_info": {
+              "title": "لباس مجلسی کاملا نو",
+              "district_persian": "پونک",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabuLw5v_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/c25gUq3KsiPKlEHrFloJTA/94c6c6da-0ffc-48ff-b1ea-1c7a552a5517.webp",
+        "bottom_description_text": "دقایقی پیش در پونک",
+        "has_chat": true,
+        "middle_description_text": "۸,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabuLw5v"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabuLw5v",
+                      "web_info": {
+                        "title": "لباس مجلسی کاملا نو",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabuLw5v",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabuLw5v_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabuLw5v",
+            "index": 2,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:50:45.470981Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabu7d2A",
+    "title": "پیراهن مجلسی",
+    "price": "۱۵,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در امامت",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabu7d2A",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/UZRi32wldGhlmxZ4jF7Jow/f8be7935-f633-489e-8403-c772398d3c66.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "پیراهن مجلسی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabu7d2A",
+            "web_info": {
+              "title": "پیراهن مجلسی",
+              "district_persian": "امامت",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7d2A_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/UZRi32wldGhlmxZ4jF7Jow/f8be7935-f633-489e-8403-c772398d3c66.webp",
+        "bottom_description_text": "دقایقی پیش در امامت",
+        "has_chat": true,
+        "middle_description_text": "۱۵,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 4,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۴",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabu7d2A"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabu7d2A",
+                      "web_info": {
+                        "title": "پیراهن مجلسی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabu7d2A",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7d2A_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabu7d2A",
+            "index": 3,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:49:34.940982Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabu7ZBW",
+    "title": "لباس مجلسی شیک",
+    "price": "۵,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در جوانمرد قصاب",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabu7ZBW",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/1bg7A2Sz7vm2XJtopXuEQw/83b9df03-2a43-4890-b836-308f7e3de0e9.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی شیک",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabu7ZBW",
+            "web_info": {
+              "title": "لباس مجلسی شیک",
+              "district_persian": "جوانمرد قصاب",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7ZBW_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/1bg7A2Sz7vm2XJtopXuEQw/83b9df03-2a43-4890-b836-308f7e3de0e9.webp",
+        "bottom_description_text": "دقایقی پیش در جوانمرد قصاب",
+        "has_chat": true,
+        "middle_description_text": "۵,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabu7ZBW"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabu7ZBW",
+                      "web_info": {
+                        "title": "لباس مجلسی شیک",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabu7ZBW",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7ZBW_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabu7ZBW",
+            "index": 4,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس"
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:49:16.680393Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabuLTc8",
+    "title": "لباس مجلسی سرمه ای",
+    "price": "۲,۵۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در جیحون",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabuLTc8",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/gWMrfrtSijG7ofEF85d1OA/f6146edc-9f7b-4eb5-9d04-312c06944d5a.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی سرمه ای",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabuLTc8",
+            "web_info": {
+              "title": "لباس مجلسی سرمه ای",
+              "district_persian": "جیحون",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabuLTc8_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/gWMrfrtSijG7ofEF85d1OA/f6146edc-9f7b-4eb5-9d04-312c06944d5a.webp",
+        "bottom_description_text": "دقایقی پیش در جیحون",
+        "has_chat": true,
+        "middle_description_text": "۲,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabuLTc8"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabuLTc8",
+                      "web_info": {
+                        "title": "لباس مجلسی سرمه ای",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabuLTc8",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabuLTc8_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabuLTc8",
+            "index": 5,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:48:49.360727Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gaa-NWpS",
+    "title": "لباس عروس",
+    "price": "۳۸,۰۰۰,۰۰۰ تومان",
+    "city": "در وردآورد",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gaa-NWpS",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/x5SW-1lRqKtCQCV6gkUHlw/0954ee32-e027-437e-8b9f-a67110c13f91.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس عروس",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gaa-NWpS",
+            "web_info": {
+              "title": "لباس عروس",
+              "district_persian": "وردآورد",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaa-NWpS_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/x5SW-1lRqKtCQCV6gkUHlw/0954ee32-e027-437e-8b9f-a67110c13f91.webp",
+        "bottom_description_text": "در وردآورد",
+        "has_chat": true,
+        "red_text": "نردبان شده",
+        "middle_description_text": "۳۸,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 20,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۲۰",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gaa-NWpS"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gaa-NWpS",
+                      "web_info": {
+                        "title": "لباس عروس",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gaa-NWpS",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaa-NWpS_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gaa-NWpS",
+            "index": 6,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:48:42.012095Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabubMP-",
+    "title": "لباس عقد و عروس نو",
+    "price": "۱۲۰,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در پونک",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabubMP-",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/rOargjRiXZk1hijaICOVeQ/1ef29bca-75f3-4666-8776-f08845bd1425.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس عقد و عروس نو",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabubMP-",
+            "web_info": {
+              "title": "لباس عقد و عروس نو",
+              "district_persian": "پونک",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabubMP-_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/rOargjRiXZk1hijaICOVeQ/1ef29bca-75f3-4666-8776-f08845bd1425.webp",
+        "bottom_description_text": "دقایقی پیش در پونک",
+        "has_chat": true,
+        "middle_description_text": "۱۲۰,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 3,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۳",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabubMP-"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabubMP-",
+                      "web_info": {
+                        "title": "لباس عقد و عروس نو",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabubMP-",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabubMP-_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabubMP-",
+            "index": 7,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:48:24.828273Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabu7Kar",
+    "title": "پیراهن ترک در حد نو",
+    "price": "۳,۶۵۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در حکمت",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabu7Kar",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/v-fnGdF4RZ41hTED9Jj0cA/f87a17b4-c9b2-451d-900f-50e1144beb5c.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "پیراهن ترک در حد نو",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabu7Kar",
+            "web_info": {
+              "title": "پیراهن ترک در حد نو",
+              "district_persian": "حکمت",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7Kar_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/v-fnGdF4RZ41hTED9Jj0cA/f87a17b4-c9b2-451d-900f-50e1144beb5c.webp",
+        "bottom_description_text": "دقایقی پیش در حکمت",
+        "has_chat": true,
+        "middle_description_text": "۳,۶۵۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabu7Kar"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabu7Kar",
+                      "web_info": {
+                        "title": "پیراهن ترک در حد نو",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabu7Kar",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabu7Kar_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabu7Kar",
+            "index": 8,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:48:16.825569Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabqb2Hi",
+    "title": "۲عددلباس مجلسی زنانه توافقی",
+    "price": "۲,۰۰۰ تومان",
+    "city": "دقایقی پیش در یوسف‌آباد",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabqb2Hi",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Z5oys4slauEeKu_bE5BTpw/44bdfec3-88d8-481c-9861-cdcf2d96bbc1.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "۲عددلباس مجلسی زنانه توافقی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabqb2Hi",
+            "web_info": {
+              "title": "۲عددلباس مجلسی زنانه توافقی",
+              "district_persian": "یوسف‌آباد",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqb2Hi_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Z5oys4slauEeKu_bE5BTpw/44bdfec3-88d8-481c-9861-cdcf2d96bbc1.webp",
+        "bottom_description_text": "دقایقی پیش در یوسف‌آباد",
+        "has_chat": true,
+        "middle_description_text": "۲,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 9,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۹",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabqb2Hi"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabqb2Hi",
+                      "web_info": {
+                        "title": "۲عددلباس مجلسی زنانه توافقی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabqb2Hi",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqb2Hi_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabqb2Hi",
+            "index": 9,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:47:02.456616Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabqb3UN",
+    "title": "لباس",
+    "price": "۲,۵۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در جیحون",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabqb3UN",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/oHdpe0ik2c6OWNjDibpyeg/a063e2c0-a170-4cd7-8302-ed8614009932.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabqb3UN",
+            "web_info": {
+              "title": "لباس",
+              "district_persian": "جیحون",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqb3UN_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/oHdpe0ik2c6OWNjDibpyeg/a063e2c0-a170-4cd7-8302-ed8614009932.webp",
+        "bottom_description_text": "دقایقی پیش در جیحون",
+        "has_chat": true,
+        "middle_description_text": "۲,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabqb3UN"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabqb3UN",
+                      "web_info": {
+                        "title": "لباس",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabqb3UN",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqb3UN_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabqb3UN",
+            "index": 10,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:46:59.706385Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "Qa4bEjAh",
+    "title": "تولید و فروش انواع لباس کار",
+    "price": "۱,۰۰۰,۰۰۰ تومان",
+    "city": "در گمرک",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/Qa4bEjAh",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/AvjAAWO3Y_TravQR8gxAqA/32208be0-2225-47ac-b110-4768b924be57.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "تولید و فروش انواع لباس کار",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "Qa4bEjAh",
+            "web_info": {
+              "title": "تولید و فروش انواع لباس کار",
+              "district_persian": "گمرک",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_Qa4bEjAh_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/AvjAAWO3Y_TravQR8gxAqA/32208be0-2225-47ac-b110-4768b924be57.webp",
+        "bottom_description_text": "در گمرک",
+        "has_chat": true,
+        "red_text": "نردبان شده",
+        "middle_description_text": "۱,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 11,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۱۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "Qa4bEjAh"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "Qa4bEjAh",
+                      "web_info": {
+                        "title": "تولید و فروش انواع لباس کار",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "Qa4bEjAh",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_Qa4bEjAh_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "Qa4bEjAh",
+            "index": 11,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:46:52.642383Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabq7oRu",
+    "title": "لباس فرمالیته",
+    "price": "۷,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در بوستان چیتگر",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabq7oRu",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/LXqoxi8Rk9s01VSsL3-Iwg/89b45180-c4ca-4c10-9a5a-26f08feaeff5.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس فرمالیته",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabq7oRu",
+            "web_info": {
+              "title": "لباس فرمالیته",
+              "district_persian": "بوستان چیتگر",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabq7oRu_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/LXqoxi8Rk9s01VSsL3-Iwg/89b45180-c4ca-4c10-9a5a-26f08feaeff5.webp",
+        "bottom_description_text": "دقایقی پیش در بوستان چیتگر",
+        "has_chat": true,
+        "middle_description_text": "۷,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabq7oRu"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabq7oRu",
+                      "web_info": {
+                        "title": "لباس فرمالیته",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabq7oRu",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabq7oRu_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabq7oRu",
+            "index": 12,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:45:59.649425Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gaWGsOBt",
+    "title": "فروش لباس عروس",
+    "price": "۱۵,۰۰۰,۰۰۰ تومان",
+    "city": "در شهرک صدرا",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gaWGsOBt",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/njKhIwosuaStSiaBrf1MGw/b75614ff-b520-4ab3-bb12-c3070d0a2b01.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "فروش لباس عروس",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gaWGsOBt",
+            "web_info": {
+              "title": "فروش لباس عروس",
+              "district_persian": "شهرک صدرا",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaWGsOBt_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/njKhIwosuaStSiaBrf1MGw/b75614ff-b520-4ab3-bb12-c3070d0a2b01.webp",
+        "bottom_description_text": "در شهرک صدرا",
+        "has_chat": true,
+        "red_text": "نردبان شده",
+        "middle_description_text": "۱۵,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gaWGsOBt"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gaWGsOBt",
+                      "web_info": {
+                        "title": "فروش لباس عروس",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gaWGsOBt",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaWGsOBt_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gaWGsOBt",
+            "index": 13,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:45:16.081108Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabqrc36",
+    "title": "لباس مجلسی",
+    "price": "۲,۵۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در جیحون",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabqrc36",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/fWdRnMlJb3l-WUfuih2x8Q/e15e0342-de12-4e21-8e13-7757285cc9ef.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabqrc36",
+            "web_info": {
+              "title": "لباس مجلسی",
+              "district_persian": "جیحون",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqrc36_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/fWdRnMlJb3l-WUfuih2x8Q/e15e0342-de12-4e21-8e13-7757285cc9ef.webp",
+        "bottom_description_text": "دقایقی پیش در جیحون",
+        "has_chat": true,
+        "middle_description_text": "۲,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 3,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۳",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabqrc36"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabqrc36",
+                      "web_info": {
+                        "title": "لباس مجلسی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabqrc36",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabqrc36_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabqrc36",
+            "index": 14,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ]
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:45:13.848002Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gaqduMOw",
+    "title": "لباس عروس تخفیفی / از ۹تا ۲۸ میلیون /مزون",
+    "price": "۱۳,۰۰۰,۰۰۰ تومان",
+    "city": "در سعادت‌آباد",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gaqduMOw",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/KvfBbdEbc6APO1tdMSXicg/db45561f-a1d1-408d-ae48-7a159b0b350f.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس عروس تخفیفی / از ۹تا ۲۸ میلیون /مزون",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gaqduMOw",
+            "web_info": {
+              "title": "لباس عروس تخفیفی / از ۹تا ۲۸ میلیون /مزون",
+              "district_persian": "سعادت‌آباد",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaqduMOw_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/KvfBbdEbc6APO1tdMSXicg/db45561f-a1d1-408d-ae48-7a159b0b350f.webp",
+        "bottom_description_text": "در سعادت‌آباد",
+        "red_text": "نردبان شده",
+        "middle_description_text": "۱۳,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 13,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۱۳",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gaqduMOw"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gaqduMOw",
+                      "web_info": {
+                        "title": "لباس عروس تخفیفی / از ۹تا ۲۸ میلیون /مزون",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gaqduMOw",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaqduMOw_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gaqduMOw",
+            "index": 15,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ]
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:45:10.131553Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gaMOUfVh",
+    "title": "لباس خاکی ساتر",
+    "price": "۲,۵۰۰,۰۰۰ تومان",
+    "city": "در قلمستان",
+    "phone": "0791987111",
+    "url": "https://divar.ir/v/gaMOUfVh",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Aorc3rAv97f5A5DQcjjttw/d0d01a22-a2a9-44be-9093-1b5018f4d333.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس خاکی ساتر",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gaMOUfVh",
+            "web_info": {
+              "title": "لباس خاکی ساتر",
+              "district_persian": "قلمستان",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaMOUfVh_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Aorc3rAv97f5A5DQcjjttw/d0d01a22-a2a9-44be-9093-1b5018f4d333.webp",
+        "bottom_description_text": "در قلمستان",
+        "has_chat": true,
+        "red_text": "نردبان شده",
+        "middle_description_text": "۲,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gaMOUfVh"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gaMOUfVh",
+                      "web_info": {
+                        "title": "لباس خاکی ساتر",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gaMOUfVh",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gaMOUfVh_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gaMOUfVh",
+            "index": 16,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:45:05.927868Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabmLziI",
+    "title": "لباس مجلسی",
+    "price": "۱,۵۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در اقدسیه",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabmLziI",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/bxZ3CMxujU3OEdTbXLJSgQ/2c068c36-be33-4249-a709-66c49353120e.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس مجلسی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabmLziI",
+            "web_info": {
+              "title": "لباس مجلسی",
+              "district_persian": "اقدسیه",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabmLziI_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/bxZ3CMxujU3OEdTbXLJSgQ/2c068c36-be33-4249-a709-66c49353120e.webp",
+        "bottom_description_text": "دقایقی پیش در اقدسیه",
+        "has_chat": true,
+        "middle_description_text": "۱,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 3,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۳",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabmLziI"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabmLziI",
+                      "web_info": {
+                        "title": "لباس مجلسی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabmLziI",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabmLziI_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabmLziI",
+            "index": 17,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:42:27.926832Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabm7lM7",
+    "title": "ست لباس نظامی استتاری",
+    "price": "۳,۰۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در اوقاف",
+    "phone": "02191328249",
+    "url": "https://divar.ir/v/gabm7lM7",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/XKp14pVwlB3CjBzN8NNsjw/8a4289ee-1df6-402b-bf76-54f34d067784.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "ست لباس نظامی استتاری",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabm7lM7",
+            "web_info": {
+              "title": "ست لباس نظامی استتاری",
+              "district_persian": "اوقاف",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabm7lM7_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/XKp14pVwlB3CjBzN8NNsjw/8a4289ee-1df6-402b-bf76-54f34d067784.webp",
+        "bottom_description_text": "دقایقی پیش در اوقاف",
+        "has_chat": true,
+        "middle_description_text": "۳,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 3,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۳",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabm7lM7"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabm7lM7",
+                      "web_info": {
+                        "title": "ست لباس نظامی استتاری",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabm7lM7",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabm7lM7_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabm7lM7",
+            "index": 18,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:42:19.772363Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabmrC-4",
+    "title": "پیراهن مجلسی",
+    "price": "۲,۵۰۰,۰۰۰ تومان",
+    "city": "دقایقی پیش در شهرک استقلال",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabmrC-4",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/jyES6575rEsG8dJM2bEhUw/d1c0e60e-f044-44aa-9c16-5a4e3bf382ab.webp",
+    "description": "در حد نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "پیراهن مجلسی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabmrC-4",
+            "web_info": {
+              "title": "پیراهن مجلسی",
+              "district_persian": "شهرک استقلال",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabmrC-4_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/jyES6575rEsG8dJM2bEhUw/d1c0e60e-f044-44aa-9c16-5a4e3bf382ab.webp",
+        "bottom_description_text": "دقایقی پیش در شهرک استقلال",
+        "has_chat": true,
+        "middle_description_text": "۲,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 1,
+        "top_description_text": "در حد نو",
+        "image_top_left_tag": {
+          "text": "۱",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabmrC-4"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabmrC-4",
+                      "web_info": {
+                        "title": "پیراهن مجلسی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabmrC-4",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabmrC-4_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabmrC-4",
+            "index": 19,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:39:12.289247Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "QaGUzWS3",
+    "title": "لباس عروس دانتل فرانسه و ساتن کد ۱۴۰۱ مزون مطهره",
+    "price": "۲۳,۵۰۰,۰۰۰ تومان",
+    "city": "در شیخ هادی",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/QaGUzWS3",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/LDiPol8-k9rwevsNGonXcA/189e1235-10c0-4040-9223-c321b8d4e3a7.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس عروس دانتل فرانسه و ساتن کد ۱۴۰۱ مزون مطهره",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "QaGUzWS3",
+            "web_info": {
+              "title": "لباس عروس دانتل فرانسه و ساتن کد ۱۴۰۱ مزون مطهره",
+              "district_persian": "شیخ هادی",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_QaGUzWS3_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/LDiPol8-k9rwevsNGonXcA/189e1235-10c0-4040-9223-c321b8d4e3a7.webp",
+        "bottom_description_text": "در شیخ هادی",
+        "has_chat": true,
+        "red_text": "نردبان شده | فروشگاه",
+        "middle_description_text": "۲۳,۵۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "QaGUzWS3"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "QaGUzWS3",
+                      "web_info": {
+                        "title": "لباس عروس دانتل فرانسه و ساتن کد ۱۴۰۱ مزون مطهره",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "QaGUzWS3",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_QaGUzWS3_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "QaGUzWS3",
+            "index": 20,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس"
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:38:31.299734Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabi7qTG",
+    "title": "لباس",
+    "price": "۸۰۰,۰۰۰ تومان",
+    "city": "یک ربع پیش در حکمت",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabi7qTG",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/cZVUx1qqKrAV29u1Mr260A/81f6f549-69d3-4416-85dc-aad0df396d4e.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabi7qTG",
+            "web_info": {
+              "title": "لباس",
+              "district_persian": "حکمت",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabi7qTG_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/cZVUx1qqKrAV29u1Mr260A/81f6f549-69d3-4416-85dc-aad0df396d4e.webp",
+        "bottom_description_text": "یک ربع پیش در حکمت",
+        "has_chat": true,
+        "middle_description_text": "۸۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 9,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۹",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabi7qTG"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabi7qTG",
+                      "web_info": {
+                        "title": "لباس",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabi7qTG",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabi7qTG_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabi7qTG",
+            "index": 21,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:37:39.561770Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "QaczYpsX",
+    "title": "لباس کار دوبنده سفارشی ست ورک با پارچه درجه یک",
+    "price": "۱,۸۵۰,۰۰۰ تومان",
+    "city": "در هفده شهریور",
+    "phone": "9066810080",
+    "url": "https://divar.ir/v/QaczYpsX",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/7I0TFUYbFrzFOuzgFHFsRQ/dda9545a-6dad-4bd6-bb01-b490fdbd6496.jpg.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباس کار دوبنده سفارشی ست ورک با پارچه درجه یک",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "QaczYpsX",
+            "web_info": {
+              "title": "لباس کار دوبنده سفارشی ست ورک با پارچه درجه یک",
+              "district_persian": "هفده شهریور",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_QaczYpsX_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/7I0TFUYbFrzFOuzgFHFsRQ/dda9545a-6dad-4bd6-bb01-b490fdbd6496.jpg.webp",
+        "bottom_description_text": "در هفده شهریور",
+        "red_text": "نردبان شده | فروشگاه",
+        "middle_description_text": "۱,۸۵۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "QaczYpsX"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "QaczYpsX",
+                      "web_info": {
+                        "title": "لباس کار دوبنده سفارشی ست ورک با پارچه درجه یک",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "QaczYpsX",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_QaczYpsX_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "QaczYpsX",
+            "index": 22,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                },
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ]
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:35:02.092443Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  },
+  {
+    "source": "divar",
+    "post_id": "gabebrxn",
+    "title": "لباسی مجلسی",
+    "price": "۱۳,۰۰۰,۰۰۰ تومان",
+    "city": "یک ربع پیش در هفده شهریور",
+    "phone": "Hidden/None",
+    "url": "https://divar.ir/v/gabebrxn",
+    "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Bi_p5j707O7W1x6U0UN8ig/10e503f3-7b64-4384-bd7e-9adc18e0726b.webp",
+    "description": "نو",
+    "raw": {
+      "widget_type": "POST_ROW",
+      "data": {
+        "@type": "type.googleapis.com/widgets.PostRowData",
+        "title": "لباسی مجلسی",
+        "action": {
+          "type": "VIEW_POST",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.ViewPostPayload",
+            "token": "gabebrxn",
+            "web_info": {
+              "title": "لباسی مجلسی",
+              "district_persian": "هفده شهریور",
+              "city_persian": "تهران"
+            },
+            "ad_instance_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabebrxn_N"
+          }
+        },
+        "image_url": "https://postimage01.divarcdn.com/static/photo/neda/webp_thumbnail/Bi_p5j707O7W1x6U0UN8ig/10e503f3-7b64-4384-bd7e-9adc18e0726b.webp",
+        "bottom_description_text": "یک ربع پیش در هفده شهریور",
+        "has_chat": true,
+        "middle_description_text": "۱۳,۰۰۰,۰۰۰ تومان",
+        "has_divider": true,
+        "image_count": 2,
+        "top_description_text": "نو",
+        "image_top_left_tag": {
+          "text": "۲",
+          "icon": {
+            "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/white_primary/v1/camera.png",
+            "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/white_primary/v1/camera.png",
+            "icon_name": "CAMERA",
+            "icon_color": "WHITE_PRIMARY"
+          },
+          "is_icon_left": true
+        },
+        "long_press_action": {
+          "type": "LOAD_MENU",
+          "payload": {
+            "@type": "type.googleapis.com/widgets.LoadMenuPayload",
+            "menu": {
+              "items": [
+                {
+                  "text": "نشان کردن",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/bookmark_border.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/bookmark_border.png",
+                    "icon_name": "BOOKMARK_BORDER",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "MAKE_NETWORK_CALL",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.MakeNetworkCallPayload",
+                      "grpc_request_path": "/yaad_v2.YaadV2/SetBookmarkV2",
+                      "rest_request_path": "/yaad/bookmark-v2",
+                      "request_data": {
+                        "@type": "type.googleapis.com/yaad_v2.SetBookmarkV2Request.RequestData",
+                        "token": "gabebrxn"
+                      },
+                      "needs_auth": true
+                    }
+                  },
+                  "alignment": "RIGHT"
+                },
+                {
+                  "text": "باز کردن در صفحه جدید",
+                  "icon": {
+                    "image_url_dark": "https://s100.divarcdn.com/static/imgs/widget-icons/dark/icon_secondary/v1/add_circle_outline.png",
+                    "image_url_light": "https://s100.divarcdn.com/static/imgs/widget-icons/light/icon_secondary/v1/add_circle_outline.png",
+                    "icon_name": "ADD_CIRCLE_OUTLINE",
+                    "icon_color": "ICON_SECONDARY"
+                  },
+                  "action": {
+                    "type": "VIEW_POST",
+                    "payload": {
+                      "@type": "type.googleapis.com/widgets.ViewPostPayload",
+                      "token": "gabebrxn",
+                      "web_info": {
+                        "title": "لباسی مجلسی",
+                        "open_new_tab": true
+                      }
+                    }
+                  },
+                  "alignment": "RIGHT"
+                }
+              ],
+              "banner": {}
+            },
+            "display_type": "LOAD_MENU_DISPLAY_TYPE_BOTTOM_SHEET"
+          }
+        },
+        "token": "gabebrxn",
+        "should_indicate_seen_status": true,
+        "tracker_session_id": "249f53c7-fcc3-4921-842d-8327fed523bc_gabebrxn_N",
+        "layout_type": "GRID_ITEM"
+      },
+      "action_log": {
+        "server_side_info": {
+          "info": {
+            "@type": "type.googleapis.com/action_log.PostItemInfo",
+            "post_token": "gabebrxn",
+            "index": 23,
+            "post_type": "SEARCH",
+            "list_type": "PAGE",
+            "source_page": "POST_LIST_PAGE",
+            "extra_data": {
+              "@type": "type.googleapis.com/action_log.PostItemInfo.SearchExtraData",
+              "jli": {
+                "query": "لباس",
+                "category": {
+                  "value": "clothing"
+                },
+                "sort": {
+                  "value": "sort_date"
+                },
+                "cities": [
+                  "1"
+                ],
+                "places": {
+                  "value": [
+                    "1"
+                  ]
+                }
+              },
+              "search_uid": "249f53c7-fcc3-4921-842d-8327fed523bc",
+              "search_data": {
+                "form_data_json": "{\"data\":{\"category\":{\"str\":{\"value\":\"clothing\"}}}}",
+                "query": "لباس",
+                "server_payload_json": "{\"@type\":\"type.googleapis.com/widgets.SearchData.ServerPayload\",\"additional_form_data\":{\"data\":{\"sort\":{\"str\":{\"value\":\"sort_date\"}}}}}",
+                "cities": [
+                  "1"
+                ],
+                "query_input_type": "TEXT"
+              }
+            },
+            "sort_date": "2026-09-05T06:33:23.593488Z"
+          },
+          "item_type": {
+            "type": "POST_ITEM"
+          }
+        },
+        "enabled": true
+      }
+    }
+  }
+]
