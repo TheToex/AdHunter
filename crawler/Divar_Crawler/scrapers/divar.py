@@ -65,8 +65,7 @@ class DivarScraper(BaseScraper):
             return "Error"
 
     def _build_payload(self, topic: str) -> Dict[str, Any]:
-        return {
-            "city_ids": [str(self.city_id)],
+        payload = {
             "disable_recommendation": False,
             "map_state": {
                 "camera_info": {},
@@ -86,6 +85,11 @@ class DivarScraper(BaseScraper):
             },
             "source_view": "SEARCH",
         }
+        
+        if self.city_id != 0:
+            payload["city_ids"] = [str(self.city_id)]
+            
+        return payload
 
     def _parse_widget(self, widget: dict) -> Optional[Listing]:
         try:
@@ -105,6 +109,7 @@ class DivarScraper(BaseScraper):
                 title=title,
                 price=data.get("middle_description_text"),
                 city=data.get("bottom_description_text"),
+                city_name=getattr(self, "city_name", "تهران"),
                 url=f"https://divar.ir/v/{token}",
                 image_url=data.get("image_url"),
                 description=data.get("top_description_text"),

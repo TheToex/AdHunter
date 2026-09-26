@@ -11,6 +11,7 @@ class Listing:
     title: str
     price: Optional[str] = None
     city: Optional[str] = None
+    city_name: Optional[str] = None
     phone: str = "ندارد"     # شماره تماس (اگه پیدا نشد یا پشت دکمه‌ی مخفی بود: "ندارد")
     url: Optional[str] = None
     image_url: Optional[str] = None

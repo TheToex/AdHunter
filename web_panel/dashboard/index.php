@@ -273,7 +273,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                     <i class="ph ph-target" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
                     <select class="custom-select" id="crawler-platform" autocomplete="off" onchange="showCrawlerForm()" style="padding-right: 45px;">
                       <option value="" disabled selected hidden>انتخاب کنید</option>
-                      <option value="divar">دیوار (Divar)</option>
+                      <option value="divar">دیوار</option>
                     </select>
                   </div>
                 </div>
@@ -283,6 +283,45 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                   <div style="position: relative; margin-bottom: 20px;">
                     <i class="ph ph-magnifying-glass" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
                     <input type="text" id="divar-keyword" class="custom-input" autocomplete="off" placeholder="مثلاً: خودرو، لپ‌تاپ..." style="padding-right: 45px;">
+                  </div>
+                  
+                  <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">شهر:</label>
+                  <div style="position: relative; margin-bottom: 20px;">
+                    <i class="ph ph-map-pin" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+                    <select id="divar-city" class="custom-input" style="padding-right: 45px; cursor: pointer; appearance: none;">
+                      <option value="0">کل ایران</option>
+                      <option value="1">تهران</option>
+                      <option value="2">مشهد</option>
+                      <option value="3">کرج</option>
+                      <option value="4">شیراز</option>
+                      <option value="5">اصفهان</option>
+                      <option value="6">اهواز</option>
+                      <option value="7">تبریز</option>
+                      <option value="8">کرمانشاه</option>
+                      <option value="9">قم</option>
+                      <option value="10">رشت</option>
+                      <option value="11">ارومیه</option>
+                      <option value="12">زاهدان</option>
+                      <option value="13">همدان</option>
+                      <option value="14">کرمان</option>
+                      <option value="15">یزد</option>
+                      <option value="16">اردبیل</option>
+                      <option value="17">بندرعباس</option>
+                      <option value="18">اراک</option>
+                      <option value="19">اسلام‌شهر</option>
+                      <option value="20">زنجان</option>
+                      <option value="21">سنندج</option>
+                      <option value="22">قزوین</option>
+                      <option value="23">خرم‌آباد</option>
+                      <option value="24">گرگان</option>
+                      <option value="25">ساری</option>
+                      <option value="26">شهریار</option>
+                      <option value="27">قدس</option>
+                      <option value="28">کاشان</option>
+                      <option value="29">ملارد</option>
+                      <option value="30">دزفول</option>
+                    </select>
+                    <i class="ph ph-caret-down" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
                   </div>
                   
                   <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کرال):</label>
@@ -501,7 +540,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790413178"></script>
+  <script src="assets/script.js?v=1790417302"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

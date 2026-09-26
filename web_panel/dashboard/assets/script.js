@@ -568,6 +568,9 @@ function showCrawlerForm() {
 async function startDivarCrawler() {
   const keyword = document.getElementById('divar-keyword').value;
   const max_pages = Math.max(1, parseInt(document.getElementById('divar-pages').value) || 1);
+  const citySelect = document.getElementById('divar-city');
+  const city_id = parseInt(citySelect.value);
+  const city_name = citySelect.options[citySelect.selectedIndex].text;
   if(!keyword) {
     alert("لطفاً کلمه کلیدی را وارد کنید.");
     return;
@@ -579,7 +582,7 @@ async function startDivarCrawler() {
   
   // Generate task ID
   const taskId = 'task_' + Date.now();
-  const taskName = `کرال دیوار: ${keyword}`;
+  const taskName = `کرال دیوار: ${keyword} در ${city_name}`;
   
   activeTasks[taskId] = {
     name: taskName,
@@ -630,7 +633,9 @@ async function startDivarCrawler() {
             platform: 'divar',
             keyword: keyword,
             max_pages: parseInt(max_pages),
-            task_id: taskId
+            task_id: taskId,
+            city_id: city_id,
+            city_name: city_name
         })
     });
     const data = await res.json();

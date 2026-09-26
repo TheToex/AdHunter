@@ -10,6 +10,8 @@ from Divar_Crawler.main import run as run_divar
 app = FastAPI(title="Crawler API")
 
 class CrawlRequest(BaseModel):
+    city_id: int = 1
+    city_name: str = "تهران"
     platform: str
     keyword: str
     max_pages: int = 5
@@ -19,10 +21,10 @@ class CrawlRequest(BaseModel):
 def read_root():
     return {"status": "Crawler API is running"}
 
-def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str):
+def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str, city_id: int = 1, city_name: str = "تهران"):
     if platform == "divar":
         try:
-            run_divar(keyword, max_pages, task_id)
+            run_divar(keyword, max_pages, task_id, city_id, city_name)
         except Exception as e:
             if task_id:
                 log_file = os.path.join(os.path.dirname(__file__), "tasks", f"{task_id}.log")
@@ -33,5 +35,5 @@ def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: 
 def start_crawler(req: CrawlRequest, background_tasks: BackgroundTasks):
     import uuid
     tid = req.task_id or str(uuid.uuid4())
-    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages, tid)
+    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages, tid, req.city_id, req.city_name)
     return {"message": "Started", "task_id": tid}

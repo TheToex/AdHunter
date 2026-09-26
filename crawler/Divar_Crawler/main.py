@@ -43,11 +43,12 @@ def enrich_with_phone_numbers(scraper, listings):
         logging.info("Phone lookup %d/%d done.", i, total)
         scraper.sleep_between_requests()
 
-def run(topic: str, max_pages: int, task_id: str = None):
+def run(topic: str, max_pages: int, task_id: str = None, city_id: int = 1, city_name: str = "تهران"):
     setup_root_logger(task_id)
-    logging.info(f"Starting Divar crawler for keyword: {topic} (Pages: {max_pages})")
+    logging.info(f"Starting Divar crawler for keyword: {topic} | City: {city_name} (Pages: {max_pages})")
     
-    scraper = DivarScraper()
+    scraper = DivarScraper(city_id=city_id)
+    scraper.city_name = city_name
     token = load_token()
     if not token:
         logging.warning("No saved token found. Proceeding without token.")
