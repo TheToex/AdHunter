@@ -1,0 +1,115 @@
+> [INFO] Starting Divar crawler for keyword: خوشبختی (Pages: 1)
+> [INFO] [divar] Fetching page 1/1...
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3SFijC: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3SFijC
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3SFijC: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3SFijC
+> [INFO] Phone lookup 14/24 done.
+> [INFO] [divar] Page 1 collected 6 new listings. Total: 6
+> [INFO] [divar] Crawl completed. Total unique listings: 6
+> [INFO] Found 6 listings total.
+> [INFO] Fetching phone numbers for each listing... (This takes 1.5s per item)
+> [INFO] Phone lookup 1/6 done.
+> [INFO] Phone lookup 35/74 done.
+> [INFO] Phone lookup 15/24 done.
+> [INFO] Phone lookup 2/6 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaZ7cRKg: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaZ7cRKg
+> [INFO] Phone lookup 3/6 done.
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-
+> [INFO] Phone lookup 16/24 done.
+> [INFO] Phone lookup 4/6 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1
+> [INFO] Phone lookup 5/6 done.
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1
+> [INFO] Phone lookup 6/6 done.
+> [INFO] Saved 6 items to MySQL database successfully.
+> [INFO] [System] Crawling finished successfully!
+> [WARNING] [divar] HTTP Error for QacbNEX-: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QacbNEX-
+> [INFO] Phone lookup 36/74 done.
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ
+> [WARNING] [divar] HTTP Error for gaVaWcF1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaVaWcF1
+> [INFO] Phone lookup 17/24 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V
+> [WARNING] [divar] HTTP Error for ga3OlBCJ: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3OlBCJ
+> [INFO] Phone lookup 37/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d
+> [WARNING] [divar] HTTP Error for gavWlR1V: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gavWlR1V
+> [INFO] Phone lookup 18/24 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk
+> [WARNING] [divar] HTTP Error for QaV7rn2d: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaV7rn2d
+> [INFO] Phone lookup 38/74 done.
+> [INFO] Phone lookup 39/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br
+> [WARNING] [divar] HTTP Error for QaDWcwQk: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/QaDWcwQk
+> [INFO] Phone lookup 19/24 done.
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb
+> [WARNING] [divar] HTTP Error for ga3Cl8Br: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3Cl8Br
+> [INFO] Phone lookup 40/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3CFKRQ: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3CFKRQ
+> [WARNING] [divar] HTTP Error for gaMW5mGb: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaMW5mGb
+> [INFO] Phone lookup 20/24 done.
+> [INFO] Phone lookup 41/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv
+> [INFO] Phone lookup 42/74 done.
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36Ur7n: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36Ur7n
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv
+> [INFO] Phone lookup 43/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1
+> [WARNING] [divar] HTTP Error for gaIoU9Kv: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaIoU9Kv
+> [INFO] Phone lookup 21/24 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gar22TZ1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gar22TZ1
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1
+> [INFO] Phone lookup 22/24 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao
+> [WARNING] [divar] HTTP Error for ga36UKH1: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36UKH1
+> [INFO] Phone lookup 44/74 done.
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36kAAU: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga36kAAU
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao
+> [INFO] Phone lookup 45/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3uEcG0: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3uEcG0
+> [INFO] Phone lookup 46/74 done.
+> [WARNING] [divar] HTTP Error for garag8ao: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/garag8ao
+> [INFO] Phone lookup 23/24 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O
+> [INFO] Phone lookup 24/24 done.
+> [INFO] Saved 24 items to MySQL database successfully.
+> [INFO] [System] Crawling finished successfully!
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O
+> [WARNING] [divar] HTTP Error for ga3qkJ7O: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3qkJ7O
+> [INFO] Phone lookup 47/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3m06kY: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3m06kY
+> [INFO] Phone lookup 48/74 done.
+> [INFO] Phone lookup 49/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma
+> [WARNING] [divar] HTTP Error for ga3eU4ma: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eU4ma
+> [INFO] Phone lookup 50/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl
+> [WARNING] [divar] HTTP Error for ga3eULOl: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3eULOl
+> [INFO] Phone lookup 51/74 done.
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N
+> [WARNING] [divar] خطا در تلاش 3/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N
+> [WARNING] [divar] HTTP Error for ga3aEg7N: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3aEg7N
+> [INFO] Phone lookup 52/74 done.
+> [INFO] Phone lookup 53/74 done.

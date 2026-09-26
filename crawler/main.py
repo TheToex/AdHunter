@@ -13,20 +13,25 @@ class CrawlRequest(BaseModel):
     platform: str
     keyword: str
     max_pages: int = 5
+    task_id: str = None
 
 @app.get("/")
 def read_root():
     return {"status": "Crawler API is running"}
 
-def background_crawl_task(platform: str, keyword: str, max_pages: int):
+def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str):
     if platform == "divar":
         try:
-            run_divar(keyword, max_pages)
+            run_divar(keyword, max_pages, task_id)
         except Exception as e:
-            print(f"Crawler error: {e}")
+            if task_id:
+                log_file = os.path.join(os.path.dirname(__file__), "tasks", f"{task_id}.log")
+                with open(log_file, "a", encoding="utf-8") as f:
+                    f.write(f"Crawler error: {e}\n[System] Crawling failed!\n")
 
 @app.post("/api/crawl/start")
 def start_crawler(req: CrawlRequest, background_tasks: BackgroundTasks):
-    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages)
-    return {"message": f"Crawler started in the background for {req.keyword} on {req.platform} (Max Pages: {req.max_pages})"}
-
+    import uuid
+    tid = req.task_id or str(uuid.uuid4())
+    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages, tid)
+    return {"message": "Started", "task_id": tid}

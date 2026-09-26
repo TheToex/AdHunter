@@ -12,7 +12,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=1790168509">
+  <link rel="stylesheet" href="assets/style.css?v=1790409727">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -38,13 +38,38 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
   <main class="main-content">
     
     <!-- Top Bar -->
-    <header class="top-bar">
-      <div class="search-bar">
+    <header class="top-bar" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
+      <!-- Empty space to keep grid balanced -->
+      <div></div>
+      
+      <!-- Center -->
+      <div class="search-bar" style="min-width: 350px; position: relative; overflow: visible;">
         <i class="ph ph-magnifying-glass"></i>
-        <input type="text" placeholder="جستجو...">
+        <input type="text" id="global-search" placeholder="جستجو..." oninput="handleGlobalSearch()" onfocus="handleGlobalSearch()" autocomplete="off">
+        
+        <!-- Search Suggestions Dropdown -->
+        <div id="search-suggestions" class="dropdown-menu" style="display: flex; position: absolute; top: 120%; left: 0; right: 0; background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; max-height: 300px; overflow-y: auto; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,0.5); backdrop-filter: blur(10px); z-index: 1000; padding: 5px;">
+        </div>
       </div>
-      <div class="top-actions">
-        <div class="icon-btn"><i class="ph ph-bell"></i></div>
+      
+      <!-- Left (Actions) -->
+      <div class="top-actions" style="justify-content: flex-end;">
+                <div style="position: relative;" id="notif-dropdown-container">
+          <div class="icon-btn" onclick="toggleNotifMenu()" style="position: relative;">
+            <i class="ph ph-bell"></i>
+            <span id="notif-badge" style="display: none; position: absolute; top: 0; right: 0; background: #ff4d4f; color: white; font-size: 10px; font-weight: bold; border-radius: 50%; width: 15px; height: 15px; align-items: center; justify-content: center; transform: translate(20%, -20%);">0</span>
+          </div>
+          
+          <div id="notif-menu" class="dropdown-menu" style="display: flex; position: absolute; left: 0; top: 120%; background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; width: 320px; max-height: 350px; padding: 0; box-shadow: 0 10px 30px rgba(0,0,0,0.5); z-index: 100; flex-direction: column; backdrop-filter: blur(10px); overflow: hidden;">
+            <div style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2);">
+              <span style="font-size: 13px; font-weight: bold; color: white;">اعلانات</span>
+              <span style="font-size: 11px; color: var(--accent); cursor: pointer;" onclick="clearAllNotifs()">پاکسازی همه</span>
+            </div>
+            <div id="notif-list" style="overflow-y: auto; max-height: 300px; padding: 10px; display: flex; flex-direction: column; gap: 8px;">
+              <div id="empty-notif" style="color: var(--text-muted); font-size: 12px; text-align: center; padding: 20px 0;">هیچ اعلانی ندارید</div>
+            </div>
+          </div>
+        </div>
         <div style="position: relative;" id="profile-dropdown-container">
           <div class="icon-btn" onclick="toggleProfileMenu()"><i class="ph ph-user"></i></div>
           
@@ -156,7 +181,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     
         <!-- Crawler Page View -->
     <div id="view-crawler" class="page-view" style="display: none; height: 100%;">
-      <div style="display: flex; height: 100%; gap: 20px;">
+      <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
         
         <!-- Inner Sidebar -->
         <div class="card" style="width: 250px; flex-shrink: 0; padding: 20px;">
@@ -246,7 +271,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 
           <!-- Tab: Running Crawls -->
           <div id="tab-running-crawls" style="display: none; height: 100%;">
-            <div style="display: flex; height: 100%; gap: 20px;">
+            <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
               
               <!-- Active Tasks List -->
               <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;">
@@ -266,7 +291,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                   <i class="ph ph-terminal-window"></i>
                   لاگ‌های زنده: <span id="current-task-name" style="color: white; font-weight: normal; margin-right: 5px;">هیچکدام</span>
                 </h3>
-                <div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; height: auto;">
+                <div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; overflow-y: auto; height: 0; min-height: 0;">
                   <div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>
                 </div>
               </div>
@@ -280,7 +305,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
   
       <!-- view-settings -->
       <div id="view-settings" class="page-view" style="display: none; height: 100%;">
-        <div style="display: flex; height: 100%; gap: 20px;">
+        <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
           
           <!-- Settings Inner Sidebar -->
           <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px;">
@@ -325,6 +350,8 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                     <input type="number" step="0.1" id="config-divar-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 1.5">
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
                   </div>
+                  
+
                   
                   <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('divar', this)">ذخیره تنظیمات</button>
                 </div>
@@ -415,7 +442,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790399719"></script>
+  <script src="assets/script.js?v=1790409817"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
@@ -467,6 +494,36 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
     </div>
   </div>
+
+
+  <!-- Custom Confirm Modal -->
+  <div id="custom-confirm-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center;">
+    
+    <div style="background: linear-gradient(145deg, rgba(30, 20, 20, 0.9), rgba(15, 10, 15, 0.9)); border: 1px solid rgba(255, 77, 79, 0.2); border-radius: 20px; width: 90%; max-width: 380px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 77, 79, 0.1); overflow: hidden; animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+      
+      <div style="direction: ltr; background: rgba(0, 0, 0, 0.3); padding: 12px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; align-items: center; gap: 10px;">
+        <i class="ph ph-warning" style="color: #ff4d4f; font-size: 18px;"></i>
+        <h3 class="noselect" style="margin: 0; color: #fff; font-size: 13px; font-family: 'Courier New', Courier, monospace; letter-spacing: 1px; font-weight: bold;">SYSTEM WARNING</h3>
+      </div>
+      
+      <div style="padding: 25px 20px; text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 77, 79, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+          <i class="ph ph-trash" style="color: #ff4d4f; font-size: 30px;"></i>
+        </div>
+        
+        <p id="custom-confirm-msg" style="color: rgba(255, 255, 255, 0.9); font-size: 15px; font-weight: 500; line-height: 1.6; margin: 0 0 25px 0;">پیام تایید</p>
+        
+        <div style="display: flex; gap: 10px;">
+          <button class="glow-btn outline" style="flex: 1; border-color: rgba(255,255,255,0.2); color: white;" onclick="closeCustomConfirm(false)">انصراف</button>
+          <button class="glow-btn" style="flex: 1; background: rgba(255, 77, 79, 0.1); border-color: rgba(255, 77, 79, 0.4); color: #ff4d4f; box-shadow: none;" onclick="closeCustomConfirm(true)">حذف کن</button>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" style="position: fixed; top: 15px; right: 120px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 
 </body>
 </html>

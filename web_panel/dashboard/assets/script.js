@@ -11,6 +11,32 @@ window.alert = function(msg) {
   }
 };
 
+
+let confirmResolve = null;
+
+function customConfirm(msg) {
+  return new Promise(resolve => {
+    confirmResolve = resolve;
+    const modal = document.getElementById('custom-confirm-modal');
+    const msgBox = document.getElementById('custom-confirm-msg');
+    if(modal && msgBox) {
+      msgBox.innerText = msg;
+      modal.style.display = 'flex';
+    } else {
+      resolve(confirm(msg));
+    }
+  });
+}
+
+function closeCustomConfirm(result) {
+  const modal = document.getElementById('custom-confirm-modal');
+  if(modal) modal.style.display = 'none';
+  if(confirmResolve) {
+    confirmResolve(result);
+    confirmResolve = null;
+  }
+}
+
 function closeCustomAlert() {
   const modal = document.getElementById('custom-alert-modal');
   if(modal) modal.style.display = 'none';
@@ -186,6 +212,149 @@ function switchCrawlerTab(tabId, element) {
   if(element) element.classList.add('active');
 }
 
+
+// --- Notifications & Toasts ---
+let notifCount = 0;
+let notifs = [];
+
+function toggleNotifMenu() {
+  const menu = document.getElementById('notif-menu');
+  const badge = document.getElementById('notif-badge');
+  
+  menu.classList.toggle('show');
+  
+  if (menu.classList.contains('show')) {
+    document.getElementById('profile-menu').classList.remove('show'); // Close other menu
+    // Reset badge
+    notifCount = 0;
+    if(badge) {
+      badge.style.display = 'none';
+      badge.innerText = '0';
+    }
+  }
+}
+
+function showToast(title, message, type='success') {
+  const container = document.getElementById('toast-container');
+  if(!container) return;
+  
+  const toast = document.createElement('div');
+  const icon = type === 'success' ? '<i class="ph ph-check-circle" style="color: #4ade80; font-size: 24px;"></i>' : '<i class="ph ph-warning-circle" style="color: #ff4d4f; font-size: 24px;"></i>';
+  const borderColor = type === 'success' ? 'rgba(74, 222, 128, 0.4)' : 'rgba(255, 77, 79, 0.4)';
+  const shadowColor = type === 'success' ? 'rgba(74, 222, 128, 0.15)' : 'rgba(255, 77, 79, 0.15)';
+  
+  toast.style.cssText = `
+    background: rgba(18, 23, 33, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid ${borderColor};
+    border-radius: 12px;
+    padding: 15px 20px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    box-shadow: 0 10px 25px ${shadowColor};
+    transform: translateX(120%);
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    pointer-events: auto;
+    width: 320px;
+  `;
+  
+  toast.innerHTML = `
+    ${icon}
+    <div style="flex: 1;">
+      <div style="color: white; font-weight: bold; font-size: 14px; margin-bottom: 3px;">${title}</div>
+      <div style="color: var(--text-muted); font-size: 12px; line-height: 1.4;">${message}</div>
+    </div>
+  `;
+  
+  container.appendChild(toast);
+  
+  // Animate in
+  setTimeout(() => { toast.style.transform = 'translateX(0)'; }, 50);
+  
+  // Animate out and remove
+  setTimeout(() => {
+    toast.style.transform = 'translateX(120%)';
+    setTimeout(() => toast.remove(), 400);
+  }, 4000);
+}
+
+function addNotification(title, message, type='success') {
+  const notifId = 'notif_' + Date.now();
+  const list = document.getElementById('notif-list');
+  const empty = document.getElementById('empty-notif');
+  const badge = document.getElementById('notif-badge');
+  
+  if(empty) empty.style.display = 'none';
+  
+  const icon = type === 'success' ? '<i class="ph ph-check-circle" style="color: #4ade80; font-size: 20px;"></i>' : '<i class="ph ph-warning-circle" style="color: #ff4d4f; font-size: 20px;"></i>';
+  
+  const item = document.createElement('div');
+  item.id = notifId;
+  item.style.cssText = 'background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; display: flex; gap: 12px; position: relative; animation: alertPop 0.3s;';
+  
+  const timeStr = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+  
+  item.innerHTML = `
+    <div style="padding-top: 2px;">${icon}</div>
+    <div style="flex: 1; padding-left: 20px;">
+      <div style="color: white; font-size: 13px; font-weight: bold; margin-bottom: 4px;">${title}</div>
+      <div style="color: var(--text-muted); font-size: 11px; line-height: 1.5;">${message}</div>
+      <div style="color: rgba(255,255,255,0.2); font-size: 10px; margin-top: 5px; text-align: left;">${timeStr}</div>
+    </div>
+    <div style="position: absolute; left: 8px; top: 8px; color: rgba(255,255,255,0.2); cursor: pointer; padding: 2px;" onclick="removeNotif('${notifId}')" onmouseover="this.style.color='#ff4d4f'" onmouseout="this.style.color='rgba(255,255,255,0.2)'">
+      <i class="ph ph-x"></i>
+    </div>
+  `;
+  
+  list.insertBefore(item, list.firstChild);
+  
+  // Update badge if menu is closed
+  const menu = document.getElementById('notif-menu');
+  if(menu && !menu.classList.contains('show')) {
+    notifCount++;
+    if(badge) {
+      badge.style.display = 'flex';
+      badge.innerText = notifCount > 9 ? '+9' : notifCount;
+    }
+  }
+}
+
+function removeNotif(id) {
+  const el = document.getElementById(id);
+  if(el) {
+    el.style.opacity = '0';
+    el.style.transform = 'scale(0.9)';
+    el.style.transition = '0.2s';
+    setTimeout(() => {
+      el.remove();
+      const list = document.getElementById('notif-list');
+      if(list.children.length === 1 && list.children[0].id === 'empty-notif') {
+        document.getElementById('empty-notif').style.display = 'block';
+      }
+    }, 200);
+  }
+}
+
+function clearAllNotifs() {
+  const list = document.getElementById('notif-list');
+  Array.from(list.children).forEach(child => {
+    if(child.id !== 'empty-notif') child.remove();
+  });
+  const empty = document.getElementById('empty-notif');
+  if(empty) empty.style.display = 'block';
+}
+
+// Close notif menu if clicked outside
+document.addEventListener('click', function(event) {
+  const notifContainer = document.getElementById('notif-dropdown-container');
+  const notifMenu = document.getElementById('notif-menu');
+  if (notifMenu && notifMenu.classList.contains('show') && notifContainer && !notifContainer.contains(event.target)) {
+    notifMenu.classList.remove('show');
+  }
+});
+
+
 function showCrawlerForm() {
   const platform = document.getElementById('crawler-platform').value;
   if(platform === 'divar') {
@@ -216,6 +385,8 @@ async function startDivarCrawler() {
     logs: [`<div style="color: #4ade80;">> [System] Starting Divar crawler for keyword: "${keyword}"...</div>`],
     status: 'running'
   };
+  showToast("شروع پردازش", `تسک "${taskName}" با موفقیت استارت خورد.`, 'success');
+  addNotification("شروع عملیات کرال", `تسک "${taskName}" در پس‌زمینه در حال اجرا است.`, 'success');
   
   updateTasksSpinner();
   // Remove "no tasks" message
@@ -233,8 +404,8 @@ async function startDivarCrawler() {
         <div style="font-size: 13px; font-weight: bold; color: white;">${taskName}</div>
         <div style="font-size: 11px; color: var(--accent); margin-top: 5px;" id="status-${taskId}">در حال اجرا...</div>
       </div>
-      <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 16px; cursor: pointer; padding: 2px;" title="توقف کرال">
-        <i class="ph ph-x"></i>
+      <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف کرال">
+        <i class="ph ph-stop-circle"></i>
       </div>
     </div>
   `;
@@ -257,39 +428,89 @@ async function startDivarCrawler() {
         body: JSON.stringify({
             platform: 'divar',
             keyword: keyword,
-            max_pages: parseInt(max_pages)
+            max_pages: parseInt(max_pages),
+            task_id: taskId
         })
     });
     const data = await res.json();
     appendLog(taskId, `<div>> [Python Core] ${data.message}</div>`);
     
-    let c = 0;
-    const totalPages = parseInt(max_pages) || 1;
-    const interval = setInterval(() => {
-      c++;
-      appendLog(taskId, `<div>> [Python Core] Scraping page ${c} from Divar... Found ${Math.floor(Math.random() * 20)} ads.</div>`);
-      
+    
+    // Real-time log polling
+    const interval = setInterval(async () => {
       if(activeTasks[taskId].status !== 'running') {
         clearInterval(interval);
         return;
       }
       
-      if(c >= totalPages) {
-        clearInterval(interval);
-        setTimeout(() => {
-            appendLog(taskId, `<div>> [Python Core] Fetching phone numbers for ${totalPages * 15} items...</div>`);
-        }, 1000);
-        setTimeout(() => {
-            appendLog(taskId, `<div style="color: #00f0ff; font-weight: bold;">> [System] Crawling finished successfully and saved to Database!</div>`);
-            activeTasks[taskId].status = 'finished'; updateTasksSpinner();
-            document.getElementById(`status-${taskId}`).innerText = 'پایان یافته';
-            document.getElementById(`status-${taskId}`).style.color = '#4ade80';
+      try {
+        const logRes = await fetch(`api/crawler_log.php?task_id=${taskId}`);
+        const logData = await logRes.json();
+        
+        if (logData.status === 'success' && logData.logs) {
+            // Split by newline and format
+            const lines = logData.logs.trim().split('\n');
+            let formattedLogs = lines.map(line => {
+                if (line.includes('[ERROR]')) return `<div style="color: #ff4d4f;">${line}</div>`;
+                if (line.includes('[WARNING]')) return `<div style="color: #fbbf24;">${line}</div>`;
+                if (line.includes('[System] Crawling finished successfully!')) return `<div style="color: #00f0ff; font-weight: bold;">${line}</div>`;
+                if (line.includes('[System] Crawling finished with no results!')) return `<div style="color: #fbbf24; font-weight: bold;">${line}</div>`;
+                return `<div>${line}</div>`;
+            });
+            activeTasks[taskId].logs = formattedLogs;
             
-            // Auto update the completed crawls list
-            loadCompletedCrawls();
-        }, 3000);
+            // Only update DOM if this task is currently viewed
+            if (typeof currentSelectedTask !== 'undefined' && currentSelectedTask === taskId) {
+                const logsBox = document.getElementById('crawler-logs');
+                if (logsBox) {
+                    logsBox.innerHTML = formattedLogs.join('');
+                    logsBox.scrollTop = logsBox.scrollHeight;
+                }
+            }
+            
+            // Check for completion
+            if (logData.logs.includes('[System] Crawling finished successfully!') || logData.logs.includes('[System] Crawling finished with no results!')) {
+                clearInterval(interval);
+                activeTasks[taskId].status = 'finished';
+                updateTasksSpinner();
+                const statusEl = document.getElementById(`status-${taskId}`);
+                if (statusEl) {
+                    statusEl.innerText = 'پایان یافته';
+                    statusEl.style.color = '#4ade80';
+                }
+                const itemEl = document.getElementById(`item-${taskId}`);
+                if(itemEl) {
+                    const stopBtn = itemEl.querySelector('.stop-task-btn');
+                    if(stopBtn) stopBtn.style.display = 'none';
+                }
+                
+                showToast("پایان کرال", `تسک "${activeTasks[taskId].name}" با موفقیت تمام شد.`, 'success');
+                addNotification("پایان عملیات کرال", `تسک "${activeTasks[taskId].name}" به اتمام رسید و لاگ‌ها کامل شد.`, 'success');
+                
+                loadCompletedCrawls();
+            } else if (logData.logs.includes('[System] Crawling failed!')) {
+                clearInterval(interval);
+                activeTasks[taskId].status = 'error';
+                updateTasksSpinner();
+                const statusEl = document.getElementById(`status-${taskId}`);
+                if (statusEl) {
+                    statusEl.innerText = 'خطا در اجرا';
+                    statusEl.style.color = '#ff4d4f';
+                }
+                const itemEl = document.getElementById(`item-${taskId}`);
+                if(itemEl) {
+                    const stopBtn = itemEl.querySelector('.stop-task-btn');
+                    if(stopBtn) stopBtn.style.display = 'none';
+                }
+                
+                showToast("خطا در کرال", `تسک "${activeTasks[taskId].name}" با مشکل مواجه شد.`, 'error');
+                addNotification("خطا در پردازش", `تسک "${activeTasks[taskId].name}" نتوانست با موفقیت به پایان برسد.`, 'error');
+            }
+        }
+      } catch (err) {
+        console.error("Log fetch error", err);
       }
-    }, 1500);
+    }, 2000);
     
   } catch (e) {
     appendLog(taskId, `<div style="color: #ff4d4f;">> [Error] Failed to connect to Python crawler service.</div>`);
@@ -341,6 +562,8 @@ function stopTask(event, taskId) {
       statusEl.style.color = '#ff4d4f';
     }
     appendLog(taskId, `<div style="color: #ff4d4f; font-weight: bold;">> [System] عملیات توسط کاربر متوقف شد.</div>`);
+    showToast("توقف کرال", `تسک "${activeTasks[taskId].name}" با موفقیت متوقف شد.`, 'error');
+    addNotification("توقف دستی عملیات", `تسک "${activeTasks[taskId].name}" به درخواست شما استپ شد.`, 'error');
     // Here you would also make an API call to the backend to kill the python process.
   }
 }
@@ -362,7 +585,7 @@ async function checkDivarSessionUI() {
     const data = await res.json();
     
     if (data.status === 'success') {
-      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold;"><i class="ph ph-check-circle"></i> متصل و فعال</span>';
+      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteDivarSession()" title="حذف نشست"></i></span>';
       btn.innerHTML = 'بررسی مجدد وضعیت';
       btn.style.background = 'rgba(255,255,255,0.05)';
       form.style.display = 'none';
@@ -654,7 +877,7 @@ async function loadCompletedCrawls() {
             <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
               <i class="ph ph-file-csv"></i> CSV
             </a>
-            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3);" onclick="deleteCrawl(${item.id})">
+            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 14px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; align-items: center; justify-content: center; line-height: 0;" onclick="deleteCrawl(${item.id})">
               <i class="ph ph-trash"></i>
             </button>
           </div>
@@ -668,7 +891,8 @@ async function loadCompletedCrawls() {
 }
 
 async function deleteCrawl(id) {
-  if (!confirm("آیا از حذف این کرال اطمینان دارید؟")) return;
+  const isConfirmed = await customConfirm("آیا از حذف این کرال و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
+  if (!isConfirmed) return;
   
   try {
     const res = await fetch('api/crawls.php?action=delete', {
@@ -750,3 +974,90 @@ function updateTasksSpinner() {
         spinner.style.animation = 'none';
     }
 }
+
+
+async function deleteDivarSession() {
+  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
+  if (!isConfirmed) return;
+  
+  const badge = document.getElementById('badge-divar');
+  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=delete_divar_token');
+    await res.json();
+    checkDivarSessionUI();
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+
+// --- Global Search ---
+const globalSearchIndex = [
+  { title: "ابزار کاوش هوشمند (کرالر)", icon: "ph-robot", keywords: ["کرال", "کاوش", "جستجو", "ربات", "اسکریپت", "crawler", "شروع"], action: () => { switchView('view-crawlers', document.querySelector('[onclick="switchView(\'view-crawlers\', this)"]')); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
+  { title: "تاریخچه کرال‌ها (انجام شده)", icon: "ph-database", keywords: ["انجام شده", "تاریخچه", "دانلود", "csv", "json", "خروجی", "لیست"], action: () => { switchView('view-crawlers', document.querySelector('[onclick="switchView(\'view-crawlers\', this)"]')); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls')); } },
+  { title: "پیکربندی کرالرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config"], action: () => { switchView('view-settings', document.querySelector('[onclick="switchView(\'view-settings\', this)"]')); switchSettingsTab('crawler-config'); } },
+  { title: "نشست‌ها (احراز هویت / توکن)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelector('[onclick="switchView(\'view-settings\', this)"]')); switchSettingsTab('sessions'); } },
+  { title: "تغییر رمز عبور", icon: "ph-lock-key", keywords: ["رمز", "عبور", "پسورد", "امنیت", "password"], action: () => openPasswordModal() },
+  { title: "داشبورد اصلی", icon: "ph-squares-four", keywords: ["خانه", "داشبورد", "اصلی", "home", "dashboard"], action: () => switchView('view-dashboard', document.querySelector('[onclick="switchView(\'view-dashboard\', this)"]')) }
+];
+
+function handleGlobalSearch() {
+  const term = document.getElementById('global-search').value.toLowerCase().trim();
+  const suggestionsBox = document.getElementById('search-suggestions');
+  
+  if (term.length === 0) {
+    suggestionsBox.classList.remove('show');
+    return;
+  }
+  
+  let resultsHtml = '';
+  let hasResults = false;
+  
+  // 1. Search in global index
+  globalSearchIndex.forEach((item, index) => {
+    const matchTitle = item.title.toLowerCase().includes(term);
+    const matchKeyword = item.keywords.some(k => k.toLowerCase().includes(term));
+    if (matchTitle || matchKeyword) {
+      hasResults = true;
+      resultsHtml += `
+        <div class="search-suggestion-item" onclick="executeSearchAction(${index})" style="padding: 12px 15px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: white; transition: 0.2s;">
+          <div style="background: rgba(255,255,255,0.05); border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
+            <i class="ph ${item.icon}" style="font-size: 18px;"></i>
+          </div>
+          <div>
+            <div style="font-size: 13px; font-weight: bold;">${item.title}</div>
+            <div style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">بخش پنل مدیریت</div>
+          </div>
+        </div>
+      `;
+    }
+  });
+  
+  if (hasResults) {
+    suggestionsBox.innerHTML = resultsHtml;
+    suggestionsBox.classList.add('show');
+  } else {
+    suggestionsBox.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-muted); font-size: 13px;">نتیجه‌ای یافت نشد</div>`;
+    suggestionsBox.classList.add('show');
+  }
+}
+
+function executeSearchAction(index) {
+  const item = globalSearchIndex[index];
+  if(item && item.action) {
+    item.action();
+  }
+  document.getElementById('global-search').value = '';
+  document.getElementById('search-suggestions').classList.remove('show');
+}
+
+// Close search suggestions when clicking outside
+document.addEventListener('click', function(event) {
+  const searchContainer = document.querySelector('.search-bar');
+  const suggestionsBox = document.getElementById('search-suggestions');
+  if (suggestionsBox && suggestionsBox.classList.contains('show') && searchContainer && !searchContainer.contains(event.target)) {
+    suggestionsBox.classList.remove('show');
+  }
+});

@@ -11,16 +11,21 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 
 $action = $_GET['action'] ?? '';
 $divar_config_file = __DIR__ . '/../../../crawler/Divar_Crawler/crawler_settings.json';
+$divar_cookie_file = __DIR__ . '/../../../crawler/Divar_Crawler/divar_cookies.json';
 
 if ($action === 'get') {
     $platform = $_GET['platform'] ?? '';
     if ($platform === 'divar') {
+        $result = ["REQUEST_DELAY_SECONDS" => 1.5, "token" => ""];
         if (file_exists($divar_config_file)) {
-            $content = file_get_contents($divar_config_file);
-            echo $content ? $content : json_encode([]);
-        } else {
-            echo json_encode(["REQUEST_DELAY_SECONDS" => 1.5]); // defaults
+            $config = json_decode(file_get_contents($divar_config_file), true);
+            if ($config) $result['REQUEST_DELAY_SECONDS'] = $config['REQUEST_DELAY_SECONDS'] ?? 1.5;
         }
+        if (file_exists($divar_cookie_file)) {
+            $cookie = json_decode(file_get_contents($divar_cookie_file), true);
+            if ($cookie) $result['token'] = $cookie['token'] ?? "";
+        }
+        echo json_encode($result);
     } else {
         echo json_encode(["status" => "error", "message" => "Unknown platform"]);
     }
@@ -49,6 +54,12 @@ if ($action === 'save') {
         $dir = dirname($divar_config_file);
         @mkdir($dir, 0777, true);
         @file_put_contents($divar_config_file, json_encode($current, JSON_PRETTY_PRINT));
+        
+        if (isset($data['token'])) {
+            $cookie_data = ["token" => $data['token']];
+            @file_put_contents($divar_cookie_file, json_encode($cookie_data, JSON_PRETTY_PRINT));
+        }
+        
         echo json_encode(["status" => "success", "message" => "تنظیمات با موفقیت ذخیره شد."]);
     } else {
         echo json_encode(["status" => "error", "message" => "Unknown platform"]);

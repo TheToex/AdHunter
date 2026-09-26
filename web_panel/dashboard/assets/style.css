@@ -595,3 +595,6 @@ input[type=number]::-webkit-inner-spin-button {
 input[type=number] {
   -moz-appearance: textfield;
 }
+.search-suggestion-item:hover {
+  background: rgba(255,255,255,0.05);
+}

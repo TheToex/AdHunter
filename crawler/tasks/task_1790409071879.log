@@ -1,0 +1,8 @@
+> [INFO] Starting Divar crawler for keyword: پژو (Pages: 1)
+> [INFO] [divar] Fetching page 1/1...
+> [WARNING] [divar] خطا در تلاش 2/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3anjQK: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/ga3anjQK
+> [INFO] [divar] Page 1 collected 26 new listings. Total: 26
+> [INFO] [divar] Crawl completed. Total unique listings: 26
+> [INFO] Found 26 listings total.
+> [INFO] Fetching phone numbers for each listing... (This takes 15.0s per item)
+> [WARNING] [divar] خطا در تلاش 1/3 برای https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaz66c6J: 429 Client Error: Too Many Requests for url: https://api.divar.ir/v8/postcontact/web/contact_info_v2/gaz66c6J

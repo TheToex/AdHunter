@@ -108,4 +108,13 @@ if ($action === 'verify_code') {
     exit;
 }
 
+
+if ($action === 'delete_divar_token') {
+    if (file_exists($cookie_file)) {
+        @unlink($cookie_file);
+    }
+    echo json_encode(["status" => "success"]);
+    exit;
+}
+
 echo json_encode(["status" => "error", "message" => "Invalid action"]);
