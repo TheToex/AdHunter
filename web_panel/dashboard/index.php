@@ -12,12 +12,57 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=1790409727">
+  <link rel="stylesheet" href="assets/style.css?v=1790410363">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
   <!-- Charts -->
   <script src="assets/vendor/js/apexcharts.min.js"></script>
+  
+  <script>
+    // Prevent Flash of Unstyled Content (FOUC) on reload
+    (function() {
+      const activeView = localStorage.getItem('activeView');
+      const activeCrawlerTab = localStorage.getItem('activeCrawlerTab');
+      const activeSettingsTab = localStorage.getItem('activeSettingsTab');
+      
+      let css = '';
+      
+      // Main Views FOUC fix
+      if (activeView && activeView !== 'view-dashboard') {
+        css += `
+          #view-dashboard { display: none !important; }
+          #${activeView} { display: flex !important; }
+          .sidebar .nav-item { background: transparent !important; box-shadow: none !important; color: var(--text-muted) !important; }
+          .sidebar [onclick*="${activeView}"] { background: var(--accent-glow) !important; color: white !important; box-shadow: 0 0 15px var(--accent-glow) !important; }
+        `;
+      }
+      
+      // Crawler Sub-tabs FOUC fix (default is tab-new-crawl)
+      if (activeCrawlerTab && activeCrawlerTab !== 'new-crawl') {
+        css += `
+          #tab-new-crawl { display: none !important; }
+          #tab-${activeCrawlerTab} { display: block !important; }
+          #view-crawler .inner-nav-item { background: transparent !important; color: white !important; border-color: rgba(255,255,255,0.1) !important; }
+          #nav-${activeCrawlerTab} { background: rgba(0, 240, 255, 0.1) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+        `;
+      }
+      
+      // Settings Sub-tabs FOUC fix (default is sessions)
+      if (activeSettingsTab && activeSettingsTab !== 'sessions') {
+        css += `
+          #settings-tab-sessions { display: none !important; }
+          #settings-tab-${activeSettingsTab === 'crawler-config' ? 'crawler' : activeSettingsTab} { display: block !important; }
+          #view-settings .inner-nav-item { background: transparent !important; color: white !important; border-color: rgba(255,255,255,0.1) !important; }
+          #nav-settings-${activeSettingsTab} { background: rgba(0, 240, 255, 0.1) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+        `;
+      }
+      
+      if (css) {
+        document.write(`<style id="fouc-fix">${css}</style>`);
+      }
+    })();
+  </script>
 </head>
 <body>
 
@@ -389,7 +434,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 
                 <!-- Action Area -->
                 <div id="divar-session-action">
-                   <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px; background: rgba(255,255,255,0.05);" onclick="checkDivarSessionUI()">بررسی وضعیت نشست دیوار</button>
+                   <button class="glow-btn" style="width: 100%;" onclick="checkDivarSessionUI()">بررسی وضعیت نشست دیوار</button>
                 </div>
                 
                 <!-- Input Form (Hidden by default) -->
@@ -401,12 +446,12 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                      
                      <div id="divar-phone-step">
                        <input type="text" id="input-divar-phone" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" placeholder="مثلاً 09123456789" autocomplete="off">
-                       <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px;" onclick="requestDivarCode()">ارسال کد تایید پیامکی</button>
+                       <button class="glow-btn" style="width: 100%;" onclick="requestDivarCode()">ارسال کد تایید پیامکی</button>
                      </div>
                      
                      <div id="divar-code-step" style="display: none;">
                        <input type="text" id="input-divar-code" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" placeholder="کد 6 رقمی پیامک شده" autocomplete="off">
-                       <button class="glow-btn" style="width: 100%; padding: 10px; font-size: 13px; border-radius: 8px;" onclick="verifyDivarCode()">تایید و اتصال به دیوار</button>
+                       <button class="glow-btn" style="width: 100%;" onclick="verifyDivarCode()">تایید و اتصال به دیوار</button>
                        <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;" onclick="resetDivarAuth()">تغییر شماره / تلاش مجدد</button>
                      </div>
                    </div>
@@ -442,7 +487,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790409817"></script>
+  <script src="assets/script.js?v=1790411216"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

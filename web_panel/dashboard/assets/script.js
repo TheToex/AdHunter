@@ -208,7 +208,7 @@ function switchCrawlerTab(tabId, element) {
     document.getElementById('tab-' + tabId).style.display = 'block';
   }
   
-  document.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-crawler').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
   if(element) element.classList.add('active');
 }
 
@@ -587,7 +587,7 @@ async function checkDivarSessionUI() {
     if (data.status === 'success') {
       badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteDivarSession()" title="حذف نشست"></i></span>';
       btn.innerHTML = 'بررسی مجدد وضعیت';
-      btn.style.background = 'rgba(255,255,255,0.05)';
+      
       form.style.display = 'none';
       
       // Update card border to green
@@ -786,7 +786,7 @@ async function submitPasswordChange(btn) {
 function switchSettingsTab(tabName) {
   localStorage.setItem('activeSettingsTab', tabName);
   // Update inner nav
-  document.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-settings').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
   document.getElementById('nav-settings-' + tabName).classList.add('active');
   
   // Hide all tabs
@@ -924,6 +924,10 @@ switchCrawlerTab = function(tabName, element) {
 
 // --- Auto Restore Views ---
 document.addEventListener('DOMContentLoaded', () => {
+    // Remove FOUC fix style
+    const foucFix = document.getElementById('fouc-fix');
+    if(foucFix) foucFix.remove();
+    
     const activeView = localStorage.getItem('activeView');
     if (activeView) {
         let el = document.querySelector(`[onclick="switchView('${activeView}', this)"]`);
