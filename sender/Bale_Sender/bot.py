@@ -6,7 +6,22 @@ from aiobale2.enums import ChatType
 
 # متغیر سراسری برای وقفه زمانی بین ارسال هر پیام (به ثانیه)
 # برای جلوگیری از شناخته شدن به عنوان اسپم (Anti-Spam)
-DELAY_BETWEEN_MESSAGES = 15
+
+import json
+import os
+
+def get_delay_between_messages():
+    try:
+        settings_path = os.path.join(os.path.dirname(__file__), 'sender_settings.json')
+        if os.path.exists(settings_path):
+            with open(settings_path, 'r', encoding='utf-8') as f:
+                settings = json.load(f)
+                if 'DELAY_BETWEEN_MESSAGES' in settings:
+                    return float(settings['DELAY_BETWEEN_MESSAGES'])
+    except Exception:
+        pass
+    return 15.0
+
 
 async def main():
     print("🤖 Bale Group Message Sender Script (Self-bot) 🤖\n")
@@ -140,7 +155,7 @@ async def main():
             # ایجاد وقفه زمانی برای جلوگیری از اسپم شناخته شدن (Anti-Spam)
             # این وقفه حتی در صورت بروز خطا هم اعمال می‌شود تا از ریت‌لیمیت جلوگیری کند
             if idx < len(valid_phones):
-                await asyncio.sleep(DELAY_BETWEEN_MESSAGES)
+                await asyncio.sleep(get_delay_between_messages())
 
     # گزارش نهایی
     print("\n" + "="*30)

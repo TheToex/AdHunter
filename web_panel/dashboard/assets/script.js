@@ -1,4 +1,90 @@
 
+// --- Advanced Custom Select Initialization ---
+function initCustomSelects() {
+    const selects = document.querySelectorAll('select.custom-select, select.custom-input, select');
+    selects.forEach(select => {
+        if (select.nextElementSibling && select.nextElementSibling.classList.contains('custom-select-wrapper')) {
+            return;
+        }
+        // Exclude native selects if they don't have custom classes (though we want all of them styled)
+        if(!select.classList.contains('custom-select') && !select.classList.contains('custom-input')) return;
+
+        select.style.display = 'none';
+        
+        const wrapper = document.createElement('div');
+        wrapper.className = 'custom-select-wrapper';
+        wrapper.style.position = 'relative';
+        wrapper.style.width = '100%';
+        wrapper.style.marginBottom = select.style.marginBottom;
+        wrapper.dir = 'rtl';
+        select.style.marginBottom = '0';
+        
+        const selectedDiv = document.createElement('div');
+        selectedDiv.className = 'custom-select-trigger';
+        if (select.style.paddingRight) selectedDiv.style.paddingRight = select.style.paddingRight;
+        selectedDiv.innerHTML = `<span>${select.options[select.selectedIndex]?.text || ''}</span> <i class="ph ph-caret-down"></i>`;
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'custom-select-options';
+        
+        const updateOptions = () => {
+            optionsDiv.innerHTML = '';
+            Array.from(select.options).forEach((opt, index) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'custom-select-option' + (index === select.selectedIndex ? ' selected' : '');
+                optDiv.innerText = opt.text;
+                optDiv.dataset.value = opt.value;
+                optDiv.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    select.selectedIndex = index;
+                    selectedDiv.querySelector('span').innerText = opt.text;
+                    optionsDiv.classList.remove('open');
+                    selectedDiv.classList.remove('open');
+                    
+                    const event = new Event('change', { bubbles: true });
+                    select.dispatchEvent(event);
+                    
+                    Array.from(optionsDiv.children).forEach(c => c.classList.remove('selected'));
+                    optDiv.classList.add('selected');
+                });
+                optionsDiv.appendChild(optDiv);
+            });
+        };
+        
+        updateOptions();
+        
+        const observer = new MutationObserver(() => {
+            updateOptions();
+            selectedDiv.querySelector('span').innerText = select.options[select.selectedIndex]?.text || '';
+        });
+        observer.observe(select, { childList: true, subtree: true });
+        
+        selectedDiv.addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.querySelectorAll('.custom-select-options').forEach(el => {
+                if(el !== optionsDiv) el.classList.remove('open');
+            });
+            document.querySelectorAll('.custom-select-trigger').forEach(el => {
+                if(el !== selectedDiv) el.classList.remove('open');
+            });
+            optionsDiv.classList.toggle('open');
+            selectedDiv.classList.toggle('open');
+        });
+        
+        wrapper.appendChild(selectedDiv);
+        wrapper.appendChild(optionsDiv);
+        select.parentNode.insertBefore(wrapper, select.nextSibling);
+    });
+    
+    document.addEventListener('click', () => {
+        document.querySelectorAll('.custom-select-options.open').forEach(el => el.classList.remove('open'));
+        document.querySelectorAll('.custom-select-trigger.open').forEach(el => el.classList.remove('open'));
+    });
+}
+document.addEventListener('DOMContentLoaded', initCustomSelects);
+// ---------------------------------------------
+
+
 function dashboardGotoNewCrawl() {
     const crawlerNav = document.querySelector('.sidebar .nav-item:nth-child(3)');
     if(crawlerNav) switchView('view-crawler', crawlerNav);
@@ -902,7 +988,7 @@ async function verifyDivarCode() {
     const res = await fetch('api/settings.php?action=verify_code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: phone, code: code })
+      body: JSON.stringify({ phone: phone, code: code, transaction_hash: baleTransactionHash })
     });
     const data = await res.json();
     
@@ -998,6 +1084,7 @@ function switchSettingsTab(tabName) {
   // Hide all tabs
   document.getElementById('settings-tab-sessions').style.display = 'none';
   document.getElementById('settings-tab-crawler').style.display = 'none';
+  if(document.getElementById('settings-tab-platforms')) document.getElementById('settings-tab-platforms').style.display = 'none';
   
   // Show target tab
   document.getElementById('settings-tab-' + tabName).style.display = 'block';
@@ -1019,32 +1106,6 @@ async function loadCrawlerConfig(platform) {
   }
 }
 
-async function saveCrawlerConfig(platform, btn) {
-  const original = btn.innerHTML;
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> ذخیره...';
-  
-  let payload = {};
-  if (platform === 'divar') {
-    payload.delay = document.getElementById('config-divar-delay').value;
-  }
-  
-  try {
-    const res = await fetch(`api/crawler_config.php?action=save&platform=${platform}`, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (data.status === 'success') {
-      alert(data.message);
-    } else {
-      alert("خطا: " + data.message);
-    }
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد");
-  }
-  btn.innerHTML = original;
-}
 
 // --- Completed Crawls ---
 async function loadCompletedCrawls() {
@@ -1063,6 +1124,13 @@ async function loadCompletedCrawls() {
         return;
       }
       
+            const senderSelect = document.getElementById('sender-crawl-list');
+      if (senderSelect) {
+        senderSelect.innerHTML = '<option value="" disabled selected hidden>انتخاب کنید...</option>';
+        data.data.forEach(item => {
+          senderSelect.innerHTML += `<option value="${item.id}">${item.topic} (${item.item_count} رکورد - ${item.platform})</option>`;
+        });
+      }
       container.innerHTML = '';
       data.data.forEach(item => {
         const card = document.createElement('div');
@@ -1118,7 +1186,8 @@ async function deleteCrawl(id) {
 }
 
 // Ensure load is called when switching to 'all-crawls' tab
-const originalSwitchCrawlerTab = switchCrawlerTab;
+if (!window.originalSwitchCrawlerTab) { window.originalSwitchCrawlerTab = switchCrawlerTab; }
+var originalSwitchCrawlerTab = window.originalSwitchCrawlerTab;
 switchCrawlerTab = function(tabName, element) {
     localStorage.setItem('activeCrawlerTab', tabName);
     originalSwitchCrawlerTab(tabName, element);
@@ -1207,6 +1276,439 @@ async function deleteDivarSession() {
   }
 }
 
+let baleTransactionHash = '';
+
+async function checkBaleSessionUI() {
+  const btn = document.querySelector('#bale-session-action button');
+  const badge = document.getElementById('badge-bale');
+  const form = document.getElementById('bale-session-form');
+  const actionDiv = document.getElementById('bale-session-action');
+  
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=get_bale_token');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteBaleSession()" title="حذف نشست"></i></span>';
+      btn.innerHTML = 'بررسی مجدد وضعیت';
+      
+      form.style.display = 'none';
+      
+      // Update card border to green
+      document.getElementById('card-bale').style.borderColor = 'rgba(74, 222, 128, 0.4)';
+      document.getElementById('card-bale').style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.1)';
+      
+    } else {
+      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
+      
+      // Hide action button, show form
+      actionDiv.style.display = 'none';
+      form.style.display = 'block';
+      
+      // Update card border to red
+      document.getElementById('card-bale').style.borderColor = 'rgba(255, 77, 79, 0.4)';
+    }
+  } catch(e) {
+    alert("خطا در ارتباط با سرور");
+    btn.innerHTML = 'بررسی وضعیت نشست بله';
+  }
+}
+
+async function saveBaleTokenUI() {
+  const token = document.getElementById('input-bale-token').value;
+  if (!token || token.length < 20) {
+    alert("لطفاً یک توکن معتبر وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#bale-session-form button');
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=save_bale_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("توکن با موفقیت در هسته سرور ذخیره شد!");
+      
+      // Reset UI to success state
+      document.getElementById('bale-session-form').style.display = 'none';
+      document.getElementById('bale-session-action').style.display = 'block';
+      checkBaleSessionUI(); // Recheck to show success badge
+      
+    } else {
+      alert("خطا در ذخیره توکن: " + data.message);
+      btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+  }
+}
+
+async function requestBaleCode() {
+  const phone = document.getElementById('input-bale-phone').value;
+  if (!phone || phone.length < 10) {
+    alert("لطفاً یک شماره موبایل معتبر وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#bale-phone-step button');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ارسال...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=request_bale_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      baleTransactionHash = data.transaction_hash;
+      document.getElementById('bale-phone-step').style.display = 'none';
+      document.getElementById('bale-code-step').style.display = 'block';
+    } else {
+      alert(data.message);
+      btn.innerHTML = originalText;
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = originalText;
+  }
+}
+
+async function verifyBaleCode() {
+  const phone = document.getElementById('input-bale-phone').value;
+  const code = document.getElementById('input-bale-code').value;
+  
+  if (!code || code.length < 4) {
+    alert("لطفاً کد تایید را وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#bale-code-step button.glow-btn');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=verify_bale_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone, code: code, transaction_hash: baleTransactionHash })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("احراز هویت با موفقیت انجام شد و نشست متصل گردید!");
+      document.getElementById('bale-session-form').style.display = 'none';
+      document.getElementById('bale-session-action').style.display = 'block';
+      checkBaleSessionUI();
+    } else {
+      alert(data.message);
+      btn.innerHTML = originalText;
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = originalText;
+  }
+}
+
+function resetBaleAuth() {
+  document.getElementById('bale-code-step').style.display = 'none';
+  document.getElementById('bale-phone-step').style.display = 'block';
+  document.getElementById('input-bale-code').value = '';
+  document.querySelector('#bale-phone-step button').innerHTML = 'ارسال کد تایید پیامکی';
+}
+
+async function deleteBaleSession() {
+  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
+  if (!isConfirmed) return;
+  
+  const badge = document.getElementById('badge-bale');
+  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=delete_bale_token');
+    await res.json();
+    checkBaleSessionUI();
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+
+
+// Profile Menu Logic
+function toggleProfileMenu() {
+  const menu = document.getElementById('profile-menu');
+  menu.classList.toggle('show');
+}
+
+// Close menu when clicking outside
+document.addEventListener('click', function(event) {
+  const container = document.getElementById('profile-dropdown-container');
+  const menu = document.getElementById('profile-menu');
+  if (container && !container.contains(event.target)) {
+    menu.classList.remove('show');
+  }
+});
+
+// --- Password Change Logic ---
+function openPasswordModal() {
+  document.getElementById('profile-menu').classList.remove('show'); // close dropdown
+  document.getElementById('input-curr-pwd').value = '';
+  document.getElementById('input-new-pwd').value = '';
+  document.getElementById('password-modal').classList.add('show');
+}
+
+function closePasswordModal() {
+  document.getElementById('password-modal').classList.remove('show');
+}
+
+async function submitPasswordChange(btn) {
+  const curr = document.getElementById('input-curr-pwd').value;
+  const newp = document.getElementById('input-new-pwd').value;
+  
+  if (!curr || !newp) {
+    alert("لطفاً تمام فیلدها را پر کنید.");
+    return;
+  }
+  
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ثبت...';
+  
+  try {
+    const res = await fetch('api/change_password.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ current_password: curr, new_password: newp })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("رمز عبور با موفقیت تغییر کرد! لطفاً مجدداً وارد شوید.");
+      window.location.href = '/logout.php';
+    } else {
+      alert(data.message);
+      btn.innerHTML = originalText;
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = originalText;
+  }
+}
+
+// --- Settings Tabs ---
+function switchSettingsTab(tabName) {
+  localStorage.setItem('activeSettingsTab', tabName);
+  // Update inner nav
+  document.getElementById('view-settings').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  document.getElementById('nav-settings-' + tabName).classList.add('active');
+  
+  // Hide all tabs
+  document.getElementById('settings-tab-sessions').style.display = 'none';
+  document.getElementById('settings-tab-crawler').style.display = 'none';
+  if(document.getElementById('settings-tab-platforms')) document.getElementById('settings-tab-platforms').style.display = 'none';
+  
+  // Show target tab
+  document.getElementById('settings-tab-' + tabName).style.display = 'block';
+  
+  if (tabName === 'crawler') {
+    loadCrawlerConfig('bale');
+  }
+}
+
+async function loadCrawlerConfig(platform) {
+  try {
+    const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
+    const data = await res.json();
+    if (platform === 'bale') {
+      document.getElementById('config-bale-delay').value = data.REQUEST_DELAY_SECONDS || 1.5;
+    }
+  } catch(e) {
+    console.error(e);
+  }
+}
+
+
+// --- Completed Crawls ---
+async function loadCompletedCrawls() {
+  const container = document.getElementById('completed-crawls-container');
+  if(!container) return;
+  
+  container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال بارگذاری...</p>';
+  
+  try {
+    const res = await fetch('api/crawls.php?action=list');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      if (data.data.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>';
+        return;
+      }
+      
+            const senderSelect = document.getElementById('sender-crawl-list');
+      if (senderSelect) {
+        senderSelect.innerHTML = '<option value="" disabled selected hidden>انتخاب کنید...</option>';
+        data.data.forEach(item => {
+          senderSelect.innerHTML += `<option value="${item.id}">${item.topic} (${item.item_count} رکورد - ${item.platform})</option>`;
+        });
+      }
+      container.innerHTML = '';
+      data.data.forEach(item => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center;';
+        
+        card.innerHTML = `
+          <div>
+            <div style="font-weight: bold; color: white; margin-bottom: 5px; font-size: 15px;">موضوع: ${item.topic} <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">(${item.platform})</span></div>
+            <div style="font-size: 12px; color: var(--text-muted); display: flex; gap: 15px;">
+              <span><i class="ph ph-clock"></i> ${item.created_at}</span>
+              <span><i class="ph ph-database"></i> ${item.item_count} رکورد</span>
+            </div>
+          </div>
+          <div style="display: flex; gap: 10px;">
+            <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+              <i class="ph ph-file-code"></i> JSON
+            </a>
+            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
+              <i class="ph ph-file-csv"></i> CSV
+            </a>
+            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 14px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; align-items: center; justify-content: center; line-height: 0;" onclick="deleteCrawl(${item.id})">
+              <i class="ph ph-trash"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+  } catch (e) {
+    container.innerHTML = '<p style="color: #ff4d4f; font-size: 14px;">خطا در دریافت اطلاعات از سرور.</p>';
+  }
+}
+
+async function deleteCrawl(id) {
+  const isConfirmed = await customConfirm("آیا از حذف این کرال و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
+  if (!isConfirmed) return;
+  
+  try {
+    const res = await fetch('api/crawls.php?action=delete', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({id: id})
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      loadCompletedCrawls();
+    } else {
+      alert("خطا در حذف");
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+// Ensure load is called when switching to 'all-crawls' tab
+if (!window.originalSwitchCrawlerTab) { window.originalSwitchCrawlerTab = switchCrawlerTab; }
+var originalSwitchCrawlerTab = window.originalSwitchCrawlerTab;
+switchCrawlerTab = function(tabName, element) {
+    localStorage.setItem('activeCrawlerTab', tabName);
+    originalSwitchCrawlerTab(tabName, element);
+    if (tabName === 'all-crawls') {
+        loadCompletedCrawls();
+    }
+};
+
+
+// --- Auto Restore Views ---
+document.addEventListener('DOMContentLoaded', () => {
+    // Remove FOUC fix style
+    const foucFix = document.getElementById('fouc-fix');
+    if(foucFix) foucFix.remove();
+    
+    const activeView = localStorage.getItem('activeView');
+    if (activeView) {
+        let el = document.querySelector(`[onclick="switchView('${activeView}', this)"]`);
+        switchView(activeView, el);
+    }
+    updateTasksSpinner();
+    
+    const activeCrawlerTab = localStorage.getItem('activeCrawlerTab');
+    if (activeCrawlerTab) {
+        // find the element
+        let el = document.getElementById('nav-' + activeCrawlerTab) || document.querySelector(`[onclick="switchCrawlerTab('${activeCrawlerTab}', this)"]`);
+        if (el) switchCrawlerTab(activeCrawlerTab, el);
+    }
+    
+    const activeSettingsTab = localStorage.getItem('activeSettingsTab');
+    if (activeSettingsTab) {
+        switchSettingsTab(activeSettingsTab);
+    }
+    
+    // Load Dashboard
+    loadDashboardData();
+    checkDashboardSession();
+
+});
+
+// --- Custom Number Input ---
+function adjustPages(delta) {
+    const input = document.getElementById('bale-pages');
+    if (!input) return;
+    let val = parseInt(input.value) || 1;
+    val += delta;
+    if (val < 1) val = 1;
+    input.value = val;
+}
+
+
+// --- Tasks Spinner Sync ---
+function updateTasksSpinner() {
+    const spinner = document.getElementById('running-tasks-spinner');
+    if (!spinner) return;
+    
+    let hasRunning = false;
+    for (const key in activeTasks) {
+        if (activeTasks[key].status === 'running') {
+            hasRunning = true;
+            break;
+        }
+    }
+    
+    if (hasRunning) {
+        spinner.style.animation = 'spin 2s linear infinite';
+    } else {
+        spinner.style.animation = 'none';
+    }
+}
+
+
+async function deleteBaleSession() {
+  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
+  if (!isConfirmed) return;
+  
+  const badge = document.getElementById('badge-bale');
+  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=delete_bale_token');
+    await res.json();
+    checkBaleSessionUI();
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+
 
 // --- Global Search ---
 const globalSearchIndex = [
@@ -1276,3 +1778,154 @@ document.addEventListener('click', function(event) {
     suggestionsBox.classList.remove('show');
   }
 });
+
+
+function toggleSenderSource() {
+    const type = document.getElementById('sender-source-type').value;
+    document.getElementById('sender-source-crawl').style.display = type === 'crawl' ? 'block' : 'none';
+    document.getElementById('sender-source-manual').style.display = type === 'manual' ? 'block' : 'none';
+}
+
+async function startSending() {
+    const type = document.getElementById('sender-source-type').value;
+    const platform = document.getElementById('sender-platform').value;
+    const message = document.getElementById('sender-message').value;
+    const statusBadge = document.getElementById('sender-status-badge');
+    const logsBox = document.getElementById('sender-logs');
+    const statTotal = document.getElementById('sender-stat-total');
+    const statSuccess = document.getElementById('sender-stat-success');
+    const statFail = document.getElementById('sender-stat-fail');
+
+    if (!message.trim()) {
+        alert("لطفاً متن پیام را وارد کنید.");
+        return;
+    }
+
+    let numbers = [];
+
+    if (type === 'manual') {
+        const rawText = document.getElementById('sender-manual-numbers').value;
+        numbers = rawText.split('\n').map(n => n.trim()).filter(n => n.length > 5);
+        if (numbers.length === 0) {
+            alert("لطفاً حداقل یک شماره معتبر وارد کنید.");
+            return;
+        }
+    } else {
+        const crawlId = document.getElementById('sender-crawl-list').value;
+        if (!crawlId) {
+            alert("لطفاً یک کرال را انتخاب کنید.");
+            return;
+        }
+        
+        statusBadge.innerText = 'در حال دریافت شماره‌ها...';
+        statusBadge.style.color = '#fbbf24';
+        
+        try {
+            const res = await fetch(`api/crawls.php?action=download&format=json&id=${crawlId}`);
+            const data = await res.json();
+            
+            // Extract phones, ignoring "ندارد" or empty
+            numbers = data.map(item => item.phone).filter(p => p && p !== "ندارد" && p.length > 5);
+            
+            if (numbers.length === 0) {
+                alert("این کرال هیچ شماره معتبری ندارد.");
+                statusBadge.innerText = 'توقف';
+                return;
+            }
+        } catch (e) {
+            alert("خطا در دریافت لیست کرال.");
+            return;
+        }
+    }
+
+    statTotal.innerText = numbers.length;
+    statSuccess.innerText = '0';
+    statFail.innerText = '0';
+    logsBox.innerHTML = '';
+    
+    statusBadge.innerText = 'در حال ارسال...';
+    statusBadge.style.color = '#00f0ff';
+    
+    // Simulate sending process (since backend is just a mock right now)
+    let successCount = 0;
+    let failCount = 0;
+    
+    for (let i = 0; i < numbers.length; i++) {
+        const num = numbers[i];
+        
+        const logLine = document.createElement('div');
+        logLine.innerText = `> ارسال به ${num}...`;
+        logLine.style.color = 'var(--text-main)';
+        logsBox.appendChild(logLine);
+        logsBox.scrollTop = logsBox.scrollHeight;
+        
+        try {
+            const res = await fetch(`api/sender.php?platform=${platform}`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ phone_number: num, message: message })
+            });
+            const out = await res.json();
+            
+            // Artificial delay for realism
+            await new Promise(r => setTimeout(r, 1000));
+            
+            logLine.innerText = `> [موفق] ارسال به ${num} انجام شد.`;
+            logLine.style.color = '#4ade80';
+            successCount++;
+            statSuccess.innerText = successCount;
+        } catch (e) {
+            logLine.innerText = `> [خطا] عدم موفقیت در ارسال به ${num}.`;
+            logLine.style.color = '#ff4d4f';
+            failCount++;
+            statFail.innerText = failCount;
+        }
+    }
+    
+    statusBadge.innerText = 'پایان یافت';
+    statusBadge.style.color = '#4ade80';
+    const finalLog = document.createElement('div');
+    finalLog.innerText = `> پایان عملیات ارسال. موفق: ${successCount}، خطا: ${failCount}`;
+    finalLog.style.color = '#00f0ff';
+    finalLog.style.fontWeight = 'bold';
+    finalLog.style.marginTop = '10px';
+    logsBox.appendChild(finalLog);
+    logsBox.scrollTop = logsBox.scrollHeight;
+    
+    showToast("ارسال پیام", "عملیات ارسال پیام به پایان رسید.", "success");
+}
+
+
+
+
+
+
+async function saveCrawlerConfig(platform, btn) {
+  const original = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> ذخیره...';
+  
+  let payload = {};
+  if (platform === 'divar') {
+    payload.delay = document.getElementById('config-divar-delay').value;
+  } else if (platform === 'bale') {
+    payload.delay = document.getElementById('config-bale-delay').value;
+  }
+  
+  try {
+    const res = await fetch(`api/crawler_config.php?action=save&platform=${platform}`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.status === 'success') {
+      alert(data.message);
+    } else {
+      alert("خطا: " + data.message);
+    }
+  } catch(e) {
+    alert("خطای ارتباط با سرور");
+  }
+  
+  btn.innerHTML = original;
+}

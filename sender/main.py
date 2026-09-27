@@ -34,3 +34,20 @@ def send_bale(payload: MessagePayload, background_tasks: BackgroundTasks):
     # background_tasks.add_task(bale.send, payload.phone_number, payload.message)
     return {"message": f"Bale message queued for {payload.phone_number}"}
 
+
+
+#@app.post("/api/bale/auth/request_code")
+
+#@app.post("/api/bale/auth/verify_code")
+
+
+# --- BALE AUTH ENDPOINTS ---
+import bale_auth
+
+@app.post("/api/bale/auth/request_code")
+async def bale_request_code(payload: bale_auth.BaleRequestCode):
+    return await bale_auth.request_code(payload.phone)
+
+@app.post("/api/bale/auth/verify_code")
+async def bale_verify_code(payload: bale_auth.BaleVerifyCode):
+    return await bale_auth.verify_code(payload.phone, payload.code, payload.transaction_hash)

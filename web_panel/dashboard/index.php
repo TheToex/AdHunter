@@ -12,7 +12,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=1790412571">
+  <link rel="stylesheet" href="assets/style.css?v=8?v=1790412571">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -73,7 +73,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     </div>
     <div class="nav-item active" onclick="switchView('view-dashboard', this)"><i class="ph ph-house"></i></div>
     <div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i></div>
-    <div class="nav-item"><i class="ph ph-file-text"></i></div>
+    <div class="nav-item" onclick="switchView('view-sender', this)"><i class="ph ph-paper-plane-right"></i></div>
     
     <div style="flex: 1;"></div>
     <div class="nav-item" onclick="switchView('view-settings', this)"><i class="ph ph-gear"></i></div>
@@ -195,8 +195,8 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 20px; margin-bottom: 25px;">
         
         <!-- Chart -->
-        <div class="card" style="padding: 25px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <div class="card" style="padding: 15px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
             <div style="font-weight: bold; font-size: 16px; color: white;">نمودار فعالیت (داده‌های جمع‌آوری شده)</div>
           </div>
           <div id="dashboard-activity-chart" style="height: 250px; width: 100%;"></div>
@@ -226,7 +226,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
       
       <!-- Bottom Row: Recent History -->
-      <div class="card" style="padding: 25px;">
+      <div class="card" style="padding: 15px 20px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
           <div style="font-weight: bold; font-size: 16px; color: white;">تاریخچه اخیر کرال‌ها</div>
           <div style="font-size: 13px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px;" onclick="switchView('view-crawler', document.querySelector('[onclick=\'switchView(\'view-crawler\', this)\']')); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls'));">مشاهده همه <i class="ph ph-arrow-left"></i></div>
@@ -244,7 +244,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
         
         <!-- Inner Sidebar -->
         <div class="card" style="width: 250px; flex-shrink: 0; padding: 20px;">
-          <h3 class="noselect" style="margin-top: 0; margin-bottom: 20px; font-size: 16px; color: var(--accent);">منوی کرالر</h3>
+          <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: var(--accent);">منوی کرالر</h3>
           <div style="display: flex; flex-direction: column; gap: 10px;">
             <div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کرال جدید</div>
             <div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کرال‌های در حال انجام</div>
@@ -261,7 +261,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
             <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; margin-top: 30px;">
               
               <div style="text-align: center; margin-bottom: 40px;">
-                <h2 class="noselect" style="color: var(--accent); font-size: 24px; font-weight: bold; margin-bottom: 10px;">ابزار کاوش هوشمند</h2>
+                <h2 class="noselect" style="color: var(--accent); font-size: 24px; font-weight: bold; margin-bottom: 5px;">ابزار کاوش هوشمند</h2>
                 <p style="color: var(--text-muted); font-size: 14px;">برای شروع، پلتفرم و کلیدواژه مورد نظر خود را جستجو کنید</p>
               </div>
 
@@ -271,7 +271,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                   <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">پلتفرم هدف:</label>
                   <div style="position: relative;">
                     <i class="ph ph-target" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
-                    <select class="custom-select" id="crawler-platform" autocomplete="off" onchange="showCrawlerForm()" style="padding-right: 45px;">
+                    <select dir="rtl" class="custom-select" id="crawler-platform" autocomplete="off" onchange="showCrawlerForm()" style="padding-right: 45px;">
                       <option value="" disabled selected hidden>انتخاب کنید</option>
                       <option value="divar">دیوار</option>
                     </select>
@@ -288,7 +288,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                   <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">شهر:</label>
                   <div style="position: relative; margin-bottom: 20px;">
                     <i class="ph ph-map-pin" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
-                    <select id="divar-city" class="custom-input" style="padding-right: 45px; cursor: pointer; appearance: none;">
+                    <select dir="rtl" id="divar-city" class="custom-input" style="padding-right: 45px; cursor: pointer; appearance: none;">
                       <option value="0">کل ایران</option>
                       <option value="1">تهران</option>
                       <option value="2">مشهد</option>
@@ -386,7 +386,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               <!-- Terminal Logs -->
               <div style="flex: 1; display: flex; flex-direction: column;">
                 <h3 class="noselect" style="margin-top: 0; font-size: 15px; margin-bottom: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
-                  <i class="ph ph-terminal-window"></i>
+                  <i class="ph ph-terminal-window" style="font-size: 18px; transform: translateY(-1px);"></i>
                   لاگ‌های زنده: <span id="current-task-name" style="color: white; font-weight: normal; margin-right: 5px;">هیچکدام</span>
                 </h3>
                 <div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; overflow-y: auto; height: 0; min-height: 0;">
@@ -401,6 +401,75 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
     </div>
   
+      
+      <!-- view-sender -->
+      <div id="view-sender" class="page-view" style="display: none; flex: 1; min-height: 0; flex-direction: column;">
+        <div style="display: flex; gap: 20px; flex: 1; min-height: 0;">
+          
+          <!-- Configuration Area (Right Box in RTL) -->
+          <div class="card" style="flex: 1; display: flex; flex-direction: column; padding: 25px; margin: 0;">
+            <h2 class="noselect" style="margin-top: 0; margin-bottom: 5px; color: var(--text-main); font-size: 20px;">بخش ارسال پیام</h2>
+            <p style="color: var(--text-muted); font-size: 13px; margin-top: 0; margin-bottom: 25px;">مدیریت و ارسال پیام انبوه به کاربران استخراج شده</p>
+            
+            <div style="flex: 1; display: flex; flex-direction: column; overflow-y: auto; padding-right: 5px;">
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-target" style="font-size: 18px; transform: translateY(-1px);"></i> تنظیمات گیرندگان</h3>
+              
+              <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">منبع شماره‌ها:</label>
+              <select id="sender-source-type" class="custom-select" dir="rtl" style="margin-bottom: 15px;" onchange="toggleSenderSource()">
+                <option value="crawl">از لیست کرال‌های قبلی</option>
+                <option value="manual">وارد کردن دستی شماره‌ها</option>
+              </select>
+
+              <div id="sender-source-crawl">
+                <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">انتخاب کرال:</label>
+                <select id="sender-crawl-list" class="custom-select" dir="rtl" style="margin-bottom: 15px;">
+                  <option value="">در حال بارگذاری...</option>
+                </select>
+              </div>
+
+              <div id="sender-source-manual" style="display: none;">
+                <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">شماره‌ها (هر خط یک شماره):</label>
+                <textarea id="sender-manual-numbers" class="custom-input" placeholder="09123456789&#10;09351112233" style="margin-bottom: 15px; direction: ltr; text-align: left; resize: none; height: 100px; overflow-y: auto; font-family: monospace; color: #4ade80;"></textarea>
+              </div>
+
+              <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">پلتفرم ارسال:</label>
+              <select id="sender-platform" class="custom-select" dir="rtl" style="margin-bottom: 25px;">
+                <option value="bale" selected>بله</option>
+              </select>
+
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-text-aa" style="font-size: 18px;"></i> متن پیام</h3>
+              
+              <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">متن پیام خود را بنویسید:</label>
+              <textarea id="sender-message" class="custom-input" rows="6" placeholder="سلام، وقت بخیر..." style="flex: 1; resize: none; font-family: inherit; line-height: 1.6; min-height: 100px; overflow-y: auto;"></textarea>
+            </div>
+            
+            <div style="margin-top: 20px;">
+              <button class="glow-btn" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;" onclick="startSending()">
+                <i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
+              </button>
+            </div>
+          </div>
+
+          <!-- Logs / Progress Area -->
+          <div style="flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid var(--card-border); overflow: hidden;">
+            <div style="padding: 15px 20px; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
+              <span class="noselect" style="font-size: 14px; color: var(--text-main); font-weight: bold; display: flex; align-items: center; gap: 8px;"><i class="ph ph-terminal" style="font-size: 16px; transform: translateY(-1px);"></i> وضعیت ارسال</span>
+              <span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; color: var(--text-muted);">آماده کار</span>
+            </div>
+            
+            <div id="sender-logs" class="terminal-box" style="flex: 1; margin: 0; border: none; border-radius: 0; background: transparent; overflow-y: auto;">
+              <div style="color: var(--text-muted);">> سیستم ارسال پیام آماده است...</div>
+            </div>
+            
+            <div style="padding: 15px 20px; background: rgba(0,0,0,0.4); border-top: 1px solid var(--card-border); display: flex; gap: 15px; font-size: 13px;">
+              <div style="color: var(--text-muted);">مجموع: <strong id="sender-stat-total" style="color: white;">0</strong></div>
+              <div style="color: #4ade80;">موفق: <strong id="sender-stat-success">0</strong></div>
+              <div style="color: #ff4d4f;">خطا: <strong id="sender-stat-fail">0</strong></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
       <!-- view-settings -->
       <div id="view-settings" class="page-view" style="display: none; height: 100%;">
         <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
@@ -414,6 +483,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
             
             <div style="display: flex; flex-direction: column; gap: 10px;">
               <div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کرالرها</div>
+              <div class="inner-nav-item" id="nav-settings-platforms" onclick="switchSettingsTab('platforms')">پیکربندی پلتفرم‌ها</div>
               <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها (Sessions)</div>
               <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">مدیریت پروکسی‌ها (به زودی)</div>
             </div>
@@ -425,7 +495,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
             <!-- Crawler Settings Tab -->
             <div id="settings-tab-crawler" style="display: none;">
               <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-                <i class="ph ph-sliders"></i>
+                <i class="ph ph-sliders" style="font-size: 18px; transform: translateY(-1px);"></i>
                 پیکربندی رفتار کرالرها
               </h3>
               <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
@@ -436,14 +506,14 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 <!-- Divar Config Card -->
                 <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
                   <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-                    <img src="https://divar.ir/favicon.ico" width="30" height="30" style="border-radius: 8px;">
+                    <img src="assets/images/divar_logo.ico" width="30" height="30" style="border-radius: 8px;">
                     <div>
                       <h4 style="margin: 0; font-size: 15px;">تنظیمات دیوار</h4>
-                      <div class="status-text">Divar_Crawler Configuration</div>
+                      <div class="status-text">Divar configuration</div>
                     </div>
                   </div>
                   
-                  <div style="margin-bottom: 20px;">
+                  <div style="margin-bottom: 15px;">
                     <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین درخواست‌ها (ثانیه)</label>
                     <input type="number" step="0.1" id="config-divar-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 1.5">
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
@@ -456,10 +526,42 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               </div>
             </div>
             
+                        <!-- Platforms Tab -->
+            <div id="settings-tab-platforms" style="display: none;">
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-paper-plane-right"></i>
+                پیکربندی پلتفرم‌های ارسال پیام
+              </h3>
+              <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
+                در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات ربات‌های ارسال پیام را شخصی‌سازی کنید.
+              </p>
+              
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                <!-- Bale Config Card -->
+                <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                  <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img src="assets/images/bale_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
+                    <div>
+                      <h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان بله</h4>
+                      <div class="status-text">Bale configuration</div>
+                    </div>
+                  </div>
+                  
+                  <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
+                    <input type="number" step="0.1" id="config-bale-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 5.0">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
+                  </div>
+                  
+                  <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('bale', this)">ذخیره تنظیمات</button>
+                </div>
+              </div>
+            </div>
+            
             <!-- Sessions Tab -->
             <div id="settings-tab-sessions">
               <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-                <i class="ph ph-key"></i>
+                <i class="ph ph-key" style="font-size: 18px; transform: translateY(-1px);"></i>
                 مدیریت نشست‌های فعال (Authentication)
               </h3>
             
@@ -476,7 +578,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
                   <div style="display: flex; align-items: center; gap: 12px;">
                     <div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
-                      <img src="https://divar.ir/favicon.ico" width="28" height="28" style="border-radius: 6px;">
+                      <img src="assets/images/divar_logo.ico" width="28" height="28" style="border-radius: 6px;">
                     </div>
                     <div>
                       <h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">دیوار (Divar)</h4>
@@ -524,10 +626,63 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 
               </div>
               
+              <!-- Bale Card -->
+              <div style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;" id="card-bale">
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+                      <img src="assets/images/bale_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
+                    </div>
+                    <div>
+                      <h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">بله</h4>
+                      <div id="badge-bale" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Action Area -->
+                <div id="bale-session-action">
+                   <button class="glow-btn" style="width: 100%;" onclick="checkBaleSessionUI()">بررسی وضعیت نشست بله</button>
+                </div>
+                
+                <!-- Input Form (Hidden by default) -->
+                <div id="bale-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                   
+                   <!-- Auto Login (SMS) -->
+                   <div id="bale-auto-login">
+                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال خودکار به بله، شماره موبایل خود را وارد کنید تا کد تایید ارسال شود:</p>
+                     
+                     <div id="bale-phone-step">
+                       <input type="text" id="input-bale-phone" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" placeholder="مثلاً 09123456789" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%;" onclick="requestBaleCode()">ارسال کد تایید پیامکی</button>
+                     </div>
+                     
+                     <div id="bale-code-step" style="display: none;">
+                       <input type="text" id="input-bale-code" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" placeholder="کد 6 رقمی پیامک شده" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%;" onclick="verifyBaleCode()">تایید و اتصال به بله</button>
+                       <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;" onclick="resetBaleAuth()">تغییر شماره / تلاش مجدد</button>
+                     </div>
+                   </div>
+                   
+                   <div style="text-align: center; margin: 15px 0;">
+                     <span style="font-size: 11px; color: rgba(255,255,255,0.2);">──────── یا ────────</span>
+                   </div>
+                   
+                   <!-- Manual Login -->
+                   <div id="bale-manual-login">
+                     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">در صورت بروز مشکل در پیامک، توکن (Token) خود را مستقیماً وارد کنید:</p>
+                     <input type="text" id="input-bale-token" class="custom-input" style="width: 100%; font-size: 12px; padding: 10px; margin-bottom: 10px; direction: ltr; font-family: monospace;" placeholder="eyJhGciOiJIUzI1Ni..." autocomplete="off">
+                     <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="saveBaleTokenUI()">ثبت توکن دستی</button>
+                   </div>
+                   
+                
+                </div>
+              </div>
               <!-- Placeholder for future sites -->
               <div style="background: rgba(18, 23, 33, 0.3); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 25px; display: flex; align-items: center; justify-content: center; opacity: 0.5;">
                 <div style="text-align: center;">
-                  <i class="ph ph-plus" style="font-size: 24px; color: var(--text-muted); margin-bottom: 10px;"></i>
+                  <i class="ph ph-plus" style="font-size: 24px; color: var(--text-muted); margin-bottom: 5px;"></i>
                   <div style="font-size: 13px; color: var(--text-muted);">پلتفرم‌های جدید (به زودی)</div>
                 </div>
               </div>
@@ -540,7 +695,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790417302"></script>
+  <script src="assets/script.js?v=1790487311"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

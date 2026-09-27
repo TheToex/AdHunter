@@ -12,6 +12,7 @@ services:
     volumes:
       - ./web_panel:/var/www/html
       - ./crawler:/var/www/crawler
+      - ./sender:/var/www/sender
     depends_on:
       - php
     networks:
@@ -26,6 +27,7 @@ services:
     volumes:
       - ./web_panel:/var/www/html
       - ./crawler:/var/www/crawler
+      - ./sender:/var/www/sender
     depends_on:
       - mysql
     networks:

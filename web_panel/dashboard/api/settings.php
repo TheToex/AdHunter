@@ -117,4 +117,93 @@ if ($action === 'delete_divar_token') {
     exit;
 }
 
+
+
+
+$bale_session_dir = __DIR__ . '/../../../sender/Bale_Sender/';
+
+if ($action === 'request_bale_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = $data['phone'] ?? '';
+    
+    if(!$phone) {
+        echo json_encode(["status" => "error", "message" => "شماره موبایل نامعتبر است"]);
+        exit;
+    }
+
+    $ch = curl_init('http://sender:8000/api/bale/auth/request_code');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    
+    $resData = json_decode($response, true);
+    if ($httpcode == 200 && isset($resData['status']) && $resData['status'] === 'success') {
+        echo json_encode(["status" => "success", "transaction_hash" => $resData['transaction_hash']]);
+    } else {
+        $msg = $resData['message'] ?? "خطا در ارسال پیامک از سمت بله";
+        echo json_encode(["status" => "error", "message" => $msg]);
+    }
+    exit;
+}
+
+if ($action === 'verify_bale_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = $data['phone'] ?? '';
+    $code = $data['code'] ?? '';
+    $transaction_hash = $data['transaction_hash'] ?? '';
+    
+    if(!$phone || !$code || !$transaction_hash) {
+        echo json_encode(["status" => "error", "message" => "اطلاعات ناقص است"]);
+        exit;
+    }
+
+    $ch = curl_init('http://sender:8000/api/bale/auth/verify_code');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone, "code" => $code, "transaction_hash" => $transaction_hash]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    
+    $resData = json_decode($response, true);
+    if ($httpcode == 200 && isset($resData['status']) && $resData['status'] === 'success') {
+        echo json_encode(["status" => "success"]);
+    } else {
+        $msg = $resData['message'] ?? "کد تایید اشتباه است یا منقضی شده";
+        echo json_encode(["status" => "error", "message" => $msg]);
+    }
+    exit;
+}
+
+if ($action === 'get_bale_token') {
+    $files = glob($bale_session_dir . '*_account.bale');
+    if (!empty($files)) {
+        echo json_encode(["status" => "success", "token" => "بله متصل است"]);
+        exit;
+    }
+    echo json_encode(["status" => "error", "message" => "نشست یافت نشد"]);
+    exit;
+}
+
+if ($action === 'delete_bale_token') {
+    $files = glob($bale_session_dir . '*_account.bale');
+    foreach($files as $file) {
+        @unlink($file);
+    }
+    echo json_encode(["status" => "success"]);
+    exit;
+}
+
+if ($action === 'save_bale_token') { 
+    echo json_encode(['status' => 'error', 'message' => 'ورود با توکن دستی برای بله پشتیبانی نمی‌شود. لطفاً از شماره موبایل استفاده کنید.']); 
+    exit; 
+}
+
 echo json_encode(["status" => "error", "message" => "Invalid action"]);
