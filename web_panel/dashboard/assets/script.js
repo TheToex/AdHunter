@@ -147,7 +147,7 @@ async function loadDashboardData() {
                       </div>
                     </div>
                   </div>
-                  <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 15px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+                  <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 15px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; width: fit-content; white-space: nowrap;">
                     <i class="ph ph-download-simple"></i> فایل json
                   </a>
                 </div>
@@ -191,20 +191,36 @@ async function checkDashboardSession() {
   if(!icon) return;
   
   try {
-    const res = await fetch('api/settings.php?action=get_divar_token');
-    const data = await res.json();
-    if(data.status === 'success') {
-      text.innerText = 'متصل و فعال';
+    const divarRes = await fetch('api/settings.php?action=get_divar_token');
+    const divarData = await divarRes.json();
+    
+    const baleRes = await fetch('api/settings.php?action=get_bale_token');
+    const baleData = await baleRes.json();
+    
+    let active = 0;
+    if (divarData.status === 'success') active++;
+    if (baleData.status === 'success') active++;
+    
+    if(active === 2) {
+      text.innerText = 'همه متصل (2/2)';
       text.style.color = '#4ade80';
       icon.className = 'ph ph-shield-check';
       bg.style.background = 'rgba(74, 222, 128, 0.1)';
       bg.style.color = '#4ade80';
       card.style.borderColor = 'rgba(74, 222, 128, 0.3)';
       card.style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.05)';
-    } else {
-      text.innerText = 'قطع ارتباط / مسدود';
-      text.style.color = '#ff4d4f';
+    } else if (active === 1) {
+      text.innerText = 'اتصال ناقص (1/2)';
+      text.style.color = '#eab308'; // yellow
       icon.className = 'ph ph-warning-circle';
+      bg.style.background = 'rgba(234, 179, 8, 0.1)';
+      bg.style.color = '#eab308';
+      card.style.borderColor = 'rgba(234, 179, 8, 0.3)';
+      card.style.boxShadow = '0 0 20px rgba(234, 179, 8, 0.05)';
+    } else {
+      text.innerText = 'همه قطع (0/2)';
+      text.style.color = '#ff4d4f';
+      icon.className = 'ph ph-x-circle';
       bg.style.background = 'rgba(255, 77, 79, 0.1)';
       bg.style.color = '#ff4d4f';
       card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
@@ -1801,6 +1817,63 @@ async function startSending() {
         return;
     }
 
+
+    if (platform === 'bale') {
+        try {
+            const authRes = await fetch('api/settings.php?action=get_bale_token');
+            const authData = await authRes.json();
+            if (authData.status !== 'success') {
+                const overlay = document.createElement('div');
+                overlay.style.position = 'fixed';
+                overlay.style.top = '0';
+                overlay.style.left = '0';
+                overlay.style.width = '100%';
+                overlay.style.height = '100%';
+                overlay.style.background = 'rgba(5, 5, 16, 0.85)';
+                overlay.style.backdropFilter = 'blur(10px)';
+                overlay.style.zIndex = '9999';
+                overlay.style.display = 'flex';
+                overlay.style.alignItems = 'center';
+                overlay.style.justifyContent = 'center';
+                
+                overlay.innerHTML = `
+                    <div style="background: linear-gradient(145deg, rgba(20, 25, 40, 0.9), rgba(10, 15, 25, 0.9)); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 20px; width: 90%; max-width: 400px; padding: 30px; text-align: center; direction: rtl; box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+                        <i class="ph ph-warning-circle" style="font-size: 55px; color: #fbbf24; margin-bottom: 15px; display: inline-block;"></i>
+                        <h3 style="color: white; margin-top: 0; font-size: 18px;">نشست منقضی شده</h3>
+                        <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان بله شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب بله شوید.</p>
+                        <div style="display: flex; gap: 10px;">
+                            <button id="bale-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست بله</button>
+                            <button id="bale-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">انصراف</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+                
+                document.getElementById('bale-redirect-btn').onclick = () => {
+                    document.body.removeChild(overlay);
+                    // Find the gear icon button to switch view
+                    const gearBtn = document.querySelector('.nav-item i.ph-gear');
+                    if (gearBtn) {
+                        switchView('view-settings', gearBtn.parentNode);
+                        setTimeout(() => {
+                            const sessionsTab = document.getElementById('nav-settings-sessions');
+                            if (sessionsTab) sessionsTab.click();
+                        }, 50);
+                    }
+                };
+                
+                document.getElementById('bale-cancel-btn').onclick = () => {
+                    document.body.removeChild(overlay);
+                };
+                return;
+            }
+        } catch (e) {
+            alert("خطا در بررسی وضعیت نشست بله.");
+            return;
+        }
+    }
+
+
     let numbers = [];
 
     if (type === 'manual') {
@@ -1865,17 +1938,20 @@ async function startSending() {
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ phone_number: num, message: message })
             });
-            const out = await res.json();
             
-            // Artificial delay for realism
-            await new Promise(r => setTimeout(r, 1000));
+            let out = {};
+            try { out = await res.json(); } catch(e) {}
+            
+            if (!res.ok || out.status === 'error' || out.detail) {
+                throw new Error(out.detail || out.message || "عدم موفقیت");
+            }
             
             logLine.innerText = `> [موفق] ارسال به ${num} انجام شد.`;
             logLine.style.color = '#4ade80';
             successCount++;
             statSuccess.innerText = successCount;
         } catch (e) {
-            logLine.innerText = `> [خطا] عدم موفقیت در ارسال به ${num}.`;
+            logLine.innerText = `> [خطا] ارسال به ${num}: ${e.message}`;
             logLine.style.color = '#ff4d4f';
             failCount++;
             statFail.innerText = failCount;

@@ -715,3 +715,16 @@ input[type=number] {
   border-radius: 10px;
 }
 /* =================================== */
+
+/* Custom Purple Glow Button */
+.glow-btn.purple {
+  background: rgba(168, 85, 247, 0.1) !important;
+  border-color: #a855f7 !important;
+  color: #a855f7 !important;
+  box-shadow: 0 0 15px rgba(168, 85, 247, 0.3) !important;
+}
+.glow-btn.purple:hover {
+  background: #a855f7 !important;
+  color: #fff !important;
+  box-shadow: 0 0 25px #a855f7 !important;
+}

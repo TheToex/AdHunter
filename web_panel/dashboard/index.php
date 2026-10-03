@@ -12,7 +12,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=8?v=1790412571">
+  <link rel="stylesheet" href="assets/style.css?v=1791025091?v=1790412571">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -210,7 +210,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
             <i class="ph ph-magnifying-glass-plus" style="font-size: 20px;"></i> اجرای کرال جدید
           </button>
           
-          <button class="glow-btn outline" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; border-color: rgba(168, 85, 247, 0.4); color: #a855f7;" onclick="alert('بخش ارسال پیام در آپدیت بعدی فعال می‌شود.')">
+          <button class="glow-btn purple" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px;" onclick="switchView('view-sender', document.querySelectorAll('.sidebar .nav-item')[2])">
             <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i> اجرای کمپین ارسال پیام
           </button>
           
@@ -695,7 +695,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1790487311"></script>
+  <script src="assets/script.js?v=1791024806"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

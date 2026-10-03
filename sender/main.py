@@ -29,10 +29,11 @@ def send_rubika(payload: MessagePayload, background_tasks: BackgroundTasks):
     # background_tasks.add_task(rubika.send, payload.phone_number, payload.message)
     return {"message": f"Rubika message queued for {payload.phone_number}"}
 
+import bale_sender_api
+
 @app.post("/api/send/bale")
-def send_bale(payload: MessagePayload, background_tasks: BackgroundTasks):
-    # background_tasks.add_task(bale.send, payload.phone_number, payload.message)
-    return {"message": f"Bale message queued for {payload.phone_number}"}
+async def send_bale(payload: MessagePayload):
+    return await bale_sender_api.send_message(payload.phone_number, payload.message)
 
 
 
