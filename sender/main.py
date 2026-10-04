@@ -25,11 +25,12 @@ def send_whatsapp(payload: MessagePayload, background_tasks: BackgroundTasks):
     return {"message": f"WhatsApp message queued for {payload.phone_number}"}
 
 @app.post("/api/send/rubika")
-def send_rubika(payload: MessagePayload, background_tasks: BackgroundTasks):
-    # background_tasks.add_task(rubika.send, payload.phone_number, payload.message)
-    return {"message": f"Rubika message queued for {payload.phone_number}"}
+async def send_rubika(payload: MessagePayload):
+    return await rubika_sender_api.send_message(payload.phone_number, payload.message)
 
 import bale_sender_api
+import rubika_sender_api
+import rubika_auth
 
 @app.post("/api/send/bale")
 async def send_bale(payload: MessagePayload):
@@ -41,6 +42,14 @@ async def send_bale(payload: MessagePayload):
 
 #@app.post("/api/bale/auth/verify_code")
 
+
+@app.post("/api/rubika/auth/request_code")
+async def rubika_request_code(payload: rubika_auth.RubikaRequestCode):
+    return await rubika_auth.request_code(payload.phone)
+
+@app.post("/api/rubika/auth/verify_code")
+async def rubika_verify_code(payload: rubika_auth.RubikaVerifyCode):
+    return await rubika_auth.verify_code(payload.phone, payload.code, payload.transaction_hash)
 
 # --- BALE AUTH ENDPOINTS ---
 import bale_auth

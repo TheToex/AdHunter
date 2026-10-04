@@ -184,51 +184,43 @@ async function loadDashboardData() {
 }
 
 async function checkDashboardSession() {
-  const icon = document.getElementById('stat-token-icon');
-  const bg = document.getElementById('stat-token-icon-bg');
-  const text = document.getElementById('stat-token-text');
-  const card = document.getElementById('stat-token-card');
-  if(!icon) return;
-  
-  try {
-    const divarRes = await fetch('api/settings.php?action=get_divar_token');
-    const divarData = await divarRes.json();
-    
-    const baleRes = await fetch('api/settings.php?action=get_bale_token');
-    const baleData = await baleRes.json();
-    
-    let active = 0;
-    if (divarData.status === 'success') active++;
-    if (baleData.status === 'success') active++;
-    
-    if(active === 2) {
-      text.innerText = 'همه متصل (2/2)';
-      text.style.color = '#4ade80';
-      icon.className = 'ph ph-shield-check';
-      bg.style.background = 'rgba(74, 222, 128, 0.1)';
-      bg.style.color = '#4ade80';
-      card.style.borderColor = 'rgba(74, 222, 128, 0.3)';
-      card.style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.05)';
-    } else if (active === 1) {
-      text.innerText = 'اتصال ناقص (1/2)';
-      text.style.color = '#eab308'; // yellow
-      icon.className = 'ph ph-warning-circle';
-      bg.style.background = 'rgba(234, 179, 8, 0.1)';
-      bg.style.color = '#eab308';
-      card.style.borderColor = 'rgba(234, 179, 8, 0.3)';
-      card.style.boxShadow = '0 0 20px rgba(234, 179, 8, 0.05)';
-    } else {
-      text.innerText = 'همه قطع (0/2)';
-      text.style.color = '#ff4d4f';
-      icon.className = 'ph ph-x-circle';
-      bg.style.background = 'rgba(255, 77, 79, 0.1)';
-      bg.style.color = '#ff4d4f';
-      card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
-      card.style.boxShadow = '0 0 20px rgba(255, 77, 79, 0.05)';
+    try {
+        const [divarRes, baleRes, rubikaRes] = await Promise.all([
+            fetch('api/settings.php?action=get_divar_token'),
+            fetch('api/settings.php?action=get_bale_token'),
+            fetch('api/settings.php?action=get_rubika_token')
+        ]);
+        
+        const divarData = await divarRes.json();
+        const baleData = await baleRes.json();
+        const rubikaData = await rubikaRes.json();
+        
+        let activeCount = 0;
+        if (divarData.status === 'success') activeCount++;
+        if (baleData.status === 'success') activeCount++;
+        if (rubikaData.status === 'success') activeCount++;
+        
+        const box = document.getElementById('dashboard-session-box');
+        const text = document.getElementById('dashboard-session-text');
+        
+        text.innerText = `${activeCount}/3`;
+        
+        if (activeCount === 3) {
+            box.style.background = 'rgba(74, 222, 128, 0.1)';
+            box.style.color = '#4ade80';
+            box.style.border = '1px solid rgba(74, 222, 128, 0.2)';
+        } else if (activeCount > 0) {
+            box.style.background = 'rgba(250, 204, 21, 0.1)';
+            box.style.color = '#facc15';
+            box.style.border = '1px solid rgba(250, 204, 21, 0.2)';
+        } else {
+            box.style.background = 'rgba(255, 77, 79, 0.1)';
+            box.style.color = '#ff4d4f';
+            box.style.border = '1px solid rgba(255, 77, 79, 0.2)';
+        }
+    } catch(e) {
+        console.error("Dashboard session check failed", e);
     }
-  } catch(e) {
-     text.innerText = 'خطا در ارتباط';
-  }
 }
 
 function animateNumber(id, end) {
@@ -1292,6 +1284,174 @@ async function deleteDivarSession() {
   }
 }
 
+let rubikaTransactionHash = '';
+
+async function checkRubikaSessionUI() {
+  const btn = document.querySelector('#rubika-session-action button');
+  const badge = document.getElementById('badge-rubika');
+  const form = document.getElementById('rubika-session-form');
+  const actionDiv = document.getElementById('rubika-session-action');
+  
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=get_rubika_token');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteRubikaSession()" title="حذف نشست"></i></span>';
+      btn.innerHTML = 'بررسی مجدد وضعیت';
+      
+      form.style.display = 'none';
+      
+      // Update card border to green
+      document.getElementById('card-rubika').style.borderColor = 'rgba(74, 222, 128, 0.4)';
+      document.getElementById('card-rubika').style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.1)';
+      
+    } else {
+      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
+      
+      // Hide action button, show form
+      actionDiv.style.display = 'none';
+      form.style.display = 'block';
+      
+      // Update card border to red
+      document.getElementById('card-rubika').style.borderColor = 'rgba(255, 77, 79, 0.4)';
+    }
+  } catch(e) {
+    alert("خطا در ارتباط با سرور");
+    btn.innerHTML = 'بررسی وضعیت نشست روبیکا';
+  }
+}
+
+async function saveRubikaTokenUI() {
+  const token = document.getElementById('input-rubika-token').value;
+  if (!token || token.length < 20) {
+    alert("لطفاً یک توکن معتبر وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#rubika-session-form button');
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=save_rubika_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("توکن با موفقیت در هسته سرور ذخیره شد!");
+      
+      // Reset UI to success state
+      document.getElementById('rubika-session-form').style.display = 'none';
+      document.getElementById('rubika-session-action').style.display = 'block';
+      checkRubikaSessionUI(); // Recheck to show success badge
+      
+    } else {
+      alert("خطا در ذخیره توکن: " + data.message);
+      btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+  }
+}
+
+async function requestRubikaCode() {
+  const phone = document.getElementById('input-rubika-phone').value;
+  if (!phone || phone.length < 10) {
+    alert("لطفاً یک شماره موبایل معتبر وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#rubika-phone-step button');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ارسال...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=request_rubika_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      rubikaTransactionHash = data.transaction_hash;
+      document.getElementById('rubika-phone-step').style.display = 'none';
+      document.getElementById('rubika-code-step').style.display = 'block';
+    } else {
+      alert(data.message);
+      btn.innerHTML = originalText;
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = originalText;
+  }
+}
+
+async function verifyRubikaCode() {
+  const phone = document.getElementById('input-rubika-phone').value;
+  const code = document.getElementById('input-rubika-code').value;
+  
+  if (!code || code.length < 4) {
+    alert("لطفاً کد تایید را وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#rubika-code-step button.glow-btn');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=verify_rubika_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone, code: code, transaction_hash: rubikaTransactionHash })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("احراز هویت با موفقیت انجام شد و نشست متصل گردید!");
+      document.getElementById('rubika-session-form').style.display = 'none';
+      document.getElementById('rubika-session-action').style.display = 'block';
+      checkRubikaSessionUI();
+    } else {
+      alert(data.message);
+      btn.innerHTML = originalText;
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    btn.innerHTML = originalText;
+  }
+}
+
+function resetRubikaAuth() {
+  document.getElementById('rubika-code-step').style.display = 'none';
+  document.getElementById('rubika-phone-step').style.display = 'block';
+  document.getElementById('input-rubika-code').value = '';
+  document.querySelector('#rubika-phone-step button').innerHTML = 'ارسال کد تایید پیامکی';
+}
+
+async function deleteRubikaSession() {
+  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
+  if (!isConfirmed) return;
+  
+  const badge = document.getElementById('badge-rubika');
+  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=delete_rubika_token');
+    await res.json();
+    checkRubikaSessionUI();
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
 let baleTransactionHash = '';
 
 async function checkBaleSessionUI() {
@@ -1818,9 +1978,9 @@ async function startSending() {
     }
 
 
-    if (platform === 'bale') {
+    if (platform === 'bale' || platform === 'rubika') {
         try {
-            const authRes = await fetch('api/settings.php?action=get_bale_token');
+            const authRes = await fetch(`api/settings.php?action=get_${platform}_token`);
             const authData = await authRes.json();
             if (authData.status !== 'success') {
                 const overlay = document.createElement('div');
@@ -1923,6 +2083,16 @@ async function startSending() {
     let successCount = 0;
     let failCount = 0;
     
+    // Fetch sender delay from config
+    let currentDelay = 15.0;
+    try {
+        const configRes = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
+        const configData = await configRes.json();
+        if (configData.DELAY_BETWEEN_MESSAGES !== undefined) {
+            currentDelay = parseFloat(configData.DELAY_BETWEEN_MESSAGES);
+        }
+    } catch(e) {}
+    
     for (let i = 0; i < numbers.length; i++) {
         const num = numbers[i];
         
@@ -1956,6 +2126,17 @@ async function startSending() {
             failCount++;
             statFail.innerText = failCount;
         }
+        
+        // Apply anti-spam delay
+        if (i < numbers.length - 1) {
+            const delayLog = document.createElement('div');
+            delayLog.innerText = `> صبر برای Anti-Spam (${currentDelay} ثانیه)...`;
+            delayLog.style.color = 'var(--text-muted)';
+            delayLog.style.fontSize = '12px';
+            logsBox.appendChild(delayLog);
+            logsBox.scrollTop = logsBox.scrollHeight;
+            await new Promise(r => setTimeout(r, currentDelay * 1000));
+        }
     }
     
     statusBadge.innerText = 'پایان یافت';
@@ -1985,6 +2166,8 @@ async function saveCrawlerConfig(platform, btn) {
     payload.delay = document.getElementById('config-divar-delay').value;
   } else if (platform === 'bale') {
     payload.delay = document.getElementById('config-bale-delay').value;
+  } else if (platform === 'rubika') {
+    payload.delay = document.getElementById('config-rubika-delay').value;
   }
   
   try {

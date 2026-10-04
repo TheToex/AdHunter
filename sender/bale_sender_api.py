@@ -4,6 +4,20 @@ from aiobale2 import Client
 from aiobale2.enums import ChatType
 from fastapi import HTTPException
 import re
+import json
+import asyncio
+
+def get_delay_between_messages():
+    try:
+        settings_path = os.path.join(os.path.dirname(__file__), 'Bale_Sender', 'sender_settings.json')
+        if os.path.exists(settings_path):
+            with open(settings_path, 'r', encoding='utf-8') as f:
+                settings = json.load(f)
+                if 'DELAY_BETWEEN_MESSAGES' in settings:
+                    return float(settings['DELAY_BETWEEN_MESSAGES'])
+    except Exception:
+        pass
+    return 15.0
 
 bale_client = None
 

@@ -12,7 +12,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
   <meta charset="UTF-8">
   <title>Simorix AdHunter</title>
-  <link rel="stylesheet" href="assets/style.css?v=1791025091?v=1790412571">
+  <link rel="stylesheet" href="assets/style.css?v=1791103211?v=1790412571">
   <!-- Icons -->
   <link rel="stylesheet" href="assets/vendor/css/phosphor-regular.css">
     <link rel="stylesheet" href="assets/vendor/css/phosphor-fill.css">
@@ -70,13 +70,14 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
   <aside class="sidebar">
     <div class="logo">
       <img src="assets/logo.svg" width="45" height="45" alt="Logo">
+      <span class="logo-text">AdHunter</span>
     </div>
-    <div class="nav-item active" onclick="switchView('view-dashboard', this)"><i class="ph ph-house"></i></div>
-    <div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i></div>
-    <div class="nav-item" onclick="switchView('view-sender', this)"><i class="ph ph-paper-plane-right"></i></div>
+    <div class="nav-item active" onclick="switchView('view-dashboard', this)"><i class="ph ph-house"></i> <span class="nav-text">داشبورد</span></div>
+    <div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i> <span class="nav-text">کرالر</span></div>
+    <div class="nav-item" onclick="switchView('view-sender', this)"><i class="ph ph-paper-plane-right"></i> <span class="nav-text">ارسال پیام</span></div>
     
     <div style="flex: 1;"></div>
-    <div class="nav-item" onclick="switchView('view-settings', this)"><i class="ph ph-gear"></i></div>
+    <div class="nav-item" onclick="switchView('view-settings', this)"><i class="ph ph-gear"></i> <span class="nav-text">تنظیمات</span></div>
   </aside>
 
   <!-- Main Content -->
@@ -435,6 +436,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">پلتفرم ارسال:</label>
               <select id="sender-platform" class="custom-select" dir="rtl" style="margin-bottom: 25px;">
                 <option value="bale" selected>بله</option>
+                <option value="rubika">روبیکا</option>
               </select>
 
               <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-text-aa" style="font-size: 18px;"></i> متن پیام</h3>
@@ -509,7 +511,78 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                     <img src="assets/images/divar_logo.ico" width="30" height="30" style="border-radius: 8px;">
                     <div>
                       <h4 style="margin: 0; font-size: 15px;">تنظیمات دیوار</h4>
-                      <div class="status-text">Divar configuration</div>
+                      <div class="status-text">دیوار</div>
+                    </div>
+                  </div>
+                  
+                  <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین درخواست‌ها (ثانیه)</label>
+                    <input type="number" step="0.1" id="config-divar-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 1.5">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
+                  </div>
+                  
+
+                  
+                  <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('divar', this)">ذخیره تنظیمات</button>
+                </div>
+              </div>
+            </div>
+            
+                        <!-- Platforms Tab -->
+            <div id="settings-tab-platforms" style="display: none;">
+              <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-paper-plane-right"></i>
+                پیکربندی پلتفرم‌های ارسال پیام
+              </h3>
+              <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
+                در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات ربات‌های ارسال پیام را شخصی‌سازی کنید.
+              </p>
+              
+              <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
+                <!-- Rubika Config Card -->
+                <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                  <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img src="assets/images/rubika_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
+                    <div>
+                      <h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان روبیکا</h4>
+                      <div class="status-text">روبیکا</div>
+                    </div>
+                  </div>
+                  
+                  <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
+                    <input type="number" step="0.1" id="config-rubika-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 5.0">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
+                  </div>
+                  
+                  <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('rubika', this)">ذخیره تنظیمات</button>
+                </div>
+
+<!-- Bale Config Card -->
+                <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                  <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img src="assets/images/bale_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
+                    <div>
+                      <h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان بله</h4>
+                      <div class="status-text">بله</div>
+                    </div>
+                  </div>
+                  
+                  <div style="margin-bottom: 15px;">
+                    <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
+                    <input type="number" step="0.1" id="config-bale-delay" class="custom-input" lang="en" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" placeholder="مثال: 5.0">
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
+                  </div>
+                  
+                  <button class="glow-btn" style="width: 100%;" onclick="saveCrawlerConfig('bale', this)">ذخیره تنظیمات</button>
+                </div>
+
+<div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+                  <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img src="assets/images/divar_logo.ico" width="30" height="30" style="border-radius: 8px;">
+                    <div>
+                      <h4 style="margin: 0; font-size: 15px;">تنظیمات دیوار</h4>
+                      <div class="status-text">دیوار</div>
                     </div>
                   </div>
                   
@@ -543,7 +616,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                     <img src="assets/images/bale_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
                     <div>
                       <h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان بله</h4>
-                      <div class="status-text">Bale configuration</div>
+                      <div class="status-text">بله</div>
                     </div>
                   </div>
                   
@@ -626,7 +699,61 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 
               </div>
               
-              <!-- Bale Card -->
+              <!-- Rubika Card -->
+              <div style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;" id="card-rubika">
+                
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                    <div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+                      <img src="assets/images/rubika_logo.png" width="32" height="32" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));">
+                    </div>
+                    <div>
+                      <h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">روبیکا</h4>
+                      <div id="badge-rubika" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Action Area -->
+                <div id="rubika-session-action">
+                   <button class="glow-btn" style="width: 100%;" onclick="checkRubikaSessionUI()">بررسی وضعیت نشست روبیکا</button>
+                </div>
+                
+                <!-- Input Form (Hidden by default) -->
+                <div id="rubika-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                   
+                   <!-- Auto Login (SMS) -->
+                   <div id="rubika-auto-login">
+                     <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال خودکار به روبیکا، شماره موبایل خود را وارد کنید تا کد تایید ارسال شود:</p>
+                     
+                     <div id="rubika-phone-step">
+                       <input type="text" id="input-rubika-phone" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" placeholder="مثلاً 09123456789" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%;" onclick="requestRubikaCode()">ارسال کد تایید پیامکی</button>
+                     </div>
+                     
+                     <div id="rubika-code-step" style="display: none;">
+                       <input type="text" id="input-rubika-code" class="custom-input" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" placeholder="کد 6 رقمی پیامک شده" autocomplete="off">
+                       <button class="glow-btn" style="width: 100%;" onclick="verifyRubikaCode()">تایید و اتصال به روبیکا</button>
+                       <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;" onclick="resetRubikaAuth()">تغییر شماره / تلاش مجدد</button>
+                     </div>
+                   </div>
+                   
+                   <div style="text-align: center; margin: 15px 0;">
+                     <span style="font-size: 11px; color: rgba(255,255,255,0.2);">──────── یا ────────</span>
+                   </div>
+                   
+                   <!-- Manual Login -->
+                   <div id="rubika-manual-login">
+                     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">در صورت بروز مشکل در پیامک، توکن (Token) خود را مستقیماً وارد کنید:</p>
+                     <input type="text" id="input-rubika-token" class="custom-input" style="width: 100%; font-size: 12px; padding: 10px; margin-bottom: 10px; direction: ltr; font-family: monospace;" placeholder="eyJhGciOiJIUzI1Ni..." autocomplete="off">
+                     <button style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;" onclick="saveRubikaTokenUI()">ثبت توکن دستی</button>
+                   </div>
+                   
+                
+                </div>
+              </div>
+
+<!-- Bale Card -->
               <div style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;" id="card-bale">
                 
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
@@ -695,7 +822,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       </div>
   </main>
 
-  <script src="assets/script.js?v=1791024806"></script>
+  <script src="assets/script.js?v=1791106072"></script>
 
     <!-- Custom Alert Modal -->
   <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">

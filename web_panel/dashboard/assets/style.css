@@ -33,39 +33,80 @@ body {
   border-left: 1px solid var(--card-border);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   padding-top: 25px;
   backdrop-filter: blur(12px);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-x: hidden;
+  z-index: 1000;
+}
+@media (min-width: 769px) {
+  .sidebar:hover {
+    width: 200px;
+  }
 }
 
 .sidebar .logo { 
-  height: 45px; /* ارتفاع ثابت که روی دکمه‌های پایین تاثیر نگذارد */
+  height: 45px;
   width: 100%;
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
   margin-bottom: 40px;
+  padding-right: 22.5px;
 }
 .sidebar .logo img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 75px; /* تنظیم شده به اندازه دلخواه */
-  height: 75px;
-  max-width: none;
+  width: 70px;
+  height: 70px;
+  flex-shrink: 0;
+  margin-right: -12.5px; /* Adjust to center properly within the 22.5px padding-right we gave the container */
+}
+.sidebar .logo-text {
+  font-size: 20px;
+  font-weight: bold;
+  color: white;
+  margin-right: 0px;
+  opacity: 0;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.sidebar:hover .logo-text {
+  opacity: 1;
 }
 
 .sidebar .nav-item {
-  width: 45px;
+  width: calc(100% - 45px); /* To keep margins symmetric when expanded */
   height: 45px;
   border-radius: 12px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   color: var(--text-muted);
   font-size: 22px;
   margin-bottom: 20px;
+  margin-right: 22.5px; /* Center inside 90px (22.5 + 45 + 22.5 = 90) */
   cursor: pointer;
   transition: all 0.3s ease;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sidebar .nav-item i {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+.sidebar .nav-text {
+  font-size: 14px;
+  font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sidebar:hover .nav-text {
+  opacity: 1;
 }
 .sidebar .nav-item.active, .sidebar .nav-item:hover {
   background: var(--accent-glow);
@@ -550,6 +591,11 @@ body::before {
     margin-bottom: 0;
     width: 50px;
     height: 50px;
+    margin-right: 0;
+    justify-content: center;
+  }
+  .sidebar .nav-text, .sidebar .logo-text {
+    display: none;
   }
   .main-content {
     padding: 20px 15px;

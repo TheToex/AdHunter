@@ -13,6 +13,7 @@ $action = $_GET['action'] ?? '';
 $divar_config_file = __DIR__ . '/../../../crawler/Divar_Crawler/crawler_settings.json';
 $divar_cookie_file = __DIR__ . '/../../../crawler/Divar_Crawler/divar_cookies.json';
 $bale_config_file = __DIR__ . '/../../../sender/Bale_Sender/sender_settings.json';
+$rubika_config_file = __DIR__ . '/../../../sender/Rubika_Sender/sender_settings.json';
 
 if ($action === 'get') {
     $platform = $_GET['platform'] ?? '';
@@ -27,6 +28,31 @@ if ($action === 'get') {
             if ($cookie) $result['token'] = $cookie['token'] ?? "";
         }
         echo json_encode($result);
+    } else if ($platform === 'rubika') {
+        $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
+        if (file_exists($rubika_config_file)) {
+            $config = json_decode(file_get_contents($rubika_config_file), true);
+            if ($config) $result['DELAY_BETWEEN_MESSAGES'] = $config['DELAY_BETWEEN_MESSAGES'] ?? 15.0;
+        }
+        echo json_encode($result);
+    } else if ($platform === 'rubika') {
+        $input = file_get_contents('php://input');
+        $data = json_decode($input, true);
+        
+        $current = [];
+        if (file_exists($rubika_config_file)) {
+            $current = json_decode(file_get_contents($rubika_config_file), true) ?: [];
+        }
+        
+        if (isset($data['delay']) && $data['delay'] !== "") {
+            $current['DELAY_BETWEEN_MESSAGES'] = floatval($data['delay']);
+        }
+        
+        $dir = dirname($rubika_config_file);
+        @mkdir($dir, 0777, true);
+        @file_put_contents($rubika_config_file, json_encode($current, JSON_PRETTY_PRINT));
+        
+        echo json_encode(["status" => "success", "message" => "تنظیمات روبیکا با موفقیت ذخیره شد."]);
     } else if ($platform === 'bale') {
         $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
         if (file_exists($bale_config_file)) {
@@ -69,6 +95,31 @@ if ($action === 'save') {
         }
         
         echo json_encode(["status" => "success", "message" => "تنظیمات دیوار با موفقیت ذخیره شد."]);
+    } else if ($platform === 'rubika') {
+        $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
+        if (file_exists($rubika_config_file)) {
+            $config = json_decode(file_get_contents($rubika_config_file), true);
+            if ($config) $result['DELAY_BETWEEN_MESSAGES'] = $config['DELAY_BETWEEN_MESSAGES'] ?? 15.0;
+        }
+        echo json_encode($result);
+    } else if ($platform === 'rubika') {
+        $input = file_get_contents('php://input');
+        $data = json_decode($input, true);
+        
+        $current = [];
+        if (file_exists($rubika_config_file)) {
+            $current = json_decode(file_get_contents($rubika_config_file), true) ?: [];
+        }
+        
+        if (isset($data['delay']) && $data['delay'] !== "") {
+            $current['DELAY_BETWEEN_MESSAGES'] = floatval($data['delay']);
+        }
+        
+        $dir = dirname($rubika_config_file);
+        @mkdir($dir, 0777, true);
+        @file_put_contents($rubika_config_file, json_encode($current, JSON_PRETTY_PRINT));
+        
+        echo json_encode(["status" => "success", "message" => "تنظیمات روبیکا با موفقیت ذخیره شد."]);
     } else if ($platform === 'bale') {
         $input = file_get_contents('php://input');
         $data = json_decode($input, true);
