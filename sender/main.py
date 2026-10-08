@@ -18,11 +18,45 @@ class MessagePayload(BaseModel):
 def read_root():
     return {"status": "Sender API is running"}
 
+import whatsapp_sender_api
+import whatsapp_auth
+from whatsapp_driver_manager import get_shared_whatsapp_driver
+import asyncio
+
+@app.on_event("startup")
+async def startup_event():
+    # Initialize driver in the background to speed up first session check
+    asyncio.create_task(init_wa_driver())
+
+async def init_wa_driver():
+    try:
+        # Pre-warm the browser and navigate
+        driver = get_shared_whatsapp_driver(headless=True)
+        if "web.whatsapp.com" not in driver.current_url:
+            driver.get("https://web.whatsapp.com/")
+    except:
+        pass
+
 @app.post("/api/send/whatsapp")
-def send_whatsapp(payload: MessagePayload, background_tasks: BackgroundTasks):
-    # اجرای ارسال پیام در بک‌گراند
-    # background_tasks.add_task(whatsapp.send, payload.phone_number, payload.message)
-    return {"message": f"WhatsApp message queued for {payload.phone_number}"}
+async def send_whatsapp(payload: MessagePayload):
+    return await whatsapp_sender_api.send_message(payload.phone_number, payload.message)
+
+@app.post("/api/whatsapp/auth/request_code")
+async def whatsapp_req_code(payload: whatsapp_auth.WhatsappRequestCode):
+    return await whatsapp_auth.request_code(payload.phone)
+
+@app.get("/api/whatsapp/auth/status")
+async def whatsapp_status():
+    return await whatsapp_auth.check_auth_status()
+
+@app.get("/api/whatsapp/auth/logout")
+async def whatsapp_logout():
+    return await whatsapp_auth.logout()
+
+@app.get("/api/whatsapp/auth/check_session")
+async def whatsapp_check_session():
+    return await whatsapp_auth.check_session()
+
 
 @app.post("/api/send/rubika")
 async def send_rubika(payload: MessagePayload):

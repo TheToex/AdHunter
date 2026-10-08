@@ -9,6 +9,9 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     exit;
 }
 
+// Release session lock so concurrent requests don't hang!
+session_write_close();
+
 $action = $_GET['action'] ?? '';
 $cookie_file = __DIR__ . '/../../../crawler/Divar_Crawler/divar_cookies.json';
 
@@ -286,5 +289,59 @@ if ($action === 'save_bale_token') {
     echo json_encode(['status' => 'error', 'message' => 'ورود با توکن دستی برای بله پشتیبانی نمی‌شود. لطفاً از شماره موبایل استفاده کنید.']); 
     exit; 
 }
+
+
+/* -----------  WhatsApp Auth  ------------------- */
+if ($action === 'request_whatsapp_code') {
+    $input = file_get_contents('php://input');
+    $data  = json_decode($input, true);
+    $phone = $data['phone'] ?? '';
+
+    if (!$phone) {
+        echo json_encode(["status" => "error", "message" => "شماره موبایل نامعتبر است"]);
+        exit;
+    }
+
+    set_time_limit(150); // allow up to 150 seconds execution
+    $ch = curl_init('http://sender:8000/api/whatsapp/auth/request_code');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 130);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    echo $response;
+    exit;
+}
+
+if ($action === 'check_whatsapp_status') {
+    $ch = curl_init('http://sender:8000/api/whatsapp/auth/status');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    curl_close($ch);
+    echo $response;
+    exit;
+}
+
+if ($action === 'get_whatsapp_token') {
+    $ch = curl_init('http://sender:8000/api/whatsapp/auth/check_session');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    curl_close($ch);
+    echo $response;
+    exit;
+}
+
+if ($action === 'delete_whatsapp_token') {
+    $ch = curl_init('http://sender:8000/api/whatsapp/auth/logout');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    $response = curl_exec($ch);
+    curl_close($ch);
+    echo $response;
+    exit;
+}
+
 
 echo json_encode(["status" => "error", "message" => "Invalid action"]);

@@ -185,41 +185,50 @@ async function loadDashboardData() {
 
 async function checkDashboardSession() {
     try {
-        const [divarRes, baleRes, rubikaRes] = await Promise.all([
-            fetch('api/settings.php?action=get_divar_token'),
-            fetch('api/settings.php?action=get_bale_token'),
-            fetch('api/settings.php?action=get_rubika_token')
+        const [divarRes, baleRes, rubikaRes, whatsappRes] = await Promise.all([
+            fetch('api/settings.php?action=get_divar_token').catch(e => null),
+            fetch('api/settings.php?action=get_bale_token').catch(e => null),
+            fetch('api/settings.php?action=get_rubika_token').catch(e => null),
+            fetch('api/settings.php?action=get_whatsapp_token').catch(e => null)
         ]);
         
-        const divarData = await divarRes.json();
-        const baleData = await baleRes.json();
-        const rubikaData = await rubikaRes.json();
+        const parseJson = async (res) => {
+            if (!res || !res.ok) return null;
+            try { return await res.json(); } catch (e) { return null; }
+        };
+
+        const divarData = await parseJson(divarRes);
+        const baleData = await parseJson(baleRes);
+        const rubikaData = await parseJson(rubikaRes);
+        const whatsappData = await parseJson(whatsappRes);
         
         let activeCount = 0;
-        if (divarData.status === 'success') activeCount++;
-        if (baleData.status === 'success') activeCount++;
-        if (rubikaData.status === 'success') activeCount++;
+        let totalCount = 4;
+        if (divarData && divarData.status === 'success') activeCount++;
+        if (baleData && baleData.status === 'success') activeCount++;
+        if (rubikaData && rubikaData.status === 'success') activeCount++;
+        if (whatsappData && whatsappData.status === 'success') activeCount++;
         
-        const box = document.getElementById('dashboard-session-box');
-        const text = document.getElementById('dashboard-session-text');
+        const text = document.getElementById('stat-token-text');
+        const iconBg = document.getElementById('stat-token-icon-bg');
+        const card = document.getElementById('stat-token-card');
         
-        text.innerText = `${activeCount}/3`;
+        if (text) text.innerText = activeCount + ' از ' + totalCount + ' فعال';
         
-        if (activeCount === 3) {
-            box.style.background = 'rgba(74, 222, 128, 0.1)';
-            box.style.color = '#4ade80';
-            box.style.border = '1px solid rgba(74, 222, 128, 0.2)';
+        if (activeCount === totalCount) {
+            if(card) card.style.borderColor = 'rgba(74, 222, 128, 0.3)';
+            if(iconBg) { iconBg.style.background = 'rgba(74, 222, 128, 0.1)'; iconBg.style.color = '#4ade80'; }
         } else if (activeCount > 0) {
-            box.style.background = 'rgba(250, 204, 21, 0.1)';
-            box.style.color = '#facc15';
-            box.style.border = '1px solid rgba(250, 204, 21, 0.2)';
+            if(card) card.style.borderColor = 'rgba(250, 204, 21, 0.3)';
+            if(iconBg) { iconBg.style.background = 'rgba(250, 204, 21, 0.1)'; iconBg.style.color = '#facc15'; }
         } else {
-            box.style.background = 'rgba(255, 77, 79, 0.1)';
-            box.style.color = '#ff4d4f';
-            box.style.border = '1px solid rgba(255, 77, 79, 0.2)';
+            if(card) card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
+            if(iconBg) { iconBg.style.background = 'rgba(255, 77, 79, 0.1)'; iconBg.style.color = '#ff4d4f'; }
         }
     } catch(e) {
         console.error("Dashboard session check failed", e);
+        const text = document.getElementById('stat-token-text');
+        if (text) text.innerText = 'خطا در بررسی';
     }
 }
 
@@ -2187,4 +2196,123 @@ async function saveCrawlerConfig(platform, btn) {
   }
   
   btn.innerHTML = original;
+}
+
+
+// -----------------------------------------------------------------------------
+// WhatsApp Auth Logic
+// -----------------------------------------------------------------------------
+
+async function checkWhatsappSessionUI() {
+    const btn   = document.querySelector('#whatsapp-session-action button');
+    const badge = document.getElementById('badge-whatsapp');
+    const form  = document.getElementById('whatsapp-session-form');
+    const actionDiv = document.getElementById('whatsapp-session-action');
+
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left:5px;"></i> در حال بررسی...';
+
+    try {
+        const res = await fetch('api/settings.php?action=get_whatsapp_token');
+        const data = await res.json();
+
+        if (data.status === 'success') {
+            badge.innerHTML = `<span style="color:#4ade80;font-weight:bold;">
+                <i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color:#ff4d4f;cursor:pointer;margin-right:10px;" onclick="deleteWhatsappSession()" title="حذف نشست"></i>
+            </span>`;
+            btn.innerHTML = 'بررسی مجدد وضعیت';
+            form.style.display = 'none';
+            document.getElementById('card-whatsapp').style.borderColor = 'rgba(74,222,128,0.4)';
+            document.getElementById('card-whatsapp').style.boxShadow = '0 0 20px rgba(74,222,128,0.1)';
+        } else {
+            badge.innerHTML = `<span style="color:#ff4d4f;font-weight:bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>`;
+            actionDiv.style.display = 'none';
+            form.style.display = 'block';
+            document.getElementById('card-whatsapp').style.borderColor = 'rgba(255,77,79,0.4)';
+        }
+    } catch (e) {
+        alert("خطا در ارتباط با سرور");
+        btn.innerHTML = 'بررسی وضعیت نشست واتساپ';
+    }
+}
+
+async function requestWhatsappCode() {
+    const phone = document.getElementById('whatsapp-phone-input').value;
+    if (!phone || phone.length < 10) {
+        alert("لطفاً یک شماره موبایل معتبر وارد کنید.");
+        return;
+    }
+
+    const btn = document.querySelector('#whatsapp-phone-step button');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال دریافت کد (حدود 30 ثانیه زمان می‌برد)...';
+
+    try {
+        const res = await fetch('api/settings.php?action=request_whatsapp_code', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ phone })
+        });
+        const data = await res.json();
+
+        if (data.status === 'success') {
+            document.getElementById('whatsapp-pairing-code').innerText = data.code;
+            document.getElementById('whatsapp-phone-step').style.display = 'none';
+            document.getElementById('whatsapp-code-step').style.display = 'block';
+            whatsappPollingInterval = setInterval(checkWhatsappStatusContinuous, 5000);
+        } else {
+            alert(data.message);
+            btn.innerHTML = originalText;
+        }
+    } catch (e) {
+        alert("ارتباط با سرور برقرار نشد.");
+        btn.innerHTML = originalText;
+    }
+}
+
+let whatsappPollingInterval = null;
+
+async function checkWhatsappStatusContinuous() {
+    const btn = document.getElementById('whatsapp-wait-btn');
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال بررسی...';
+    try {
+        const res = await fetch('api/settings.php?action=check_whatsapp_status');
+        const data = await res.json();
+        
+        if (data.status === 'success') {
+            clearInterval(whatsappPollingInterval);
+            alert("نشست واتساپ با موفقیت فعال شد!");
+            document.getElementById('whatsapp-session-form').style.display = 'none';
+            document.getElementById('whatsapp-session-action').style.display = 'block';
+            checkWhatsappSessionUI();
+        } else if (data.status === 'error') {
+            clearInterval(whatsappPollingInterval);
+            alert("پروسه ورود متوقف شد یا با خطا مواجه شد.");
+            resetWhatsappAuth();
+        }
+    } catch (e) {
+        // ignore fetch error in interval
+    }
+}
+
+function resetWhatsappAuth() {
+    if (whatsappPollingInterval) clearInterval(whatsappPollingInterval);
+    document.getElementById('whatsapp-phone-step').style.display = 'block';
+    document.getElementById('whatsapp-code-step').style.display = 'none';
+    const btn = document.querySelector('#whatsapp-phone-step button');
+    btn.innerHTML = 'دریافت کد اتصال';
+}
+
+async function deleteWhatsappSession() {
+    const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
+    if (!isConfirmed) return;
+
+    const badge = document.getElementById('badge-whatsapp');
+    badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال خروج...';
+
+    try {
+        await fetch('api/settings.php?action=delete_whatsapp_token');
+        checkWhatsappSessionUI();
+    } catch (e) {
+        alert("ارتباط با سرور برقرار نشد");
+    }
 }

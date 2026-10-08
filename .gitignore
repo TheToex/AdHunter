@@ -5,3 +5,16 @@ crawler/Divar_Crawler/divar_cookies.json
 crawler/Divar_Crawler/crawler_settings.json
 __pycache__/
 *.pyc
+
+# Python Environments
+venv/
+env/
+.venv/
+*/venv/
+*/env/
+
+# Sessions and Caches
+sender/Whatsapp_Sender/whatsapp_session_firefox/
+*.rp
+*.bale
+*.session
