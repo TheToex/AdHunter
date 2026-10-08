@@ -27,11 +27,14 @@ function initCustomSelects() {
         const optionsDiv = document.createElement('div');
         optionsDiv.className = 'custom-select-options';
         
-        const updateOptions = () => {
+                const updateOptions = () => {
             optionsDiv.innerHTML = '';
             Array.from(select.options).forEach((opt, index) => {
                 const optDiv = document.createElement('div');
                 optDiv.className = 'custom-select-option' + (index === select.selectedIndex ? ' selected' : '');
+                if (opt.hasAttribute('hidden') || opt.hasAttribute('disabled')) {
+                    optDiv.style.display = 'none';
+                }
                 optDiv.innerText = opt.text;
                 optDiv.dataset.value = opt.value;
                 optDiv.addEventListener('click', (e) => {
@@ -134,7 +137,7 @@ async function loadDashboardData() {
             recentContainer.innerHTML = '';
             recentList.forEach(item => {
               recentContainer.innerHTML += `
-                <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.background=\"rgba(255,255,255,0.05)\"" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
                   <div style="display: flex; align-items: center; gap: 15px;">
                     <div style="background: rgba(0, 240, 255, 0.1); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
                       <i class="ph ph-robot" style="font-size: 24px;"></i>
@@ -147,9 +150,9 @@ async function loadDashboardData() {
                       </div>
                     </div>
                   </div>
-                  <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 15px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; width: fit-content; white-space: nowrap;">
-                    <i class="ph ph-download-simple"></i> فایل json
-                  </a>
+                  <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 15px; font-size: 12px; display: flex; align-items: center; gap: 5px; width: max-content; flex-shrink: 0; white-space: nowrap; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
+                    <i class="ph ph-database"></i> مشاهده در بانک اطلاعاتی
+                  </button>
                 </div>
               `;
             });
@@ -363,12 +366,15 @@ function switchView(viewId, element) {
     // Fix ApexCharts stretching bug when returning from display:none
     window.dispatchEvent(new Event('resize'));
   }
+  if (viewId === 'view-database') {
+    loadDatabaseCrawls();
+  }
   
   // Update sidebar active class
   document.querySelectorAll('.sidebar .nav-item').forEach(el => {
     el.classList.remove('active');
   });
-  element.classList.add('active');
+  if(element) element.classList.add('active');
 }
 
 const commonOptions = {
@@ -513,7 +519,7 @@ function switchCrawlerTab(tabId, element) {
   }
   
   document.getElementById('view-crawler').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
-  if(element) element.classList.add('active');
+  if(element) if(element) element.classList.add('active');
 }
 
 
@@ -1094,20 +1100,34 @@ async function submitPasswordChange(btn) {
 // --- Settings Tabs ---
 function switchSettingsTab(tabName) {
   localStorage.setItem('activeSettingsTab', tabName);
-  // Update inner nav
-  document.getElementById('view-settings').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
-  document.getElementById('nav-settings-' + tabName).classList.add('active');
   
   // Hide all tabs
-  document.getElementById('settings-tab-sessions').style.display = 'none';
-  document.getElementById('settings-tab-crawler').style.display = 'none';
-  if(document.getElementById('settings-tab-platforms')) document.getElementById('settings-tab-platforms').style.display = 'none';
+  const tabSessions = document.getElementById('settings-tab-sessions');
+  const tabCrawler = document.getElementById('settings-tab-crawler');
+  const tabPlatforms = document.getElementById('settings-tab-platforms');
+  
+  if(tabSessions) tabSessions.style.display = 'none';
+  if(tabCrawler) tabCrawler.style.display = 'none';
+  if(tabPlatforms) tabPlatforms.style.display = 'none';
+  
+  // Update inner nav
+  const viewSettings = document.getElementById('view-settings');
+  if(viewSettings) {
+      viewSettings.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  }
+  const navItem = document.getElementById('nav-settings-' + tabName);
+  if(navItem) navItem.classList.add('active');
   
   // Show target tab
-  document.getElementById('settings-tab-' + tabName).style.display = 'block';
+  const targetTab = document.getElementById('settings-tab-' + tabName);
+  if(targetTab) targetTab.style.display = 'block';
   
   if (tabName === 'crawler') {
     loadCrawlerConfig('divar');
+  } else if (tabName === 'platforms') {
+    loadCrawlerConfig('rubika');
+    loadCrawlerConfig('bale');
+    loadCrawlerConfig('whatsapp');
   }
 }
 
@@ -1116,7 +1136,17 @@ async function loadCrawlerConfig(platform) {
     const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
     const data = await res.json();
     if (platform === 'divar') {
-      document.getElementById('config-divar-delay').value = data.REQUEST_DELAY_SECONDS || 1.5;
+      const el = document.getElementById('config-divar-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'bale') {
+      const el = document.getElementById('config-bale-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'rubika') {
+      const el = document.getElementById('config-rubika-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'whatsapp') {
+      const el = document.getElementById('config-whatsapp-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 15.0;
     }
   } catch(e) {
     console.error(e);
@@ -1149,28 +1179,31 @@ async function loadCompletedCrawls() {
         });
       }
       container.innerHTML = '';
-      data.data.forEach(item => {
+            data.data.forEach(item => {
         const card = document.createElement('div');
-        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center;';
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
+        card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
         
         card.innerHTML = `
-          <div>
-            <div style="font-weight: bold; color: white; margin-bottom: 5px; font-size: 15px;">موضوع: ${item.topic} <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">(${item.platform})</span></div>
-            <div style="font-size: 12px; color: var(--text-muted); display: flex; gap: 15px;">
-              <span><i class="ph ph-clock"></i> ${item.created_at}</span>
-              <span><i class="ph ph-database"></i> ${item.item_count} رکورد</span>
+          <div style="display: flex; flex-direction: column; gap: 5px; flex: 1;">
+            <div>
+              <div style="font-weight: bold; color: white; margin-bottom: 2px; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-folder" style="color: var(--accent); font-size: 20px;"></i>
+                ${item.topic}
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 15px;">
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-app-window" style="font-size:16px;"></i> پلتفرم: <span style="color: #fff;">${item.platform}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-database" style="font-size:16px;"></i> رکورد: <span style="color: #4ade80;">${item.item_count}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-clock" style="font-size:16px;"></i> تاریخ: <span style="color: #fff; direction: ltr;">${item.created_at}</span></span>
+              </div>
             </div>
           </div>
-          <div style="display: flex; gap: 10px;">
-            <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <i class="ph ph-file-code"></i> JSON
-            </a>
-            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
-              <i class="ph ph-file-csv"></i> CSV
-            </a>
-            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 14px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; align-items: center; justify-content: center; line-height: 0;" onclick="deleteCrawl(${item.id})">
-              <i class="ph ph-trash"></i>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                        <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+              <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
+
           </div>
         `;
         container.appendChild(card);
@@ -1694,20 +1727,34 @@ async function submitPasswordChange(btn) {
 // --- Settings Tabs ---
 function switchSettingsTab(tabName) {
   localStorage.setItem('activeSettingsTab', tabName);
-  // Update inner nav
-  document.getElementById('view-settings').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
-  document.getElementById('nav-settings-' + tabName).classList.add('active');
   
   // Hide all tabs
-  document.getElementById('settings-tab-sessions').style.display = 'none';
-  document.getElementById('settings-tab-crawler').style.display = 'none';
-  if(document.getElementById('settings-tab-platforms')) document.getElementById('settings-tab-platforms').style.display = 'none';
+  const tabSessions = document.getElementById('settings-tab-sessions');
+  const tabCrawler = document.getElementById('settings-tab-crawler');
+  const tabPlatforms = document.getElementById('settings-tab-platforms');
+  
+  if(tabSessions) tabSessions.style.display = 'none';
+  if(tabCrawler) tabCrawler.style.display = 'none';
+  if(tabPlatforms) tabPlatforms.style.display = 'none';
+  
+  // Update inner nav
+  const viewSettings = document.getElementById('view-settings');
+  if(viewSettings) {
+      viewSettings.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
+  }
+  const navItem = document.getElementById('nav-settings-' + tabName);
+  if(navItem) navItem.classList.add('active');
   
   // Show target tab
-  document.getElementById('settings-tab-' + tabName).style.display = 'block';
+  const targetTab = document.getElementById('settings-tab-' + tabName);
+  if(targetTab) targetTab.style.display = 'block';
   
   if (tabName === 'crawler') {
+    loadCrawlerConfig('divar');
+  } else if (tabName === 'platforms') {
+    loadCrawlerConfig('rubika');
     loadCrawlerConfig('bale');
+    loadCrawlerConfig('whatsapp');
   }
 }
 
@@ -1715,8 +1762,18 @@ async function loadCrawlerConfig(platform) {
   try {
     const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
     const data = await res.json();
-    if (platform === 'bale') {
-      document.getElementById('config-bale-delay').value = data.REQUEST_DELAY_SECONDS || 1.5;
+    if (platform === 'divar') {
+      const el = document.getElementById('config-divar-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'bale') {
+      const el = document.getElementById('config-bale-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'rubika') {
+      const el = document.getElementById('config-rubika-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+    } else if (platform === 'whatsapp') {
+      const el = document.getElementById('config-whatsapp-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS || 15.0;
     }
   } catch(e) {
     console.error(e);
@@ -1749,28 +1806,31 @@ async function loadCompletedCrawls() {
         });
       }
       container.innerHTML = '';
-      data.data.forEach(item => {
+            data.data.forEach(item => {
         const card = document.createElement('div');
-        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 20px; display: flex; justify-content: space-between; align-items: center;';
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
+        card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
         
         card.innerHTML = `
-          <div>
-            <div style="font-weight: bold; color: white; margin-bottom: 5px; font-size: 15px;">موضوع: ${item.topic} <span style="font-size:12px; color:var(--text-muted); margin-right:10px;">(${item.platform})</span></div>
-            <div style="font-size: 12px; color: var(--text-muted); display: flex; gap: 15px;">
-              <span><i class="ph ph-clock"></i> ${item.created_at}</span>
-              <span><i class="ph ph-database"></i> ${item.item_count} رکورد</span>
+          <div style="display: flex; flex-direction: column; gap: 5px; flex: 1;">
+            <div>
+              <div style="font-weight: bold; color: white; margin-bottom: 2px; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-folder" style="color: var(--accent); font-size: 20px;"></i>
+                ${item.topic}
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 15px;">
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-app-window" style="font-size:16px;"></i> پلتفرم: <span style="color: #fff;">${item.platform}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-database" style="font-size:16px;"></i> رکورد: <span style="color: #4ade80;">${item.item_count}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-clock" style="font-size:16px;"></i> تاریخ: <span style="color: #fff; direction: ltr;">${item.created_at}</span></span>
+              </div>
             </div>
           </div>
-          <div style="display: flex; gap: 10px;">
-            <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px;">
-              <i class="ph ph-file-code"></i> JSON
-            </a>
-            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; align-items: center; gap: 5px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
-              <i class="ph ph-file-csv"></i> CSV
-            </a>
-            <button class="glow-btn outline" style="padding: 6px 12px; font-size: 14px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; align-items: center; justify-content: center; line-height: 0;" onclick="deleteCrawl(${item.id})">
-              <i class="ph ph-trash"></i>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+                        <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+              <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
+
           </div>
         `;
         container.appendChild(card);
@@ -2012,7 +2072,7 @@ async function startSending() {
                         <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان بله شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب بله شوید.</p>
                         <div style="display: flex; gap: 10px;">
                             <button id="bale-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست بله</button>
-                            <button id="bale-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">انصراف</button>
+                            <button id="bale-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background=\"transparent\"">انصراف</button>
                         </div>
                     </div>
                 `;
@@ -2177,6 +2237,8 @@ async function saveCrawlerConfig(platform, btn) {
     payload.delay = document.getElementById('config-bale-delay').value;
   } else if (platform === 'rubika') {
     payload.delay = document.getElementById('config-rubika-delay').value;
+  } else if (platform === 'whatsapp') {
+    payload.delay = document.getElementById('config-whatsapp-delay').value;
   }
   
   try {
@@ -2314,5 +2376,119 @@ async function deleteWhatsappSession() {
         checkWhatsappSessionUI();
     } catch (e) {
         alert("ارتباط با سرور برقرار نشد");
+    }
+}
+
+
+// --- Database Functions ---
+async function loadDatabaseCrawls() {
+  const container = document.getElementById('database-container');
+  if(!container) return;
+  
+  container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال بارگذاری...</p>';
+  
+  try {
+    const res = await fetch('api/crawls.php?action=list');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      if (data.data.length === 0) {
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ داده‌ای در بانک اطلاعاتی موجود نیست.</p>';
+        return;
+      }
+      
+      container.innerHTML = '';
+            data.data.forEach(item => {
+        const card = document.createElement('div');
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
+        card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
+        
+        card.innerHTML = `
+          <div style="display: flex; flex-direction: column; gap: 5px; flex: 1;">
+            <div>
+              <div style="font-weight: bold; color: white; margin-bottom: 2px; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                <i class="ph ph-folder" style="color: var(--accent); font-size: 20px;"></i>
+                ${item.topic}
+              </div>
+              <div style="font-size: 12px; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 15px;">
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-app-window" style="font-size:16px;"></i> پلتفرم: <span style="color: #fff;">${item.platform}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-database" style="font-size:16px;"></i> رکورد: <span style="color: #4ade80;">${item.item_count}</span></span>
+                <span style="display: flex; align-items: center; gap: 5px;"><i class="ph ph-clock" style="font-size:16px;"></i> تاریخ: <span style="color: #fff; direction: ltr;">${item.created_at}</span></span>
+              </div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+            <button class="glow-btn outline" onclick="previewCsv(${item.id})" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #facc15; white-space: nowrap; border-color: rgba(250, 204, 21, 0.3);">
+              <i class="ph ph-eye" style="font-size: 16px;"></i> پیش‌نمایش جدول
+            </button>
+            <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
+              <i class="ph ph-file-code" style="font-size: 16px;"></i> فایل JSON
+            </a>
+            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+              <i class="ph ph-file-csv" style="font-size: 16px;"></i> فایل CSV
+            </a>
+            <button class="glow-btn outline" onclick="deleteCrawl(${item.id})" style="padding: 6px 12px; font-size: 12px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
+              <i class="ph ph-trash" style="font-size: 16px;"></i> حذف
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+  } catch (e) {
+    container.innerHTML = '<p style="color: #ff4d4f; font-size: 14px;">خطا در دریافت اطلاعات از سرور.</p>';
+  }
+}
+
+async function previewCsv(id) {
+    const modal = document.getElementById('csv-preview-modal');
+    const content = document.getElementById('csv-preview-content');
+    
+    modal.style.display = 'flex';
+    content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
+    
+    try {
+        const res = await fetch(`api/crawls.php?action=download&format=csv&id=${id}`);
+        const text = await res.text();
+        
+        const lines = text.trim().split('\n');
+        if (lines.length === 0 || lines[0] === '') {
+            content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">فایل خالی است.</div>';
+            return;
+        }
+        
+        let html = '<table style="width: 100%; border-collapse: collapse; text-align: right; color: white; font-size: 13px;">';
+        
+        // Header
+        const csvRegex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
+        const headers = lines[0].split(csvRegex);
+        html += '<thead style="background: rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 1;"><tr>';
+        headers.forEach(h => {
+            html += `<th style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; color: var(--accent);">${h.replace(/^"|"$/g, '')}</th>`;
+        });
+        html += '</tr></thead><tbody>';
+        
+        // Rows
+        const limit = Math.min(lines.length, 51); // 50 rows max
+        for (let i = 1; i < limit; i++) {
+            if (lines[i].trim() === '') continue;
+            let cols = lines[i].split(csvRegex);
+            html += '<tr style=\"border-bottom: 1px solid rgba(255,255,255,0.02); transition: background 0.2s;\" onmouseover=\"this.style.background=\'rgba(255,255,255,0.05)\'\" onmouseout=\"this.style.background=\'transparent\'\">';
+            cols.forEach(c => {
+                html += `<td style="padding: 10px 15px; white-space: nowrap;">${c.replace(/^"|"$/g, '')}</td>`;
+            });
+            html += '</tr>';
+        }
+        
+        html += '</tbody></table>';
+        if (lines.length > 51) {
+            html += '<div style="padding: 15px; text-align: center; color: var(--text-muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.05);">تنها ۵۰ رکورد اول جهت پیش‌نمایش نشان داده شده است. فایل کامل را دانلود کنید.</div>';
+        }
+        
+        content.innerHTML = html;
+        
+    } catch(e) {
+        content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش.</div>';
     }
 }

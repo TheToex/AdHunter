@@ -155,6 +155,13 @@ async def logout():
 
 async def check_session():
     try:
+        from whatsapp_driver_manager import _wa_driver
+        if _wa_driver is None:
+            profile_dir = os.path.join(os.path.dirname(__file__), "Whatsapp_Sender", "whatsapp_session_firefox")
+            indexeddb_path = os.path.join(profile_dir, "storage", "default", "https+++web.whatsapp.com")
+            if os.path.exists(indexeddb_path) and len(os.listdir(indexeddb_path)) > 0:
+                return {"status": "success", "note": "fast_check"}
+
         driver = get_shared_whatsapp_driver(headless=True)
         
         # If we are not already on whatsapp web, navigate there
@@ -165,7 +172,8 @@ async def check_session():
             except:
                 pass
             try:
-                WebDriverWait(driver, 3).until(
+                # WhatsApp Web takes a long time to load from IndexedDB on a fresh start
+                WebDriverWait(driver, 30).until(
                     EC.presence_of_element_located((By.XPATH, '//span[@data-icon="chat"] | //div[@id="side"] | //*[contains(text(), "Log in with phone number") or contains(text(), "Link with phone number") or contains(text(), "شماره")]'))
                 )
             except:
