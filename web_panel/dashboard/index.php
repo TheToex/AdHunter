@@ -784,7 +784,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="modal-box" style="background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; width: 90%; max-width: 900px; min-height: 50vh; max-height: 85vh; display: flex; flex-direction: column; padding: 25px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
 <h3 style="margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-table"></i> پیش‌نمایش اطلاعات</h3>
-<i class="ph ph-x" style="cursor: pointer; font-size: 20px; color: var(--text-muted);" onclick="document.getElementById('csv-preview-modal').style.display='none'"></i>
+<i class="ph ph-x" style="cursor: pointer; font-size: 20px; color: var(--text-muted);" onclick="document.getElementById('csv-preview-modal').style.display='none'; document.getElementById('csv-preview-modal').classList.remove('show');"></i>
 </div>
 <div id="csv-preview-content" style="flex: 1; overflow: auto; background: rgba(0,0,0,0.3); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); padding: 0;">
 </div>

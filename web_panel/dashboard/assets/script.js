@@ -312,9 +312,8 @@ window.alert = function(msg) {
   const msgBox = document.getElementById('custom-alert-msg');
   if(modal && msgBox) {
     msgBox.innerText = msg;
-    console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
   } else {
     console.warn("Alert:", msg);
   }
@@ -330,9 +329,8 @@ function customConfirm(msg) {
     const msgBox = document.getElementById('custom-confirm-msg');
     if(modal && msgBox) {
       msgBox.innerText = msg;
-      console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
     } else {
       resolve(confirm(msg));
     }
@@ -2389,9 +2387,8 @@ async function previewCsv(id) {
     const modal = document.getElementById('csv-preview-modal');
     const content = document.getElementById('csv-preview-content');
     
-    console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
     content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
     
     try {
