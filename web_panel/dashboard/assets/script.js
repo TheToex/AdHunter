@@ -2404,7 +2404,7 @@ async function previewCsv(id) {
         let html = '<table style="width: 100%; border-collapse: collapse; text-align: right; color: white; font-size: 13px;">';
         
         // Filter out useless columns like 'raw'
-        const headers = Object.keys(data[0]).filter(h => h !== 'raw');
+        const headers = Object.keys(data[0]).filter(h => h !== 'raw' && h !== 'post_id');
         
         html += '<thead style="background: rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 1;"><tr>';
         headers.forEach(h => {
