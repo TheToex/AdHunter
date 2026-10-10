@@ -198,7 +198,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="card" style="padding: 15px 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
 <div style="font-weight: bold; font-size: 16px; color: white;">تاریخچه اخیر کرال‌ها</div>
-<div onclick="switchView('view-crawler', document.querySelector('[onclick=\'switchView(\'view-crawler\', this)\']')); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls'));" style="font-size: 13px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px;">مشاهده همه <i class="ph ph-arrow-left"></i></div>
+<div onclick="switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls'));" style="font-size: 13px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px;">مشاهده همه <i class="ph ph-arrow-left"></i></div>
 </div>
 <div id="dashboard-recent-crawls" style="display: flex; flex-direction: column; gap: 10px;">
 <div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px;">در حال دریافت اطلاعات...</div>
@@ -214,7 +214,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div style="display: flex; flex-direction: column; gap: 10px;">
 <div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کرال جدید</div>
 <div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کرال‌های در حال انجام</div>
-<div class="inner-nav-item" onclick="switchCrawlerTab('all-crawls', this)">کرال‌های انجام شده</div>
+<div class="inner-nav-item" id="nav-all-crawls" onclick="switchCrawlerTab('all-crawls', this)">کرال‌های انجام شده</div>
 </div>
 </div>
 <!-- Crawler Main Area -->
