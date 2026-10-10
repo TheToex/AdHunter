@@ -1,6 +1,7 @@
 <?php
-ini_set('session.gc_maxlifetime', 86400);
-session_set_cookie_params(86400);
+session_save_path("/var/www/sessions/adhunter");
+ini_set('session.gc_maxlifetime', 259200);
+session_set_cookie_params(259200);
 session_start();
 
 if (isset($_SESSION['logged_in']) && $_SESSION['logged_in'] === true) {
@@ -25,7 +26,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $username;
         $_SESSION['last_activity'] = time();
-        setcookie(session_name(), session_id(), time() + 86400, "/");
+        setcookie(session_name(), session_id(), time() + 259200, "/");
         header("Location: /dashboard/index.php");
         exit();
     } else {

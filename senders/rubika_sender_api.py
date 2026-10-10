@@ -14,7 +14,7 @@ async def get_rubika_client():
     if rubika_client is not None:
         return rubika_client
     
-    base_dir = os.path.join(os.path.dirname(__file__), 'Rubika_Sender')
+    base_dir = '/sessions/senders/rubika'
     session_files = glob.glob(os.path.join(base_dir, '*_account.rp'))
     if not session_files:
         raise HTTPException(status_code=400, detail="نشست روبیکا یافت نشد.")

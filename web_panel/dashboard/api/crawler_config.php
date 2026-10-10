@@ -1,6 +1,7 @@
 <?php
 ini_set("display_errors", 0);
 error_reporting(0);
+session_save_path("/var/www/sessions/adhunter");
 session_start();
 error_reporting(0);
 header('Content-Type: application/json');
@@ -17,9 +18,9 @@ $platform = $_GET['platform'] ?? '';
 
 $divar_config_file = __DIR__ . '/../../../crawlers/Divar_Crawler/crawler_settings.json';
 $divar_cookie_file = __DIR__ . '/../../../crawlers/Divar_Crawler/divar_cookies.json';
-$bale_config_file = __DIR__ . '/../../../senders/Bale_Sender/sender_settings.json';
-$rubika_config_file = __DIR__ . '/../../../senders/Rubika_Sender/sender_settings.json';
-$whatsapp_config_path = __DIR__ . '/../../../senders/Whatsapp_Sender/whatsapp_settings.json';
+$bale_config_file = '/var/www/sessions/senders/bale/settings.json';
+$rubika_config_file = '/var/www/sessions/senders/rubika/settings.json';
+$whatsapp_config_path = '/var/www/sessions/senders/whatsapp/settings.json';
 
 if ($action === 'get') {
     if ($platform === 'divar') {

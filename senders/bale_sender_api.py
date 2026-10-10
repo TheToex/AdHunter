@@ -26,7 +26,7 @@ async def get_bale_client():
     if bale_client is not None:
         return bale_client
     
-    base_dir = os.path.join(os.path.dirname(__file__), 'Bale_Sender')
+    base_dir = '/sessions/senders/bale'
     session_files = glob.glob(os.path.join(base_dir, '*_account.bale'))
     if not session_files:
         raise HTTPException(status_code=400, detail="نشست بله یافت نشد.")

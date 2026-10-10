@@ -25,7 +25,7 @@ async def request_code(phone: str):
     else:
         return {"status": "error", "message": "فرمت شماره نامعتبر است"}
         
-    client = Client(name=f"Rubika_Sender/{phone_formatted}_account")
+    client = Client(name=f"/sessions/senders/rubika/{phone_formatted}_account")
     await client.connect()
     try:
         result = await client.send_code(phone_number=phone_formatted, send_type='SMS')
@@ -56,7 +56,7 @@ async def verify_code(phone: str, code: str, transaction_hash: str):
     session_data = rubika_auth_sessions[transaction_hash]
     phone_formatted = session_data["phone"]
     
-    client = Client(name=f"Rubika_Sender/{phone_formatted}_account")
+    client = Client(name=f"/sessions/senders/rubika/{phone_formatted}_account")
     await client.connect()
     
     try:

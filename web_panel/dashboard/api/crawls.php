@@ -1,7 +1,9 @@
 <?php
 ini_set("display_errors", 0);
 error_reporting(0);
+session_save_path("/var/www/sessions/adhunter");
 session_start();
+session_write_close();
 error_reporting(0);
 
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {

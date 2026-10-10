@@ -18,3 +18,8 @@ senders/Whatsapp_Sender/whatsapp_session_firefox/
 *.rp
 *.bale
 *.session
+
+# Protected Sessions and Task Logs
+sessions/
+senders/tasks/*.log
+cookies.txt

@@ -20,7 +20,7 @@ async def request_code(phone: str):
     else:
         phone_int = int(phone)
 
-    client = Client(session_file=f"Bale_Sender/{phone_int}_account.bale")
+    client = Client(session_file=f"/sessions/senders/bale/{phone_int}_account.bale")
     try:
         response = await client.start_phone_auth(phone_number=phone_int, code_type=SendCodeType.SMS)
         if hasattr(response, 'transaction_hash'):
@@ -39,7 +39,7 @@ async def verify_code(phone: str, code: str, transaction_hash: str):
     else:
         phone_int = int(phone)
         
-    client = Client(session_file=f"Bale_Sender/{phone_int}_account.bale")
+    client = Client(session_file=f"/sessions/senders/bale/{phone_int}_account.bale")
     try:
         response = await client.validate_code(code=code, transaction_hash=transaction_hash)
         if hasattr(response, 'user'):

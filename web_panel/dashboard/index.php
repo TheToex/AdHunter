@@ -1,4 +1,5 @@
 <?php
+session_save_path("/var/www/sessions/adhunter");
 session_start();
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     header("Location: /login.php");
@@ -71,10 +72,10 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <span class="logo-text">AdHunter</span>
 </div>
 <div class="nav-item active" onclick="switchView('view-dashboard', this)"><i class="ph ph-house"></i> <span class="nav-text">داشبورد</span></div>
-<div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i> <span class="nav-text">کرالر</span></div>
+<div class="nav-item" onclick="switchView('view-crawler', this)"><i class="ph ph-magnifying-glass"></i> <span class="nav-text">کاوش</span></div>
 <div class="nav-item" onclick="switchView('view-sender', this)"><i class="ph ph-paper-plane-right"></i> <span class="nav-text">ارسال پیام</span></div>
 <div class="nav-item" onclick="switchView('view-database', this)"><i class="ph ph-database"></i> <span class="nav-text">بانک اطلاعاتی</span></div>
-<div style="flex: 1;"></div>
+<div class="sidebar-spacer" style="flex: 1;"></div>
 <div class="nav-item" onclick="switchView('view-settings', this)"><i class="ph ph-gear"></i> <span class="nav-text">تنظیمات</span></div>
 </aside>
 <!-- Main Content -->
@@ -82,7 +83,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <!-- Top Bar -->
 <header class="top-bar" style="display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;">
 <!-- Empty space to keep grid balanced -->
-<div></div>
+<div class="icon-btn mobile-menu-btn" onclick="toggleMobileSidebar()" style="display: none;"><i class="ph ph-list" style="font-size: 24px; color: var(--text-main);"></i></div><div class="desktop-empty-space" style="display: block;"></div>
 <!-- Center -->
 <div class="search-bar" style="min-width: 350px; position: relative; overflow: visible;">
 <i class="ph ph-magnifying-glass"></i>
@@ -131,13 +132,13 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <!-- Dashboard Grid -->
 <div class="page-view active" id="view-dashboard" style="overflow-y: auto; padding-right: 5px; padding-left: 15px;">
 <!-- Stats Row -->
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px;">
+<div class="dashboard-stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px;">
 <div class="card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center;">
 <div style="background: rgba(0, 240, 255, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: var(--accent); margin-bottom: 15px;">
 <i class="ph ph-database" style="font-size: 28px;"></i>
 </div>
 <div>
-<div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">کل آگهی‌های کرال شده</div>
+<div style="color: var(--text-muted); font-size: 13px; margin-bottom: 8px;">کل آگهی‌های کاوش شده</div>
 <div id="stat-total-ads" style="font-size: 24px; font-weight: bold; color: white; font-family: sans-serif;">0</div>
 </div>
 </div>
@@ -172,17 +173,17 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <!-- Middle Row (Chart & Quick Actions) -->
 <div style="display: grid; grid-template-columns: 2.5fr 1fr; gap: 20px; margin-bottom: 25px;">
 <!-- Chart -->
-<div class="card" style="padding: 15px 20px;">
+<div class="card chart-card" style="padding: 15px 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
 <div style="font-weight: bold; font-size: 16px; color: white;">نمودار فعالیت (داده‌های جمع‌آوری شده)</div>
 </div>
 <div id="dashboard-activity-chart" style="height: 250px; width: 100%;"></div>
 </div>
 <!-- Quick Actions -->
-<div class="card" style="padding: 25px; display: flex; flex-direction: column;">
+<div class="card quick-actions-card" style="padding: 25px; display: flex; flex-direction: column;">
 <div style="font-weight: bold; font-size: 16px; color: white; margin-bottom: 25px;">عملیات سریع</div>
 <button class="glow-btn" onclick="dashboardGotoNewCrawl()" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px;">
-<i class="ph ph-magnifying-glass-plus" style="font-size: 20px;"></i> اجرای کرال جدید
+<i class="ph ph-magnifying-glass-plus" style="font-size: 20px;"></i> اجرای کاوش جدید
           </button>
 <button class="glow-btn purple" onclick="switchView('view-sender', document.querySelectorAll('.sidebar .nav-item')[2])" style="margin-bottom: 15px; width: 100%; padding: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px;">
 <i class="ph ph-paper-plane-tilt" style="font-size: 20px;"></i> اجرای کمپین ارسال پیام
@@ -198,7 +199,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <!-- Bottom Row: Recent History -->
 <div class="card" style="padding: 15px 20px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-<div style="font-weight: bold; font-size: 16px; color: white;">تاریخچه اخیر کرال‌ها</div>
+<div style="font-weight: bold; font-size: 16px; color: white;">تاریخچه اخیر کاوش‌ها</div>
 <div onclick="switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls'));" style="font-size: 13px; color: var(--accent); cursor: pointer; display: flex; align-items: center; gap: 5px;">مشاهده همه <i class="ph ph-arrow-left"></i></div>
 </div>
 <div id="dashboard-recent-crawls" style="display: flex; flex-direction: column; gap: 10px;">
@@ -211,11 +212,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Inner Sidebar -->
 <div class="card" style="width: 250px; flex-shrink: 0; padding: 20px;">
-<h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: var(--accent);">منوی کرالر</h3>
+<h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: var(--accent);">منوی کاوشگر</h3>
 <div style="display: flex; flex-direction: column; gap: 10px;">
-<div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کرال جدید</div>
-<div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کرال‌های در حال انجام</div>
-<div class="inner-nav-item" id="nav-all-crawls" onclick="switchCrawlerTab('all-crawls', this)">کرال‌های انجام شده</div>
+<div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کاوش جدید</div>
+<div class="inner-nav-item" id="nav-running-crawls" onclick="switchCrawlerTab('running-crawls', this)">کاوش‌های در حال انجام</div>
+<div class="inner-nav-item" id="nav-all-crawls" onclick="switchCrawlerTab('all-crawls', this)">کاوش‌های انجام شده</div>
 </div>
 </div>
 <!-- Crawler Main Area -->
@@ -282,7 +283,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </select>
 <i class="ph ph-caret-down" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
 </div>
-<label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کرال):</label>
+<label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کاوش):</label>
 <div style="position: relative;">
 <i class="ph ph-stack" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
 <input autocomplete="off" class="custom-input" id="divar-pages" lang="en" min="1" placeholder="مثال: 1" style="font-family: Arial, sans-serif !important; padding-right: 45px; padding-left: 90px; direction: ltr; text-align: center;" type="number" value="1"/>
@@ -297,7 +298,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <button class="glow-btn" onclick="startDivarCrawler()" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
 <i class="ph ph-rocket-launch" style="font-size: 20px;"></i>
-                    شروع عملیات کرال
+                    شروع عملیات کاوش
                   </button>
 </div>
 </div>
@@ -308,7 +309,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
 <h3 class="noselect" style="margin: 0; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
 <i class="ph ph-database"></i>
-                لیست کرال‌های انجام شده
+                لیست کاوش‌های انجام شده
               </h3>
 <button class="glow-btn outline" onclick="loadCompletedCrawls()" style="padding: 8px 15px; font-size: 13px; width: fit-content;">
 <i class="ph ph-arrows-clockwise"></i> بروزرسانی
@@ -320,7 +321,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <!-- Tab: Running Crawls -->
 <div id="tab-running-crawls" style="display: none; height: 100%;">
-<div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
+<div class="mobile-stack" style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Active Tasks List -->
 <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;">
 <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px;">
@@ -349,7 +350,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <!-- view-sender -->
 <div class="page-view" id="view-sender" style="display: none; flex: 1; min-height: 0; flex-direction: column;">
-<div style="display: flex; gap: 20px; flex: 1; min-height: 0;">
+<div class="mobile-stack" style="display: flex; gap: 20px; flex: 1; min-height: 0;">
 <!-- Configuration Area (Right Box in RTL) -->
 <div class="card" style="flex: 1; display: flex; flex-direction: column; padding: 25px; margin: 0;">
 <h2 class="noselect" style="margin-top: 0; margin-bottom: 5px; color: var(--text-main); font-size: 20px;">بخش ارسال پیام</h2>
@@ -397,13 +398,14 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <span class="noselect" style="font-size: 14px; color: var(--text-main); font-weight: bold; display: flex; align-items: center; gap: 8px;"><i class="ph ph-terminal" style="font-size: 16px; transform: translateY(-1px);"></i> وضعیت ارسال</span>
 <span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; color: var(--text-muted);">آماده کار</span>
 </div>
-<div class="terminal-box" id="sender-logs" style="flex: 1; margin: 0; border: none; border-radius: 0; background: transparent; overflow-y: auto;">
-<div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>
-</div>
-<div style="padding: 15px 20px; background: rgba(0,0,0,0.4); border-top: 1px solid var(--card-border); display: flex; gap: 15px; font-size: 13px;">
+<!-- Hidden stats to prevent JS crash -->
+<div style="display: none;">
 <div style="color: var(--text-muted);">مجموع: <strong id="sender-stat-total" style="color: white;">0</strong></div>
 <div style="color: #4ade80;">موفق: <strong id="sender-stat-success">0</strong></div>
 <div style="color: #ff4d4f;">خطا: <strong id="sender-stat-fail">0</strong></div>
+</div>
+<div class="terminal-box" id="sender-logs" style="flex: 1; margin: 0; border: none; border-radius: 0; background: transparent; overflow-y: auto;">
+<div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>
 </div>
 </div>
 </div>
@@ -427,7 +429,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 
 <!-- view-settings -->
 <div class="page-view" id="view-settings" style="display: none; height: 100%;">
-<div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
+<div class="mobile-stack" style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Settings Inner Sidebar -->
 <div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px;">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px;">
@@ -435,7 +437,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <h3 class="noselect" style="margin: 0; font-size: 16px;">تنظیمات سیستم</h3>
 </div>
 <div style="display: flex; flex-direction: column; gap: 10px;">
-<div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کرالرها</div>
+<div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کاوشگرها</div>
 <div class="inner-nav-item" id="nav-settings-platforms" onclick="switchSettingsTab('platforms')">پیکربندی پیام‌رسان‌ها</div>
 <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها</div>
 <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">مدیریت پروکسی‌ها (به زودی)</div>
@@ -447,10 +449,10 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div id="settings-tab-crawler" style="display: none;">
 <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
 <i class="ph ph-sliders" style="font-size: 18px; transform: translateY(-1px);"></i>
-                پیکربندی رفتار کرالرها
+                پیکربندی رفتار کاوشگرها
               </h3>
 <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
-                در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات حیاتی ربات‌های کرالر را شخصی‌سازی کنید.
+                در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات حیاتی ربات‌های کاوشگر را شخصی‌سازی کنید.
               </p>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
 <!-- Divar Config Card -->
@@ -464,7 +466,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <div style="margin-bottom: 15px;">
 <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین درخواست‌ها (ثانیه)</label>
-<input class="custom-input" id="config-divar-delay" lang="en" placeholder="مثال: 1.5" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" type="number" value="1.5"/>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button onclick="document.getElementById('config-divar-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
+<input class="custom-input" id="config-divar-delay" lang="en" min="0" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="1.5"/>
+<button onclick="document.getElementById('config-divar-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
+</div>
 <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('divar', this)" style="width: 100%;">ذخیره تنظیمات</button>
@@ -492,7 +498,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <div style="margin-bottom: 15px;">
 <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
-<input class="custom-input" id="config-rubika-delay" lang="en" placeholder="مثال: 5.0" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" type="number" value="1.5"/>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button onclick="document.getElementById('config-rubika-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
+<input class="custom-input" id="config-rubika-delay" lang="en" min="0" step="1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="15"/>
+<button onclick="document.getElementById('config-rubika-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
+</div>
 <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('rubika', this)" style="width: 100%;">ذخیره تنظیمات</button>
@@ -508,7 +518,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <div style="margin-bottom: 15px;">
 <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
-<input class="custom-input" id="config-bale-delay" lang="en" placeholder="مثال: 5.0" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" type="number" value="1.5"/>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button onclick="document.getElementById('config-bale-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
+<input class="custom-input" id="config-bale-delay" lang="en" min="0" step="1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="15"/>
+<button onclick="document.getElementById('config-bale-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
+</div>
 <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('bale', this)" style="width: 100%;">ذخیره تنظیمات</button>
@@ -525,7 +539,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <div style="margin-bottom: 15px;">
 <label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
-<input class="custom-input" id="config-whatsapp-delay" lang="en" placeholder="مثال: 15.0" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: left;" type="number" value="15"/>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button onclick="document.getElementById('config-whatsapp-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
+<input class="custom-input" id="config-whatsapp-delay" lang="en" min="0" step="1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="15"/>
+<button onclick="document.getElementById('config-whatsapp-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
+</div>
 <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('whatsapp', this)" style="width: 100%;">ذخیره تنظیمات</button>
@@ -792,5 +810,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 
+<div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar()" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: rgba(0,0,0,0.5); z-index: 999; backdrop-filter: blur(2px); transition: opacity 0.3s; opacity: 0;"></div>
 </body>
 </html>

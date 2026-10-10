@@ -147,7 +147,7 @@ async def check_auth_status():
 async def logout():
     close_shared_whatsapp_driver()
             
-    profile_dir = os.path.join(os.path.dirname(__file__), "Whatsapp_Sender", "whatsapp_session_firefox")
+    profile_dir = "/sessions/senders/whatsapp"
     if os.path.exists(profile_dir):
         shutil.rmtree(profile_dir, ignore_errors=True)
         
@@ -157,7 +157,7 @@ async def check_session():
     try:
         from whatsapp_driver_manager import _wa_driver
         if _wa_driver is None:
-            profile_dir = os.path.join(os.path.dirname(__file__), "Whatsapp_Sender", "whatsapp_session_firefox")
+            profile_dir = "/sessions/senders/whatsapp"
             indexeddb_path = os.path.join(profile_dir, "storage", "default", "https+++web.whatsapp.com")
             if os.path.exists(indexeddb_path) and len(os.listdir(indexeddb_path)) > 0:
                 return {"status": "success", "note": "fast_check"}

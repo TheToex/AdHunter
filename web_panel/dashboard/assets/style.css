@@ -8,9 +8,10 @@
   --accent: #00f0ff;
   --accent-glow: rgba(0, 240, 255, 0.15);
 }
-
-* { box-sizing: border-box; }
-
+* { 
+  box-sizing: border-box; 
+  -webkit-tap-highlight-color: transparent; 
+}
 body {
   margin: 0;
   background-color: #050510;
@@ -21,7 +22,8 @@ body {
   z-index: 0;
   color: var(--text-main);
   font-family: 'Shabnam', sans-serif;
-  height: 100vh;
+  height: 100vh; /* Fallback */
+  height: 100dvh;
   display: flex;
   overflow: hidden;
 }
@@ -139,7 +141,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 250px;
+  min-width: 350px;
   color: var(--text-muted);
 }
 .search-bar input {
@@ -424,6 +426,14 @@ body::before {
 .task-list-item:hover .stop-task-btn {
   opacity: 1;
 }
+@media (max-width: 768px) {
+  .mobile-menu-btn { display: flex !important; }
+  .desktop-empty-space { display: none !important; }
+  
+  .task-list-item .stop-task-btn {
+    opacity: 1 !important;
+  }
+}
 
 
 .custom-select {
@@ -573,43 +583,128 @@ body::before {
 /* Responsive Design (Mobile & Tablet) */
 @media (max-width: 768px) {
   body {
-    flex-direction: column-reverse; /* Sidebar goes to bottom on mobile */
+    flex-direction: column;
+  }
+  div[style*="display: grid"] {
+    grid-template-columns: 1fr !important;
+  }
+  div.dashboard-stats-grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 15px !important;
+  }
+  .dashboard-stats-grid .card {
+    padding: 15px 10px !important;
+  }
+  .dashboard-stats-grid .card > div:first-child {
+    width: 45px !important;
+    height: 45px !important;
+    margin-bottom: 10px !important;
+  }
+  .dashboard-stats-grid .card i {
+    font-size: 24px !important;
+  }
+  .dashboard-stats-grid .card > div:last-child > div:first-child {
+    font-size: 11px !important;
+  }
+  .dashboard-stats-grid .card > div:last-child > div:last-child {
+    font-size: 20px !important;
+  }
+  .chart-card { display: none !important; }
+  .quick-actions-card { order: 1; }
+  .db-crawl-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .db-crawl-actions {
+    flex-wrap: wrap !important;
+    width: 100% !important;
+    justify-content: flex-start !important;
+  }
+  .dashboard-recent-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  .sidebar-spacer {
+    display: none !important;
+  }
+  .mobile-menu-btn {
+    display: flex !important;
+  }
+  .mobile-stack {
+    display: flex !important;
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+  .mobile-stack > div {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: none !important;
+  }
+  .mobile-no-scroll {
+    overflow-y: visible !important;
+    height: auto !important;
   }
   .sidebar {
-    width: 100%;
-    height: 70px;
-    flex-direction: row;
-    border-left: none;
-    border-top: 1px solid var(--card-border);
-    padding: 0 10px;
-    justify-content: space-around;
+    position: fixed;
+    top: 0;
+    right: -280px; /* Hidden by default */
+    width: 250px;
+    height: 100dvh;
+    z-index: 1000;
+    border-left: 1px solid var(--card-border);
+    border-top: none;
+    transition: right 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: rgba(13, 17, 23, 0.95);
+    overflow-y: auto;
+    padding-bottom: 80px;
+  }
+  .sidebar.open {
+    right: 0;
   }
   .sidebar .logo {
-    display: none; /* Hide logo on bottom bar to save space */
+    display: flex;
+    padding-right: 20px;
   }
   .sidebar .nav-item {
-    margin-bottom: 0;
-    width: 50px;
-    height: 50px;
-    margin-right: 0;
-    justify-content: center;
+    margin-right: 20px;
+    width: calc(100% - 40px);
+    justify-content: flex-start;
   }
   .sidebar .nav-text, .sidebar .logo-text {
-    display: none;
+    display: inline-block;
+    opacity: 1;
   }
   .main-content {
-    padding: 20px 15px;
+    padding: 20px 15px 80px 15px;
   }
   .top-bar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 15px;
+    display: flex !important;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .top-bar > div:first-child {
+    order: 1;
+    flex: 0 0 auto;
   }
   .search-bar {
-    width: 100%;
+    order: 2;
+    flex: 1 1 auto;
+    margin-top: 0;
+    min-width: 0 !important;
+    padding: 8px 12px;
   }
   .top-actions {
+    order: 3;
+    flex: 0 0 auto;
     justify-content: flex-end;
+  }
+  .mobile-logo {
+    display: none !important;
   }
   
   /* Crawler specific */
@@ -633,10 +728,32 @@ body::before {
     grid-auto-rows: auto !important;
   }
   
+    /* Mobile Scroll Fix: Let the page scroll, not inner containers */
+  .page-view,
+  .page-view > div,
+  .mobile-stack,
+  #view-crawler .card,
+  #view-sender > .mobile-stack > div,
+  #view-database,
+  #database-container,
+  #view-dashboard,
+  .mobile-stack > div {
+    overflow: visible !important;
+    overflow-y: visible !important;
+    height: auto !important;
+  }
+  
   #view-crawler > div, #view-sender > div, #view-settings > div {
     flex-direction: column !important;
-    overflow-y: auto !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
     height: auto !important;
+  }
+  
+  /* Keep terminal boxes scrollable with a fixed max height on mobile */
+  .terminal-box {
+    overflow-y: auto !important;
+    max-height: 250px !important;
   }
   
   /* Make inner sidebars full width */
@@ -648,13 +765,13 @@ body::before {
     margin-bottom: 10px;
   }
   
-  /* Make the inner sidebar links scroll horizontally on mobile */
+  /* Make the inner sidebar links wrap instead of scrolling horizontally on mobile */
   #view-crawler > div > div:first-child > div:last-child,
   #view-settings > div > div:first-child > div:last-child {
     flex-direction: row !important;
-    overflow-x: auto !important;
-    flex-wrap: nowrap !important;
-    padding-bottom: 10px !important;
+    overflow-x: visible !important;
+    flex-wrap: wrap !important;
+    padding-bottom: 5px !important;
   }
   
   .inner-nav-item {
@@ -684,6 +801,17 @@ body::before {
     align-items: flex-start !important;
   }
   
+  /* Toast notifications */
+  #toast-container {
+    right: 15px !important;
+    left: 15px !important;
+    align-items: center !important;
+  }
+  #toast-container > div {
+    width: 100% !important;
+    max-width: 400px !important;
+  }
+
   /* Login page mobile */
   .login-box {
     padding: 25px !important;
@@ -704,21 +832,13 @@ input[type=number] {
   background: rgba(255,255,255,0.05);
 }
 
-/* Custom Scrollbar for Neon Theme */
+/* Hide Scrollbar for all elements */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  display: none !important;
 }
-::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.2);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.4);
+* {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
 .custom-select option {
@@ -815,13 +935,7 @@ input[type=number] {
   background: var(--accent);
   box-shadow: 0 0 8px var(--accent);
 }
-.custom-select-options::-webkit-scrollbar {
-  width: 6px;
-}
-.custom-select-options::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.5);
-  border-radius: 10px;
-}
+
 /* =================================== */
 
 /* Custom Purple Glow Button */

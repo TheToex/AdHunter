@@ -28,6 +28,7 @@ services:
       - ./web_panel:/var/www/html
       - ./crawlers:/var/www/crawlers
       - ./senders:/var/www/senders
+      - ./sessions:/var/www/sessions
     depends_on:
       - mysql
     networks:
@@ -56,6 +57,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./crawlers:/app
+      - ./sessions:/sessions
     networks:
       - adhunter_net
 
@@ -67,6 +69,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./senders:/app
+      - ./sessions:/sessions
     networks:
       - adhunter_net
 

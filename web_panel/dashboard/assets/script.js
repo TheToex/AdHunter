@@ -137,13 +137,13 @@ async function loadDashboardData() {
             recentContainer.innerHTML = '';
             recentList.forEach(item => {
               recentContainer.innerHTML += `
-                <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; transition: 0.2s;" onmouseover="this.style.background=\"rgba(255,255,255,0.05)\"" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
+                <div class="dashboard-recent-card" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 15px 20px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 15px; transition: 0.2s;" onmouseover="this.style.background=\"rgba(255,255,255,0.05)\"" onmouseout="this.style.background='rgba(255,255,255,0.02)'">
                   <div style="display: flex; align-items: center; gap: 15px;">
                     <div style="background: rgba(0, 240, 255, 0.1); width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent);">
                       <i class="ph ph-robot" style="font-size: 24px;"></i>
                     </div>
                     <div>
-                      <div style="color: white; font-weight: bold; font-size: 14px; margin-bottom: 5px;">کرال: ${item.topic}</div>
+                      <div style="color: white; font-weight: bold; font-size: 14px; margin-bottom: 5px;">کاوش: ${item.topic}</div>
                       <div style="color: var(--text-muted); font-size: 11px; display: flex; gap: 15px;">
                         <span><i class="ph ph-clock"></i> ${item.created_at}</span>
                         <span><i class="ph ph-list-dashes"></i> ${item.item_count} رکورد</span>
@@ -307,53 +307,87 @@ function renderDashboardChart(categories, data) {
 
 
 // --- Custom Alert Override ---
-window.alert = function(msg) {
+window.alert = function(msg, fromPopState = false) {
   const modal = document.getElementById('custom-alert-modal');
   const msgBox = document.getElementById('custom-alert-msg');
   if(modal && msgBox) {
     msgBox.innerText = msg;
     modal.style.display = 'flex';
     modal.classList.add('show');
+    if (!fromPopState) {
+        history.pushState({ customAlertOpen: true }, "");
+    }
   } else {
     console.warn("Alert:", msg);
   }
 };
 
-
 let confirmResolve = null;
 
-function customConfirm(msg) {
+function customConfirm(msg, fromPopState = false) {
   return new Promise(resolve => {
     confirmResolve = resolve;
     const modal = document.getElementById('custom-confirm-modal');
     const msgBox = document.getElementById('custom-confirm-msg');
     if(modal && msgBox) {
       msgBox.innerText = msg;
-    modal.style.display = 'flex';
-    modal.classList.add('show');
+      modal.style.display = 'flex';
+      modal.classList.add('show');
+      if (!fromPopState) {
+          history.pushState({ customConfirmOpen: true }, "");
+      }
     } else {
       resolve(confirm(msg));
     }
   });
 }
 
-function closeCustomConfirm(result) {
+function closeCustomConfirm(result, fromPopState = false) {
   const modal = document.getElementById('custom-confirm-modal');
-  if(modal) modal.style.display = 'none';
+  if(modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('show');
+  }
   if(confirmResolve) {
     confirmResolve(result);
     confirmResolve = null;
   }
+  if (!fromPopState && history.state && history.state.customConfirmOpen) {
+      history.back();
+  }
 }
 
-function closeCustomAlert() {
+function closeCustomAlert(fromPopState = false) {
   const modal = document.getElementById('custom-alert-modal');
-  if(modal) modal.style.display = 'none';
+  if(modal) {
+      modal.style.display = 'none';
+      modal.classList.remove('show');
+  }
+  if (!fromPopState && history.state && history.state.customAlertOpen) {
+      history.back();
+  }
 }
 
 
 // --- SPA Navigation ---
-function switchView(viewId, element) {
+function switchView(viewId, element, fromPopState = false) {
+  let sidebarClosedByUs = false;
+  if (window.innerWidth <= 768 && typeof toggleMobileSidebar === 'function') {
+      const sidebar = document.querySelector('.sidebar');
+      if (sidebar && sidebar.classList.contains('open')) {
+          toggleMobileSidebar(true);
+          sidebarClosedByUs = true;
+      }
+  }
+
+  if (!fromPopState) {
+    if (sidebarClosedByUs) {
+      history.replaceState({ action: 'switchView', viewId: viewId }, "");
+    } else {
+      history.pushState({ action: 'switchView', viewId: viewId }, "");
+    }
+  }
+
   localStorage.setItem("activeView", viewId);
   // Hide all views
   document.querySelectorAll('.page-view').forEach(el => {
@@ -370,6 +404,9 @@ function switchView(viewId, element) {
   }
   if (viewId === 'view-database') {
     loadDatabaseCrawls();
+  }
+  if (viewId === 'view-sender') {
+    loadCompletedCrawls();
   }
   
   // Update sidebar active class
@@ -410,14 +447,14 @@ const commonOptions = {
 // API Connectors
 async function startCrawler() {
   const statusEl = document.getElementById('status-msg');
-  statusEl.innerText = 'در حال ارتباط با کرالر...';
+  statusEl.innerText = 'در حال ارتباط با کاوشگر...';
   try {
     const res = await fetch('api/crawler.php?action=start', { method: 'POST' });
     const data = await res.json();
     statusEl.innerText = '✅ ' + data.message;
     statusEl.style.color = '#00f0ff';
   } catch (e) {
-    statusEl.innerText = '❌ خطا: ارتباط با کرالر برقرار نشد';
+    statusEl.innerText = '❌ خطا: ارتباط با کاوشگر برقرار نشد';
     statusEl.style.color = '#ff4d4f';
   }
 }
@@ -448,7 +485,10 @@ async function startSender() {
 let activeTasks = {};
 let currentSelectedTask = null;
 
-function switchCrawlerTab(tabId, element) {
+function switchCrawlerTab(tabId, element, fromPopState = false) {
+  if (!fromPopState) {
+    history.pushState({ action: 'switchCrawlerTab', tabId: tabId }, "");
+  }
   document.getElementById('tab-new-crawl').style.display = 'none';
   document.getElementById('tab-all-crawls').style.display = 'none';
   document.getElementById('tab-running-crawls').style.display = 'none';
@@ -460,7 +500,7 @@ function switchCrawlerTab(tabId, element) {
   }
   
   document.getElementById('view-crawler').querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
-  if(element) if(element) element.classList.add('active');
+  if(element) element.classList.add('active');
 }
 
 
@@ -468,24 +508,44 @@ function switchCrawlerTab(tabId, element) {
 let notifCount = 0;
 let notifs = [];
 
-function toggleNotifMenu() {
+function toggleNotifMenu(fromPopState = false) {
   const menu = document.getElementById('notif-menu');
   const badge = document.getElementById('notif-badge');
   const btn = document.querySelector('#notif-dropdown-container .icon-btn');
   
-  menu.classList.toggle('show');
-  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
+  const isOpening = !menu.classList.contains('show');
   
-  if (menu.classList.contains('show')) {
+  if (isOpening) {
+    menu.classList.add('show');
+    if(btn) btn.classList.add('active');
+    
+    let replacingState = false;
     const pMenu = document.getElementById('profile-menu');
-    const pBtn = document.querySelector('#profile-dropdown-container .icon-btn');
-    if(pMenu) pMenu.classList.remove('show');
-    if(pBtn) pBtn.classList.remove('active');
+    if(pMenu && pMenu.classList.contains('show')) {
+      toggleProfileMenu(true);
+      replacingState = true;
+    }
+    
     // Reset badge
     notifCount = 0;
     if(badge) {
       badge.style.display = 'none';
       badge.innerText = '0';
+    }
+    
+    if (!fromPopState) {
+        if (replacingState) {
+            history.replaceState({ notifMenuOpen: true }, "");
+        } else {
+            history.pushState({ notifMenuOpen: true }, "");
+        }
+    }
+  } else {
+    menu.classList.remove('show');
+    if(btn) btn.classList.remove('active');
+    
+    if (!fromPopState && history.state && history.state.notifMenuOpen) {
+        history.back();
     }
   }
 }
@@ -605,10 +665,8 @@ function clearAllNotifs() {
 document.addEventListener('click', function(event) {
   const notifContainer = document.getElementById('notif-dropdown-container');
   const notifMenu = document.getElementById('notif-menu');
-  const notifBtn = document.querySelector('#notif-dropdown-container .icon-btn');
   if (notifMenu && notifMenu.classList.contains('show') && notifContainer && !notifContainer.contains(event.target)) {
-    notifMenu.classList.remove('show');
-    if(notifBtn) notifBtn.classList.remove('active');
+    toggleNotifMenu();
   }
 });
 
@@ -639,15 +697,16 @@ async function startDivarCrawler() {
   
   // Generate task ID
   const taskId = 'task_' + Date.now();
-  const taskName = `کرال دیوار: ${keyword} در ${city_name}`;
+  const taskName = `کاوش دیوار: ${keyword} در ${city_name}`;
   
   activeTasks[taskId] = {
     name: taskName,
     logs: [`<div style="color: #4ade80;">> [System] Starting Divar crawler for keyword: "${keyword}"...</div>`],
-    status: 'running'
+    status: 'running',
+    type: 'crawler'
   };
   showToast("شروع پردازش", `تسک "${taskName}" با موفقیت استارت خورد.`, 'success');
-  addNotification("شروع عملیات کرال", `تسک "${taskName}" در پس‌زمینه در حال اجرا است.`, 'success');
+  addNotification("شروع عملیات کاوش", `تسک "${taskName}" در پس‌زمینه در حال اجرا است.`, 'success');
   
   updateTasksSpinner();
   // Remove "no tasks" message
@@ -665,7 +724,7 @@ async function startDivarCrawler() {
         <div style="font-size: 13px; font-weight: bold; color: white;">${taskName}</div>
         <div style="font-size: 11px; color: var(--accent); margin-top: 5px;" id="status-${taskId}">در حال اجرا...</div>
       </div>
-      <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف کرال">
+      <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف کاوش">
         <i class="ph ph-stop-circle"></i>
       </div>
     </div>
@@ -699,81 +758,10 @@ async function startDivarCrawler() {
     appendLog(taskId, `<div>> [Python Core] ${data.message}</div>`);
     
     
-    // Real-time log polling
-    const interval = setInterval(async () => {
-      if(activeTasks[taskId].status !== 'running') {
-        clearInterval(interval);
-        return;
-      }
-      
-      try {
-        const logRes = await fetch(`api/crawler_log.php?task_id=${taskId}`);
-        const logData = await logRes.json();
-        
-        if (logData.status === 'success' && logData.logs) {
-            // Split by newline and format
-            const lines = logData.logs.trim().split('\n');
-            let formattedLogs = lines.map(line => {
-                if (line.includes('[ERROR]')) return `<div style="color: #ff4d4f;">${line}</div>`;
-                if (line.includes('[WARNING]')) return `<div style="color: #fbbf24;">${line}</div>`;
-                if (line.includes('[System] Crawling finished successfully!')) return `<div style="color: #00f0ff; font-weight: bold;">${line}</div>`;
-                if (line.includes('[System] Crawling finished with no results!')) return `<div style="color: #fbbf24; font-weight: bold;">${line}</div>`;
-                return `<div>${line}</div>`;
-            });
-            activeTasks[taskId].logs = formattedLogs;
-            
-            // Only update DOM if this task is currently viewed
-            if (typeof currentSelectedTask !== 'undefined' && currentSelectedTask === taskId) {
-                const logsBox = document.getElementById('crawler-logs');
-                if (logsBox) {
-                    logsBox.innerHTML = formattedLogs.join('');
-                    logsBox.scrollTop = logsBox.scrollHeight;
-                }
-            }
-            
-            // Check for completion
-            if (logData.logs.includes('[System] Crawling finished successfully!') || logData.logs.includes('[System] Crawling finished with no results!')) {
-                clearInterval(interval);
-                activeTasks[taskId].status = 'finished';
-                updateTasksSpinner();
-                const statusEl = document.getElementById(`status-${taskId}`);
-                if (statusEl) {
-                    statusEl.innerText = 'پایان یافته';
-                    statusEl.style.color = '#4ade80';
-                }
-                const itemEl = document.getElementById(`item-${taskId}`);
-                if(itemEl) {
-                    const stopBtn = itemEl.querySelector('.stop-task-btn');
-                    if(stopBtn) stopBtn.style.display = 'none';
-                }
-                
-                showToast("پایان کرال", `تسک "${activeTasks[taskId].name}" با موفقیت تمام شد.`, 'success');
-                addNotification("پایان عملیات کرال", `تسک "${activeTasks[taskId].name}" به اتمام رسید و لاگ‌ها کامل شد.`, 'success');
-                
-                loadCompletedCrawls();
-            } else if (logData.logs.includes('[System] Crawling failed!')) {
-                clearInterval(interval);
-                activeTasks[taskId].status = 'error';
-                updateTasksSpinner();
-                const statusEl = document.getElementById(`status-${taskId}`);
-                if (statusEl) {
-                    statusEl.innerText = 'خطا در اجرا';
-                    statusEl.style.color = '#ff4d4f';
-                }
-                const itemEl = document.getElementById(`item-${taskId}`);
-                if(itemEl) {
-                    const stopBtn = itemEl.querySelector('.stop-task-btn');
-                    if(stopBtn) stopBtn.style.display = 'none';
-                }
-                
-                showToast("خطا در کرال", `تسک "${activeTasks[taskId].name}" با مشکل مواجه شد.`, 'error');
-                addNotification("خطا در پردازش", `تسک "${activeTasks[taskId].name}" نتوانست با موفقیت به پایان برسد.`, 'error');
-            }
-        }
-      } catch (err) {
-        console.error("Log fetch error", err);
-      }
-    }, 2000);
+    
+    // Check real-time logs via the centralized polling
+    startPollingTask(taskId);
+    
     
   } catch (e) {
     appendLog(taskId, `<div style="color: #ff4d4f;">> [Error] Failed to connect to Python crawler service.</div>`);
@@ -792,14 +780,22 @@ function selectTask(taskId) {
     el.style.borderColor = 'rgba(255,255,255,0.1)';
   });
   const activeItem = document.getElementById(`item-${taskId}`);
-  activeItem.style.background = 'rgba(0, 240, 255, 0.1)';
-  activeItem.style.borderColor = 'var(--accent)';
+  if (activeItem) {
+    activeItem.style.background = 'rgba(0, 240, 255, 0.1)';
+    activeItem.style.borderColor = 'var(--accent)';
+  }
   
   // Render logs
-  document.getElementById('current-task-name').innerText = activeTasks[taskId].name;
-  const logsBox = document.getElementById('crawler-logs');
-  logsBox.innerHTML = activeTasks[taskId].logs.join('');
-  logsBox.scrollTop = logsBox.scrollHeight;
+  const isSender = activeTasks[taskId] && activeTasks[taskId].type === 'sender';
+  if (!isSender) {
+    const nameEl = document.getElementById('current-task-name');
+    if(nameEl) nameEl.innerText = activeTasks[taskId].name;
+  }
+  const logsBox = document.getElementById(isSender ? 'sender-logs' : 'crawler-logs');
+  if (logsBox) {
+    logsBox.innerHTML = activeTasks[taskId].logs.join('');
+    logsBox.scrollTop = logsBox.scrollHeight;
+  }
 }
 
 function appendLog(taskId, logHtml) {
@@ -807,9 +803,12 @@ function appendLog(taskId, logHtml) {
     activeTasks[taskId].logs.push(logHtml);
     // If it's the currently selected task, update the DOM immediately
     if (currentSelectedTask === taskId) {
-      const logsBox = document.getElementById('crawler-logs');
-      logsBox.innerHTML += logHtml;
-      logsBox.scrollTop = logsBox.scrollHeight;
+      const isSender = activeTasks[taskId].type === 'sender';
+      const logsBox = document.getElementById(isSender ? 'sender-logs' : 'crawler-logs');
+      if (logsBox) {
+        logsBox.innerHTML += logHtml;
+        logsBox.scrollTop = logsBox.scrollHeight;
+      }
     }
   }
 }
@@ -819,15 +818,83 @@ function stopTask(event, taskId) {
   event.stopPropagation(); // Prevent triggering the row click
   if (activeTasks[taskId] && activeTasks[taskId].status === 'running') {
     activeTasks[taskId].status = 'stopped';
+    const taskType = activeTasks[taskId].type;
+
+    // Tell the backend to mark it as stopped in the logs
+    fetch('api/stop_task.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ task_id: taskId, type: taskType })
+    }).catch(err => console.error('Failed to stop task in backend', err));
+
     const statusEl = document.getElementById(`status-${taskId}`);
     if(statusEl) {
       statusEl.innerText = 'متوقف شد';
       statusEl.style.color = '#ff4d4f';
     }
+    
+    // Hide the stop button itself
+    const btn = event.currentTarget;
+    if (btn) btn.style.display = 'none';
+    
     appendLog(taskId, `<div style="color: #ff4d4f; font-weight: bold;">> [System] عملیات توسط کاربر متوقف شد.</div>`);
-    showToast("توقف کرال", `تسک "${activeTasks[taskId].name}" با موفقیت متوقف شد.`, 'error');
+    showToast("توقف عملیات", `تسک "${activeTasks[taskId].name}" با موفقیت متوقف شد.`, 'error');
     addNotification("توقف دستی عملیات", `تسک "${activeTasks[taskId].name}" به درخواست شما استپ شد.`, 'error');
-    // Here you would also make an API call to the backend to kill the python process.
+    
+    // Add shrinking progress bar
+    const itemEl = document.getElementById(`item-${taskId}`);
+    if (itemEl) {
+      itemEl.style.position = 'relative';
+      itemEl.style.overflow = 'hidden';
+      
+      const progressBar = document.createElement('div');
+      progressBar.style.position = 'absolute';
+      progressBar.style.bottom = '0';
+      progressBar.style.left = '0';
+      progressBar.style.height = '3px';
+      progressBar.style.background = '#ff4d4f';
+      progressBar.style.width = '100%';
+      progressBar.style.transition = 'width 5s linear';
+      
+      itemEl.appendChild(progressBar);
+      
+      // Trigger animation
+      setTimeout(() => {
+        progressBar.style.width = '0%';
+      }, 50);
+      
+      // Remove after 5 seconds
+      setTimeout(() => {
+        const taskType = activeTasks[taskId].type;
+        
+        if (currentSelectedTask === taskId) {
+            currentSelectedTask = null;
+            if (taskType === 'sender') {
+                const logsBox = document.getElementById('sender-logs');
+                if (logsBox) logsBox.innerHTML = '<div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>';
+            } else {
+                const logsBox = document.getElementById('crawler-logs');
+                if (logsBox) logsBox.innerHTML = '<div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>';
+                const nameEl = document.getElementById('current-task-name');
+                if (nameEl) nameEl.innerText = 'هیچکدام';
+            }
+        }
+
+        if (itemEl && itemEl.parentNode) itemEl.remove();
+        delete activeTasks[taskId];
+        updateTasksSpinner();
+        
+        if (taskType === 'sender') {
+            const badge = document.getElementById('sender-status-badge');
+            if(badge) {
+                badge.innerText = 'متوقف شد';
+                badge.style.color = '#ff4d4f';
+            }
+        } else {
+            loadCompletedCrawls();
+        }
+      }, 5050);
+    }
   }
 }
 
@@ -986,17 +1053,37 @@ function resetDivarAuth() {
 }
 
 // Profile Menu Logic
-function toggleProfileMenu() {
+function toggleProfileMenu(fromPopState = false) {
   const menu = document.getElementById('profile-menu');
   const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  menu.classList.toggle('show');
-  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
   
-  if (menu.classList.contains('show')) {
-    const nMenu = document.getElementById('notif-menu');
-    const nBtn = document.querySelector('#notif-dropdown-container .icon-btn');
-    if(nMenu) nMenu.classList.remove('show');
-    if(nBtn) nBtn.classList.remove('active');
+  const isOpening = !menu.classList.contains('show');
+  
+  if (isOpening) {
+      menu.classList.add('show');
+      if(btn) btn.classList.add('active');
+      
+      let replacingState = false;
+      const nMenu = document.getElementById('notif-menu');
+      if(nMenu && nMenu.classList.contains('show')) {
+        toggleNotifMenu(true);
+        replacingState = true;
+      }
+      
+      if (!fromPopState) {
+          if (replacingState) {
+              history.replaceState({ profileMenuOpen: true }, "");
+          } else {
+              history.pushState({ profileMenuOpen: true }, "");
+          }
+      }
+  } else {
+      menu.classList.remove('show');
+      if(btn) btn.classList.remove('active');
+      
+      if (!fromPopState && history.state && history.state.profileMenuOpen) {
+          history.back();
+      }
   }
 }
 
@@ -1004,25 +1091,38 @@ function toggleProfileMenu() {
 document.addEventListener('click', function(event) {
   const container = document.getElementById('profile-dropdown-container');
   const menu = document.getElementById('profile-menu');
-  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  if (container && !container.contains(event.target)) {
-    if(menu) menu.classList.remove('show');
-    if(btn) btn.classList.remove('active');
+  if (menu && menu.classList.contains('show') && container && !container.contains(event.target)) {
+    toggleProfileMenu();
   }
 });
 
 // --- Password Change Logic ---
-function openPasswordModal() {
-  document.getElementById('profile-menu').classList.remove('show');
-  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  if(btn) btn.classList.remove('active');
+function openPasswordModal(fromPopState = false) {
+  let replacingState = false;
+  const menu = document.getElementById('profile-menu');
+  if (menu && menu.classList.contains('show')) {
+      toggleProfileMenu(true);
+      replacingState = true;
+  }
+  
   document.getElementById('input-curr-pwd').value = '';
   document.getElementById('input-new-pwd').value = '';
   document.getElementById('password-modal').classList.add('show');
+  
+  if(!fromPopState) {
+      if (replacingState) {
+          history.replaceState({ passwordModalOpen: true }, "");
+      } else {
+          history.pushState({ passwordModalOpen: true }, "");
+      }
+  }
 }
 
-function closePasswordModal() {
+function closePasswordModal(fromPopState = false) {
   document.getElementById('password-modal').classList.remove('show');
+  if(!fromPopState && history.state && history.state.passwordModalOpen) {
+    history.back();
+  }
 }
 
 async function submitPasswordChange(btn) {
@@ -1059,7 +1159,10 @@ async function submitPasswordChange(btn) {
 }
 
 // --- Settings Tabs ---
-function switchSettingsTab(tabName) {
+function switchSettingsTab(tabName, fromPopState = false) {
+  if (!fromPopState) {
+    history.pushState({ action: 'switchSettingsTab', tabName: tabName }, "");
+  }
   localStorage.setItem('activeSettingsTab', tabName);
   
   // Hide all tabs
@@ -1098,16 +1201,16 @@ async function loadCrawlerConfig(platform) {
     const data = await res.json();
     if (platform === 'divar') {
       const el = document.getElementById('config-divar-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
     } else if (platform === 'bale') {
       const el = document.getElementById('config-bale-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     } else if (platform === 'rubika') {
       const el = document.getElementById('config-rubika-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     } else if (platform === 'whatsapp') {
       const el = document.getElementById('config-whatsapp-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 15.0;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     }
   } catch(e) {
     console.error(e);
@@ -1128,7 +1231,17 @@ async function loadCompletedCrawls() {
     
     if (data.status === 'success') {
       if (data.data.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>';
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کاوشی ثبت نشده است.</p>';
+        const senderSelect = document.getElementById('sender-crawl-list');
+        if (senderSelect) {
+            senderSelect.innerHTML = '<option value="" disabled selected hidden>بانک اطلاعاتی خالی است</option>';
+            const wrapper = senderSelect.nextElementSibling;
+            if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+                wrapper.remove();
+            }
+            senderSelect.style.display = 'block';
+            initCustomSelects();
+        }
         return;
       }
       
@@ -1138,11 +1251,17 @@ async function loadCompletedCrawls() {
         data.data.forEach(item => {
           senderSelect.innerHTML += `<option value="${item.id}">${item.topic} (${item.item_count} رکورد - ${item.platform})</option>`;
         });
+        const wrapper = senderSelect.nextElementSibling;
+        if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+            wrapper.remove();
+        }
+        senderSelect.style.display = 'block';
+        initCustomSelects();
       }
       container.innerHTML = '';
             data.data.forEach(item => {
         const card = document.createElement('div');
-        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.className = 'db-crawl-card'; card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s;';
         card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
         card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
         
@@ -1160,7 +1279,7 @@ async function loadCompletedCrawls() {
               </div>
             </div>
           </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+          <div class="db-crawl-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
                         <button class="glow-btn outline green" onclick="window.highlightDbCrawlId = ${item.id}; switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
@@ -1176,7 +1295,7 @@ async function loadCompletedCrawls() {
 }
 
 async function deleteCrawl(id) {
-  const isConfirmed = await customConfirm("آیا از حذف این کرال و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
+  const isConfirmed = await customConfirm("آیا از حذف این کاوش و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
   if (!isConfirmed) return;
   
   try {
@@ -1214,10 +1333,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const foucFix = document.getElementById('fouc-fix');
     if(foucFix) foucFix.remove();
     
+    loadActiveTasks();
+    
     const activeView = localStorage.getItem('activeView');
     if (activeView) {
         let el = document.querySelector(`[onclick="switchView('${activeView}', this)"]`);
-        switchView(activeView, el);
+        switchView(activeView, el, true);
     }
     updateTasksSpinner();
     
@@ -1225,13 +1346,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (activeCrawlerTab) {
         // find the element
         let el = document.getElementById('nav-' + activeCrawlerTab) || document.querySelector(`[onclick="switchCrawlerTab('${activeCrawlerTab}', this)"]`);
-        if (el) switchCrawlerTab(activeCrawlerTab, el);
+        if (el) switchCrawlerTab(activeCrawlerTab, el, true);
     }
     
     const activeSettingsTab = localStorage.getItem('activeSettingsTab');
     if (activeSettingsTab) {
-        switchSettingsTab(activeSettingsTab);
+        switchSettingsTab(activeSettingsTab, true);
     }
+    
+    history.replaceState({ action: 'switchView', viewId: activeView || 'view-dashboard' }, "");
     
     // Load Dashboard
     loadDashboardData();
@@ -1253,20 +1376,36 @@ function adjustPages(delta) {
 // --- Tasks Spinner Sync ---
 function updateTasksSpinner() {
     const spinner = document.getElementById('running-tasks-spinner');
-    if (!spinner) return;
     
-    let hasRunning = false;
+    let runningCount = 0;
+    let totalCount = 0;
     for (const key in activeTasks) {
+        totalCount++;
         if (activeTasks[key].status === 'running') {
-            hasRunning = true;
-            break;
+            runningCount++;
         }
     }
     
-    if (hasRunning) {
-        spinner.style.animation = 'spin 2s linear infinite';
-    } else {
-        spinner.style.animation = 'none';
+    if (spinner) {
+        if (runningCount > 0) {
+            spinner.style.animation = 'spin 2s linear infinite';
+        } else {
+            spinner.style.animation = 'none';
+        }
+    }
+    
+    // Update dashboard counter
+    const actEl = document.getElementById('stat-active-tasks');
+    if(actEl) actEl.innerText = runningCount;
+    
+    // Hide or show no-tasks-msg
+    const noTasksMsg = document.getElementById('no-tasks-msg');
+    if (noTasksMsg) {
+        if (totalCount > 0) {
+            noTasksMsg.style.display = 'none';
+        } else {
+            noTasksMsg.style.display = 'block';
+        }
     }
 }
 
@@ -1625,129 +1764,23 @@ async function deleteBaleSession() {
 
 
 
-// Profile Menu Logic
-function toggleProfileMenu() {
-  const menu = document.getElementById('profile-menu');
-  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  menu.classList.toggle('show');
-  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
-  
-  if (menu.classList.contains('show')) {
-    const nMenu = document.getElementById('notif-menu');
-    const nBtn = document.querySelector('#notif-dropdown-container .icon-btn');
-    if(nMenu) nMenu.classList.remove('show');
-    if(nBtn) nBtn.classList.remove('active');
-  }
-}
-
-// Close menu when clicking outside
-document.addEventListener('click', function(event) {
-  const container = document.getElementById('profile-dropdown-container');
-  const menu = document.getElementById('profile-menu');
-  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  if (container && !container.contains(event.target)) {
-    if(menu) menu.classList.remove('show');
-    if(btn) btn.classList.remove('active');
-  }
-});
-
 // --- Password Change Logic ---
-function openPasswordModal() {
-  document.getElementById('profile-menu').classList.remove('show');
-  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
-  if(btn) btn.classList.remove('active');
-  document.getElementById('input-curr-pwd').value = '';
-  document.getElementById('input-new-pwd').value = '';
-  document.getElementById('password-modal').classList.add('show');
-}
-
-function closePasswordModal() {
-  document.getElementById('password-modal').classList.remove('show');
-}
-
-async function submitPasswordChange(btn) {
-  const curr = document.getElementById('input-curr-pwd').value;
-  const newp = document.getElementById('input-new-pwd').value;
-  
-  if (!curr || !newp) {
-    alert("لطفاً تمام فیلدها را پر کنید.");
-    return;
-  }
-  
-  const originalText = btn.innerHTML;
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ثبت...';
-  
-  try {
-    const res = await fetch('api/change_password.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ current_password: curr, new_password: newp })
-    });
-    const data = await res.json();
-    
-    if (data.status === 'success') {
-      alert("رمز عبور با موفقیت تغییر کرد! لطفاً مجدداً وارد شوید.");
-      window.location.href = '/logout.php';
-    } else {
-      alert(data.message);
-      btn.innerHTML = originalText;
-    }
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد.");
-    btn.innerHTML = originalText;
-  }
-}
-
-// --- Settings Tabs ---
-function switchSettingsTab(tabName) {
-  localStorage.setItem('activeSettingsTab', tabName);
-  
-  // Hide all tabs
-  const tabSessions = document.getElementById('settings-tab-sessions');
-  const tabCrawler = document.getElementById('settings-tab-crawler');
-  const tabPlatforms = document.getElementById('settings-tab-platforms');
-  
-  if(tabSessions) tabSessions.style.display = 'none';
-  if(tabCrawler) tabCrawler.style.display = 'none';
-  if(tabPlatforms) tabPlatforms.style.display = 'none';
-  
-  // Update inner nav
-  const viewSettings = document.getElementById('view-settings');
-  if(viewSettings) {
-      viewSettings.querySelectorAll('.inner-nav-item').forEach(el => el.classList.remove('active'));
-  }
-  const navItem = document.getElementById('nav-settings-' + tabName);
-  if(navItem) navItem.classList.add('active');
-  
-  // Show target tab
-  const targetTab = document.getElementById('settings-tab-' + tabName);
-  if(targetTab) targetTab.style.display = 'block';
-  
-  if (tabName === 'crawler') {
-    loadCrawlerConfig('divar');
-  } else if (tabName === 'platforms') {
-    loadCrawlerConfig('rubika');
-    loadCrawlerConfig('bale');
-    loadCrawlerConfig('whatsapp');
-  }
-}
-
 async function loadCrawlerConfig(platform) {
   try {
     const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
     const data = await res.json();
     if (platform === 'divar') {
       const el = document.getElementById('config-divar-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
     } else if (platform === 'bale') {
       const el = document.getElementById('config-bale-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     } else if (platform === 'rubika') {
       const el = document.getElementById('config-rubika-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 1.5;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     } else if (platform === 'whatsapp') {
       const el = document.getElementById('config-whatsapp-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS || 15.0;
+      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     }
   } catch(e) {
     console.error(e);
@@ -1768,7 +1801,17 @@ async function loadCompletedCrawls() {
     
     if (data.status === 'success') {
       if (data.data.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کرالی ثبت نشده است.</p>';
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کاوشی ثبت نشده است.</p>';
+        const senderSelect = document.getElementById('sender-crawl-list');
+        if (senderSelect) {
+            senderSelect.innerHTML = '<option value="" disabled selected hidden>بانک اطلاعاتی خالی است</option>';
+            const wrapper = senderSelect.nextElementSibling;
+            if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+                wrapper.remove();
+            }
+            senderSelect.style.display = 'block';
+            initCustomSelects();
+        }
         return;
       }
       
@@ -1778,11 +1821,17 @@ async function loadCompletedCrawls() {
         data.data.forEach(item => {
           senderSelect.innerHTML += `<option value="${item.id}">${item.topic} (${item.item_count} رکورد - ${item.platform})</option>`;
         });
+        const wrapper = senderSelect.nextElementSibling;
+        if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+            wrapper.remove();
+        }
+        senderSelect.style.display = 'block';
+        initCustomSelects();
       }
       container.innerHTML = '';
             data.data.forEach(item => {
         const card = document.createElement('div');
-        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.className = 'db-crawl-card'; card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s;';
         card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
         card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
         
@@ -1800,7 +1849,7 @@ async function loadCompletedCrawls() {
               </div>
             </div>
           </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+          <div class="db-crawl-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
                         <button class="glow-btn outline green" onclick="window.highlightDbCrawlId = ${item.id}; switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
@@ -1816,7 +1865,7 @@ async function loadCompletedCrawls() {
 }
 
 async function deleteCrawl(id) {
-  const isConfirmed = await customConfirm("آیا از حذف این کرال و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
+  const isConfirmed = await customConfirm("آیا از حذف این کاوش و تمام اطلاعات آن اطمینان دارید؟ این عمل غیرقابل بازگشت است.");
   if (!isConfirmed) return;
   
   try {
@@ -1848,84 +1897,6 @@ switchCrawlerTab = function(tabName, element) {
 };
 
 
-// --- Auto Restore Views ---
-document.addEventListener('DOMContentLoaded', () => {
-    // Remove FOUC fix style
-    const foucFix = document.getElementById('fouc-fix');
-    if(foucFix) foucFix.remove();
-    
-    const activeView = localStorage.getItem('activeView');
-    if (activeView) {
-        let el = document.querySelector(`[onclick="switchView('${activeView}', this)"]`);
-        switchView(activeView, el);
-    }
-    updateTasksSpinner();
-    
-    const activeCrawlerTab = localStorage.getItem('activeCrawlerTab');
-    if (activeCrawlerTab) {
-        // find the element
-        let el = document.getElementById('nav-' + activeCrawlerTab) || document.querySelector(`[onclick="switchCrawlerTab('${activeCrawlerTab}', this)"]`);
-        if (el) switchCrawlerTab(activeCrawlerTab, el);
-    }
-    
-    const activeSettingsTab = localStorage.getItem('activeSettingsTab');
-    if (activeSettingsTab) {
-        switchSettingsTab(activeSettingsTab);
-    }
-    
-    // Load Dashboard
-    loadDashboardData();
-    checkDashboardSession();
-
-});
-
-// --- Custom Number Input ---
-function adjustPages(delta) {
-    const input = document.getElementById('bale-pages');
-    if (!input) return;
-    let val = parseInt(input.value) || 1;
-    val += delta;
-    if (val < 1) val = 1;
-    input.value = val;
-}
-
-
-// --- Tasks Spinner Sync ---
-function updateTasksSpinner() {
-    const spinner = document.getElementById('running-tasks-spinner');
-    if (!spinner) return;
-    
-    let hasRunning = false;
-    for (const key in activeTasks) {
-        if (activeTasks[key].status === 'running') {
-            hasRunning = true;
-            break;
-        }
-    }
-    
-    if (hasRunning) {
-        spinner.style.animation = 'spin 2s linear infinite';
-    } else {
-        spinner.style.animation = 'none';
-    }
-}
-
-
-async function deleteBaleSession() {
-  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
-  if (!isConfirmed) return;
-  
-  const badge = document.getElementById('badge-bale');
-  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=delete_bale_token');
-    await res.json();
-    checkBaleSessionUI();
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد");
-  }
-}
 
 
 
@@ -1933,16 +1904,16 @@ async function deleteBaleSession() {
 const globalSearchIndex = [
   { title: "داشبورد اصلی", icon: "ph-squares-four", keywords: ["خانه", "داشبورد", "اصلی", "home", "dashboard"], action: () => switchView('view-dashboard', document.querySelectorAll('.sidebar .nav-item')[0]) },
   
-  { title: "ابزار کاوش هوشمند (کرالر)", icon: "ph-robot", keywords: ["کرالر", "کاوش", "جستجو", "ربات", "crawler", "شروع", "دیوار", "شیپور"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
-  { title: "کرال جدید (ثبت کاوشگر)", icon: "ph-plus-circle", keywords: ["جدید", "ثبت", "ایجاد", "کرال", "دیوار", "شیپور", "اضافه"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('new-crawl', document.querySelectorAll('#view-crawler .inner-nav-item')[0]); } },
-  { title: "کرال‌های در حال انجام", icon: "ph-spinner", keywords: ["در حال انجام", "جاری", "فعال", "running", "active"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
-  { title: "تاریخچه کرال‌ها (انجام شده)", icon: "ph-clock", keywords: ["انجام شده", "تاریخچه", "دانلود", "csv", "json", "خروجی", "لیست", "history"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls')); } },
+  { title: "ابزار کاوش هوشمند (کاوشگر)", icon: "ph-robot", keywords: ["کاوشگر", "کاوش", "جستجو", "ربات", "crawler", "شروع", "دیوار", "شیپور"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
+  { title: "کاوش جدید (ثبت کاوشگر)", icon: "ph-plus-circle", keywords: ["جدید", "ثبت", "ایجاد", "کاوش", "دیوار", "شیپور", "اضافه"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('new-crawl', document.querySelectorAll('#view-crawler .inner-nav-item')[0]); } },
+  { title: "کاوش‌های در حال انجام", icon: "ph-spinner", keywords: ["در حال انجام", "جاری", "فعال", "running", "active"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
+  { title: "تاریخچه کاوش‌ها (پایان یافته)", icon: "ph-clock", keywords: ["پایان یافته", "تاریخچه", "دانلود", "csv", "json", "خروجی", "لیست", "history"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls')); } },
   
   { title: "بخش ارسال پیام انبوه", icon: "ph-paper-plane-right", keywords: ["ارسال", "پیام", "انبوه", "روبیکا", "بله", "واتساپ", "تلگرام", "کمپین", "sender", "پیامک"], action: () => switchView('view-sender', document.querySelectorAll('.sidebar .nav-item')[2]) },
   
   { title: "بانک اطلاعاتی", icon: "ph-database", keywords: ["بانک اطلاعاتی", "دیتابیس", "نمایش", "جدول", "database", "دیتا", "شماره", "استخراج"], action: () => switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]) },
   
-  { title: "تنظیمات - پیکربندی کرالرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کرالر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
+  { title: "تنظیمات - پیکربندی کاوشگرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کاوشگر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
   { title: "تنظیمات - پیکربندی پیام‌رسان‌ها", icon: "ph-chat-circle-dots", keywords: ["تنظیمات", "پیام‌رسان", "پلتفرم", "ارسال", "بله", "روبیکا", "واتساپ"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('platforms'); } },
   { title: "تنظیمات - نشست‌ها (احراز هویت)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "شیپور", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('sessions'); } },
   
@@ -2030,6 +2001,14 @@ async function startSending() {
         return;
     }
 
+    // Check if there is already a running sender task
+    for (let tId in activeTasks) {
+        if (activeTasks[tId].type === 'sender' && activeTasks[tId].status === 'running') {
+            alert("یک فرایند ارسال از قبل در حال اجراست. لطفاً تا پایان آن صبر کنید.");
+            return;
+        }
+    }
+
 
     if (platform === 'bale' || platform === 'rubika') {
         try {
@@ -2037,6 +2016,7 @@ async function startSending() {
             const authData = await authRes.json();
             if (authData.status !== 'success') {
                 const overlay = document.createElement('div');
+                overlay.id = 'auth-error-modal';
                 overlay.style.position = 'fixed';
                 overlay.style.top = '0';
                 overlay.style.left = '0';
@@ -2049,21 +2029,25 @@ async function startSending() {
                 overlay.style.alignItems = 'center';
                 overlay.style.justifyContent = 'center';
                 
+                const pName = platform === 'rubika' ? 'روبیکا' : 'بله';
+                
                 overlay.innerHTML = `
                     <div style="background: linear-gradient(145deg, rgba(20, 25, 40, 0.9), rgba(10, 15, 25, 0.9)); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 20px; width: 90%; max-width: 400px; padding: 30px; text-align: center; direction: rtl; box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                         <i class="ph ph-warning-circle" style="font-size: 55px; color: #fbbf24; margin-bottom: 15px; display: inline-block;"></i>
                         <h3 style="color: white; margin-top: 0; font-size: 18px;">نشست منقضی شده</h3>
-                        <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان بله شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب بله شوید.</p>
+                        <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان ${pName} شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب ${pName} شوید.</p>
                         <div style="display: flex; gap: 10px;">
-                            <button id="bale-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست بله</button>
-                            <button id="bale-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background=\"transparent\"">انصراف</button>
+                            <button id="auth-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست ${pName}</button>
+                            <button id="auth-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background=\'transparent\'">انصراف</button>
                         </div>
                     </div>
                 `;
                 document.body.appendChild(overlay);
+                history.pushState({ authModalOpen: true }, "");
                 
-                document.getElementById('bale-redirect-btn').onclick = () => {
+                document.getElementById('auth-redirect-btn').onclick = () => {
                     document.body.removeChild(overlay);
+                    history.back();
                     // Find the gear icon button to switch view
                     const gearBtn = document.querySelector('.nav-item i.ph-gear');
                     if (gearBtn) {
@@ -2075,8 +2059,9 @@ async function startSending() {
                     }
                 };
                 
-                document.getElementById('bale-cancel-btn').onclick = () => {
+                document.getElementById('auth-cancel-btn').onclick = () => {
                     document.body.removeChild(overlay);
+                    history.back();
                 };
                 return;
             }
@@ -2099,7 +2084,7 @@ async function startSending() {
     } else {
         const crawlId = document.getElementById('sender-crawl-list').value;
         if (!crawlId) {
-            alert("لطفاً یک کرال را انتخاب کنید.");
+            alert("لطفاً یک کاوش را انتخاب کنید.");
             return;
         }
         
@@ -2114,12 +2099,12 @@ async function startSending() {
             numbers = data.map(item => item.phone).filter(p => p && p !== "ندارد" && p.length > 5);
             
             if (numbers.length === 0) {
-                alert("این کرال هیچ شماره معتبری ندارد.");
+                alert("این کاوش هیچ شماره معتبری ندارد.");
                 statusBadge.innerText = 'توقف';
                 return;
             }
         } catch (e) {
-            alert("خطا در دریافت لیست کرال.");
+            alert("خطا در دریافت لیست کاوش.");
             return;
         }
     }
@@ -2132,11 +2117,7 @@ async function startSending() {
     statusBadge.innerText = 'در حال ارسال...';
     statusBadge.style.color = '#00f0ff';
     
-    // Simulate sending process (since backend is just a mock right now)
-    let successCount = 0;
-    let failCount = 0;
-    
-    // Fetch sender delay from config
+    // Delegate to backend bulk sender so it persists across refreshes
     let currentDelay = 15.0;
     try {
         const configRes = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
@@ -2146,63 +2127,55 @@ async function startSending() {
         }
     } catch(e) {}
     
-    for (let i = 0; i < numbers.length; i++) {
-        const num = numbers[i];
+    try {
+        const taskId = 'task_' + Date.now();
+        const res = await fetch(`api/send_bulk.php?platform=${platform}`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ phone_numbers: numbers, message: message, task_id: taskId, delay: currentDelay })
+        });
+        const out = await res.json();
         
-        const logLine = document.createElement('div');
-        logLine.innerText = `> ارسال به ${num}...`;
-        logLine.style.color = 'var(--text-main)';
-        logsBox.appendChild(logLine);
-        logsBox.scrollTop = logsBox.scrollHeight;
+        const taskName = `ارسال گروهی ${platform === 'rubika' ? 'روبیکا' : platform === 'bale' ? 'بله' : 'واتساپ'}`;
         
-        try {
-            const res = await fetch(`api/sender.php?platform=${platform}`, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ phone_number: num, message: message })
-            });
-            
-            let out = {};
-            try { out = await res.json(); } catch(e) {}
-            
-            if (!res.ok || out.status === 'error' || out.detail) {
-                throw new Error(out.detail || out.message || "عدم موفقیت");
-            }
-            
-            logLine.innerText = `> [موفق] ارسال به ${num} انجام شد.`;
-            logLine.style.color = '#4ade80';
-            successCount++;
-            statSuccess.innerText = successCount;
-        } catch (e) {
-            logLine.innerText = `> [خطا] ارسال به ${num}: ${e.message}`;
-            logLine.style.color = '#ff4d4f';
-            failCount++;
-            statFail.innerText = failCount;
-        }
+        activeTasks[taskId] = {
+            name: taskName,
+            logs: [`<div style="color: #4ade80;">> [System] Sending bulk to ${numbers.length} numbers on ${platform}...</div>`],
+            status: 'running',
+            type: 'sender'
+        };
         
-        // Apply anti-spam delay
-        if (i < numbers.length - 1) {
-            const delayLog = document.createElement('div');
-            delayLog.innerText = `> صبر برای Anti-Spam (${currentDelay} ثانیه)...`;
-            delayLog.style.color = 'var(--text-muted)';
-            delayLog.style.fontSize = '12px';
-            logsBox.appendChild(delayLog);
-            logsBox.scrollTop = logsBox.scrollHeight;
-            await new Promise(r => setTimeout(r, currentDelay * 1000));
-        }
+        showToast("شروع ارسال", `عملیات ارسال گروهی آغاز شد.`, 'success');
+        addNotification("شروع ارسال", `تسک ارسال به ${numbers.length} نفر استارت خورد.`, 'success');
+        
+        // Add to active tasks sidebar
+        const taskList = document.getElementById('active-tasks-list');
+        const taskItem = document.createElement('div');
+        taskItem.id = `item-${taskId}`;
+        taskItem.className = 'task-list-item';
+        taskItem.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+            <div>
+              <div style="font-size: 13px; font-weight: bold; color: white;">${taskName}</div>
+              <div style="font-size: 11px; color: var(--accent); margin-top: 5px;" id="status-${taskId}">در حال اجرا...</div>
+            </div>
+            <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف ارسال">
+              <i class="ph ph-stop-circle"></i>
+            </div>
+          </div>
+        `;
+        taskItem.style.cssText = 'padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; transition: 0.3s;';
+        taskItem.onclick = () => { selectTask(taskId); };
+        taskList.appendChild(taskItem);
+        
+        selectTask(taskId);
+        startPollingTask(taskId);
+        updateTasksSpinner();
+        
+    } catch(e) {
+        alert("خطا در شروع عملیات ارسال");
+        statusBadge.innerText = 'توقف';
     }
-    
-    statusBadge.innerText = 'پایان یافت';
-    statusBadge.style.color = '#4ade80';
-    const finalLog = document.createElement('div');
-    finalLog.innerText = `> پایان عملیات ارسال. موفق: ${successCount}، خطا: ${failCount}`;
-    finalLog.style.color = '#00f0ff';
-    finalLog.style.fontWeight = 'bold';
-    finalLog.style.marginTop = '10px';
-    logsBox.appendChild(finalLog);
-    logsBox.scrollTop = logsBox.scrollHeight;
-    
-    showToast("ارسال پیام", "عملیات ارسال پیام به پایان رسید.", "success");
 }
 
 
@@ -2377,7 +2350,17 @@ async function loadDatabaseCrawls() {
     
     if (data.status === 'success') {
       if (data.data.length === 0) {
-        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ داده‌ای در بانک اطلاعاتی موجود نیست.</p>';
+        container.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">در حال حاضر هیچ کاوشی ثبت نشده است.</p>';
+        const senderSelect = document.getElementById('sender-crawl-list');
+        if (senderSelect) {
+            senderSelect.innerHTML = '<option value="" disabled selected hidden>بانک اطلاعاتی خالی است</option>';
+            const wrapper = senderSelect.nextElementSibling;
+            if (wrapper && wrapper.classList.contains('custom-select-wrapper')) {
+                wrapper.remove();
+            }
+            senderSelect.style.display = 'block';
+            initCustomSelects();
+        }
         return;
       }
       
@@ -2385,7 +2368,8 @@ async function loadDatabaseCrawls() {
             data.data.forEach(item => {
         const card = document.createElement('div');
         card.id = 'db-crawl-card-' + item.id;
-        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
+        card.className = 'db-crawl-card';
+        card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s;';
         card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
         card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
         
@@ -2403,7 +2387,7 @@ async function loadDatabaseCrawls() {
               </div>
             </div>
           </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+          <div class="db-crawl-actions" style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
             <button class="glow-btn outline yellow" onclick="previewCsv(${item.id})" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-eye" style="font-size: 16px;"></i> نمایش
             </button>
@@ -2436,12 +2420,28 @@ async function loadDatabaseCrawls() {
 }
 
 
-async function previewCsv(id) {
+function closeCsvPreviewModal(fromPopState = false) {
+    const modal = document.getElementById('csv-preview-modal');
+    if (modal) {
+        modal.style.display = 'none';
+        modal.classList.remove('show');
+    }
+    if (!fromPopState && history.state && history.state.csvPreviewModalOpen) {
+        history.back();
+    }
+}
+
+async function previewCsv(id, fromPopState = false) {
     const modal = document.getElementById('csv-preview-modal');
     const content = document.getElementById('csv-preview-content');
     
     modal.style.display = 'flex';
     modal.classList.add('show');
+    
+    if (!fromPopState) {
+        history.pushState({ csvPreviewModalOpen: true, previewId: id }, "");
+    }
+    
     content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
     
     try {
@@ -2513,4 +2513,258 @@ async function previewCsv(id) {
         content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش: ' + e.message + '</div>';
         // alert("خطا: " + e.message);
     }
+}
+
+// Mobile Sidebar Logic
+function toggleMobileSidebar(fromPopState = false) {
+  const sidebar = document.querySelector('.sidebar');
+  const backdrop = document.getElementById('mobile-sidebar-backdrop');
+  if(sidebar && backdrop) {
+    sidebar.classList.toggle('open');
+    if(sidebar.classList.contains('open')) {
+      backdrop.style.display = 'block';
+      setTimeout(() => backdrop.style.opacity = '1', 10);
+      if(!fromPopState) {
+        history.pushState({ sidebarOpen: true }, "");
+      }
+    } else {
+      backdrop.style.opacity = '0';
+      setTimeout(() => backdrop.style.display = 'none', 300);
+      if(!fromPopState && history.state && history.state.sidebarOpen) {
+        history.back();
+      }
+    }
+  }
+}
+
+window.addEventListener('popstate', (e) => {
+  const state = e.state || {};
+  let handled = false;
+  
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar && sidebar.classList.contains('open') && !state.sidebarOpen) {
+    toggleMobileSidebar(true);
+    handled = true;
+  }
+  
+  const profileMenu = document.getElementById('profile-menu');
+  if (profileMenu && profileMenu.classList.contains('show') && !state.profileMenuOpen) {
+    toggleProfileMenu(true);
+    handled = true;
+  }
+  
+  const notifMenu = document.getElementById('notif-menu');
+  if (notifMenu && notifMenu.classList.contains('show') && !state.notifMenuOpen) {
+    toggleNotifMenu(true);
+    handled = true;
+  }
+  
+  const pwdModal = document.getElementById('password-modal');
+  if (pwdModal && pwdModal.classList.contains('show') && !state.passwordModalOpen) {
+    closePasswordModal(true);
+    handled = true;
+  }
+  
+  const csvModal = document.getElementById('csv-preview-modal');
+  if (csvModal && csvModal.classList.contains('show') && !state.csvPreviewModalOpen) {
+    closeCsvPreviewModal(true);
+    handled = true;
+  }
+  
+  const alertModal = document.getElementById('custom-alert-modal');
+  if (alertModal && alertModal.classList.contains('show') && !state.customAlertOpen) {
+    closeCustomAlert(true);
+    handled = true;
+  }
+  
+  const confirmModal = document.getElementById('custom-confirm-modal');
+  if (confirmModal && confirmModal.classList.contains('show') && !state.customConfirmOpen) {
+    closeCustomConfirm(false, true);
+    handled = true;
+  }
+  
+  const authModal = document.getElementById('auth-error-modal');
+  if (authModal && !state.authModalOpen) {
+    authModal.remove();
+    handled = true;
+  }
+  
+  if (handled) return;
+  
+  if (state.action === 'switchView') {
+      const el = document.querySelector(`.sidebar .nav-item[onclick*="${state.viewId}"]`);
+      switchView(state.viewId, el, true);
+  } else if (state.action === 'switchCrawlerTab') {
+      let el = null;
+      if (state.tabId === 'new-crawl') el = document.querySelectorAll('#view-crawler .inner-nav-item')[0];
+      else if (state.tabId === 'running-crawls') el = document.getElementById('nav-running-crawls');
+      else if (state.tabId === 'all-crawls') el = document.getElementById('nav-all-crawls');
+      switchCrawlerTab(state.tabId, el, true);
+  } else if (state.action === 'switchSettingsTab') {
+      switchSettingsTab(state.tabName, true);
+  } else {
+      // Fallback
+      const activeView = localStorage.getItem('activeView') || 'view-dashboard';
+      const el = document.querySelector(`.sidebar .nav-item[onclick*="${activeView}"]`);
+      if(el) switchView(activeView, el, true);
+  }
+});
+
+async function loadActiveTasks() {
+    try {
+        const res = await fetch('api/active_tasks.php');
+        const data = await res.json();
+        if (data.status === 'success') {
+            const taskList = document.getElementById('active-tasks-list');
+            for (const taskId in data.tasks) {
+                const t = data.tasks[taskId];
+                if (t.status === 'finished') continue;
+                
+                if (!activeTasks[taskId]) {
+                    activeTasks[taskId] = {
+                        name: t.name,
+                        logs: [],
+                        status: t.status,
+                        type: t.type
+                    };
+                    
+                    const taskItem = document.createElement('div');
+                    taskItem.id = `item-${taskId}`;
+                    taskItem.className = 'task-list-item';
+                    
+                    let statusColor = t.status === 'running' ? 'var(--accent)' : (t.status === 'finished' ? '#4ade80' : '#ff4d4f');
+                    let statusText = t.status === 'running' ? 'در حال اجرا...' : (t.status === 'finished' ? 'پایان یافته' : 'خطا');
+                    
+                    taskItem.innerHTML = `
+                      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <div>
+                          <div style="font-size: 13px; font-weight: bold; color: white;">${t.name}</div>
+                          <div style="font-size: 11px; color: ${statusColor}; margin-top: 5px;" id="status-${taskId}">${statusText}</div>
+                        </div>
+                        <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف تسک">
+                          <i class="ph ph-stop-circle"></i>
+                        </div>
+                      </div>
+                    `;
+                    taskItem.style.cssText = 'padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; transition: 0.3s;';
+                    taskItem.onclick = () => { selectTask(taskId); };
+                    taskList.appendChild(taskItem);
+                    
+                    // Select automatically if it's a crawler and no task is selected
+                    if (t.type === 'crawler' && (!window.currentSelectedTask || window.currentSelectedTask === null)) {
+                        selectTask(taskId);
+                    }
+                    
+                    // Fetch logs once immediately to populate
+                    await fetchLogsForTask(taskId);
+                    
+                    if (t.status === 'running') {
+                        startPollingTask(taskId);
+                    }
+                }
+            }
+            updateTasksSpinner();
+        }
+    } catch(e) {}
+}
+
+async function fetchLogsForTask(taskId) {
+    try {
+        const logRes = await fetch(`api/crawler_log.php?task_id=${taskId}`);
+        const logData = await logRes.json();
+        
+        if (logData.status === 'success' && logData.logs) {
+            const lines = logData.logs.trim().split('\n');
+            let successCount = 0;
+            let failCount = 0;
+            let totalCount = null;
+            
+            let formattedLogs = lines.map(line => {
+                if (line.includes('[موفق]')) successCount++;
+                if (line.includes('[خطا]')) failCount++;
+                
+                const matchTotal = line.match(/Sending bulk to (\d+) numbers/);
+                if (matchTotal) totalCount = matchTotal[1];
+                
+                if (line.includes('[ERROR]') || line.includes('[خطا]')) return `<div style="color: #ff4d4f;">${line}</div>`;
+                if (line.includes('[WARNING]')) return `<div style="color: #fbbf24;">${line}</div>`;
+                if (line.includes('[موفق]')) return `<div style="color: #4ade80;">${line}</div>`;
+                if (line.includes('[System] Crawling finished') || line.includes('[System] Sending finished')) return `<div style="color: #00f0ff; font-weight: bold;">${line}</div>`;
+                return `<div>${line}</div>`;
+            });
+            activeTasks[taskId].logs = formattedLogs;
+            
+            const isSender = activeTasks[taskId].type === 'sender';
+            const shouldUpdateUI = isSender || (typeof currentSelectedTask !== 'undefined' && currentSelectedTask === taskId);
+            
+            if (shouldUpdateUI) {
+                const logsBox = document.getElementById(isSender ? 'sender-logs' : 'crawler-logs');
+                if (logsBox) {
+                    logsBox.innerHTML = formattedLogs.join('');
+                    logsBox.scrollTop = logsBox.scrollHeight;
+                }
+                
+                if (isSender) {
+                    const elSuccess = document.getElementById('sender-stat-success');
+                    const elFail = document.getElementById('sender-stat-fail');
+                    const elTotal = document.getElementById('sender-stat-total');
+                    if (elSuccess) elSuccess.innerText = successCount;
+                    if (elFail) elFail.innerText = failCount;
+                    if (elTotal && totalCount !== null) elTotal.innerText = totalCount;
+                }
+            }
+            return logData.logs;
+        }
+    } catch(e) {}
+    return '';
+}
+
+function startPollingTask(taskId) {
+    const interval = setInterval(async () => {
+        if(activeTasks[taskId].status !== 'running') {
+            clearInterval(interval);
+            return;
+        }
+        
+        const rawLogs = await fetchLogsForTask(taskId);
+        
+        if (rawLogs.includes('[System] Crawling finished') || rawLogs.includes('[System] Sending finished')) {
+            clearInterval(interval);
+            const taskType = activeTasks[taskId].type;
+            
+            // Remove from sidebar list
+            const itemEl = document.getElementById(`item-${taskId}`);
+            if (itemEl) itemEl.remove();
+            
+            // Remove from activeTasks so it disappears from counters
+            delete activeTasks[taskId];
+            updateTasksSpinner();
+            
+            if (taskType === 'sender') {
+                const badge = document.getElementById('sender-status-badge');
+                if(badge) {
+                    badge.innerText = 'پایان یافت';
+                    badge.style.color = '#4ade80';
+                }
+            } else {
+                loadCompletedCrawls();
+            }
+        } else if (rawLogs.includes('[System] Crawling failed!') || rawLogs.includes('[System] Sending failed!')) {
+            clearInterval(interval);
+            activeTasks[taskId].status = 'error';
+            updateTasksSpinner();
+            const statusEl = document.getElementById(`status-${taskId}`);
+            if (statusEl) {
+                statusEl.innerText = 'خطا در اجرا';
+                statusEl.style.color = '#ff4d4f';
+            }
+            if (activeTasks[taskId].type === 'sender') {
+                const badge = document.getElementById('sender-status-badge');
+                if(badge) {
+                    badge.innerText = 'توقف با خطا';
+                    badge.style.color = '#ff4d4f';
+                }
+            }
+        }
+    }, 1000);
 }

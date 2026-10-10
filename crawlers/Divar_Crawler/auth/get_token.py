@@ -1,7 +1,7 @@
 import os
 import json
 
-COOKIE_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), "divar_cookies.json")
+COOKIE_FILE = "/sessions/crawlers/divar/divar_cookies.json"
 
 def load_token():
     """Reads the cookie file if it exists."""

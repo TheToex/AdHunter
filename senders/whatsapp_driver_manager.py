@@ -27,7 +27,7 @@ def get_shared_whatsapp_driver(headless=True, force_restart=False):
 
     options = webdriver.FirefoxOptions()
     
-    profile_dir = os.path.join(os.path.dirname(__file__), "Whatsapp_Sender", "whatsapp_session_firefox")
+    profile_dir = "/sessions/senders/whatsapp"
     if not os.path.exists(profile_dir):
         os.makedirs(profile_dir)
         
