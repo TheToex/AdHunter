@@ -1,6 +1,7 @@
 <?php
+ini_set("display_errors", 0);
+error_reporting(0);
 session_start();
-ini_set('display_errors', 0);
 error_reporting(0);
 header('Content-Type: application/json');
 
@@ -13,7 +14,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 session_write_close();
 
 $action = $_GET['action'] ?? '';
-$cookie_file = __DIR__ . '/../../../crawler/Divar_Crawler/divar_cookies.json';
+$cookie_file = __DIR__ . '/../../../crawlers/Divar_Crawler/divar_cookies.json';
 
 if ($action === 'get_divar_token') {
     if (file_exists($cookie_file)) {
@@ -123,8 +124,8 @@ if ($action === 'delete_divar_token') {
 
 
 
-$bale_session_dir = __DIR__ . '/../../../sender/Bale_Sender/';
-$rubika_session_dir = __DIR__ . '/../../../sender/Rubika_Sender/';
+$bale_session_dir = __DIR__ . '/../../../senders/Bale_Sender/';
+$rubika_session_dir = __DIR__ . '/../../../senders/Rubika_Sender/';
 
 if ($action === 'request_rubika_code') {
     $input = file_get_contents('php://input');

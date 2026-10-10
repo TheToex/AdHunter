@@ -1,6 +1,7 @@
 <?php
+ini_set("display_errors", 0);
+error_reporting(0);
 session_start();
-ini_set('display_errors', 0);
 error_reporting(0);
 header('Content-Type: application/json');
 
@@ -15,7 +16,7 @@ if (!$task_id || !preg_match('/^[a-zA-Z0-9\-_]+$/', $task_id)) {
     exit;
 }
 
-$log_file = __DIR__ . "/../../../crawler/tasks/{$task_id}.log";
+$log_file = __DIR__ . "/../../../crawlers/tasks/{$task_id}.log";
 if (file_exists($log_file)) {
     $content = file_get_contents($log_file);
     echo json_encode(["status" => "success", "logs" => $content]);

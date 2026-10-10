@@ -150,7 +150,7 @@ async function loadDashboardData() {
                       </div>
                     </div>
                   </div>
-                  <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 15px; font-size: 12px; display: flex; align-items: center; gap: 5px; width: max-content; flex-shrink: 0; white-space: nowrap; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);">
+                  <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 15px; font-size: 12px; display: flex; align-items: center; gap: 5px; width: max-content; flex-shrink: 0; white-space: nowrap; ">
                     <i class="ph ph-database"></i> مشاهده در بانک اطلاعاتی
                   </button>
                 </div>
@@ -1200,7 +1200,7 @@ async function loadCompletedCrawls() {
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
-                        <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+                        <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
 
@@ -1827,7 +1827,7 @@ async function loadCompletedCrawls() {
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
-                        <button class="glow-btn outline" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+                        <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
 
@@ -2419,16 +2419,16 @@ async function loadDatabaseCrawls() {
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
-            <button class="glow-btn outline" onclick="previewCsv(${item.id})" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #facc15; white-space: nowrap; border-color: rgba(250, 204, 21, 0.3);">
+            <button class="glow-btn outline yellow" onclick="previewCsv(${item.id})" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-eye" style="font-size: 16px;"></i> پیش‌نمایش جدول
             </button>
             <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-file-code" style="font-size: 16px;"></i> فایل JSON
             </a>
-            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; color: #4ade80; white-space: nowrap; border-color: rgba(74, 222, 128, 0.3);">
+            <a href="api/crawls.php?action=download&format=csv&id=${item.id}" target="_blank" class="glow-btn outline green" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-file-csv" style="font-size: 16px;"></i> فایل CSV
             </a>
-            <button class="glow-btn outline" onclick="deleteCrawl(${item.id})" style="padding: 6px 12px; font-size: 12px; color: #ff4d4f; border-color: rgba(255, 77, 79, 0.3); display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
+            <button class="glow-btn outline red" onclick="deleteCrawl(${item.id})" style="padding: 6px 12px; font-size: 12px;  display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-trash" style="font-size: 16px;"></i> حذف
             </button>
           </div>
@@ -2441,6 +2441,7 @@ async function loadDatabaseCrawls() {
   }
 }
 
+
 async function previewCsv(id) {
     const modal = document.getElementById('csv-preview-modal');
     const content = document.getElementById('csv-preview-content');
@@ -2449,11 +2450,10 @@ async function previewCsv(id) {
     content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
     
     try {
-        const res = await fetch(`api/crawls.php?action=download&format=csv&id=${id}`);
-        const text = await res.text();
+        const res = await fetch(`api/crawls.php?action=download&format=json&id=${id}`);
+        const data = await res.json();
         
-        const lines = text.trim().split('\n');
-        if (lines.length === 0 || lines[0] === '') {
+        if (!data || data.length === 0) {
             content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">فایل خالی است.</div>';
             return;
         }
@@ -2461,28 +2461,31 @@ async function previewCsv(id) {
         let html = '<table style="width: 100%; border-collapse: collapse; text-align: right; color: white; font-size: 13px;">';
         
         // Header
-        const csvRegex = /,(?=(?:(?:[^"]*"){2})*[^"]*$)/;
-        const headers = lines[0].split(csvRegex);
+        const headers = Object.keys(data[0]);
         html += '<thead style="background: rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 1;"><tr>';
         headers.forEach(h => {
-            html += `<th style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; color: var(--accent);">${h.replace(/^"|"$/g, '')}</th>`;
+            html += `<th style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; color: var(--accent);">${h}</th>`;
         });
         html += '</tr></thead><tbody>';
         
         // Rows
-        const limit = Math.min(lines.length, 51); // 50 rows max
-        for (let i = 1; i < limit; i++) {
-            if (lines[i].trim() === '') continue;
-            let cols = lines[i].split(csvRegex);
-            html += '<tr style=\"border-bottom: 1px solid rgba(255,255,255,0.02); transition: background 0.2s;\" onmouseover=\"this.style.background=\'rgba(255,255,255,0.05)\'\" onmouseout=\"this.style.background=\'transparent\'\">';
-            cols.forEach(c => {
-                html += `<td style="padding: 10px 15px; white-space: nowrap;">${c.replace(/^"|"$/g, '')}</td>`;
+        const limit = Math.min(data.length, 50);
+        for (let i = 0; i < limit; i++) {
+            html += '<tr style="border-bottom: 1px solid rgba(255,255,255,0.02); transition: background 0.2s;" onmouseover="this.style.background=\'rgba(255,255,255,0.05)\'" onmouseout="this.style.background=\'transparent\'">';
+            headers.forEach(h => {
+                let val = data[i][h];
+                if (val === null || val === undefined) val = '';
+                // Escape HTML tags to prevent XSS and formatting issues
+                val = String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                // Truncate very long texts in preview
+                if(val.length > 100) val = val.substring(0, 100) + '...';
+                html += `<td style="padding: 10px 15px; white-space: nowrap;">${val}</td>`;
             });
             html += '</tr>';
         }
         
         html += '</tbody></table>';
-        if (lines.length > 51) {
+        if (data.length > 50) {
             html += '<div style="padding: 15px; text-align: center; color: var(--text-muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.05);">تنها ۵۰ رکورد اول جهت پیش‌نمایش نشان داده شده است. فایل کامل را دانلود کنید.</div>';
         }
         

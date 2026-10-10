@@ -11,7 +11,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <head>
 <meta charset="utf-8"/>
 <title>Simorix AdHunter</title>
-<link href="assets/style.css?v=1791103211?v=1790412571" rel="stylesheet"/>
+<link href="assets/style.css?v=1791615412" rel="stylesheet"/>
 <!-- Icons -->
 <link href="assets/vendor/css/phosphor-regular.css" rel="stylesheet"/>
 <link href="assets/vendor/css/phosphor-fill.css" rel="stylesheet"/>

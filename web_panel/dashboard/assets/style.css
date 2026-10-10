@@ -774,3 +774,40 @@ input[type=number] {
   color: #fff !important;
   box-shadow: 0 0 25px #a855f7 !important;
 }
+
+/* Color Variants for Glow Buttons */
+.glow-btn.outline.green {
+  background: transparent !important;
+  border-color: rgba(74, 222, 128, 0.5) !important;
+  color: #4ade80 !important;
+}
+.glow-btn.outline.green:hover {
+  background: #4ade80 !important;
+  color: #000 !important;
+  border-color: #4ade80 !important;
+  box-shadow: 0 0 15px rgba(74, 222, 128, 0.5) !important;
+}
+
+.glow-btn.outline.yellow {
+  background: transparent !important;
+  border-color: rgba(250, 204, 21, 0.5) !important;
+  color: #facc15 !important;
+}
+.glow-btn.outline.yellow:hover {
+  background: #facc15 !important;
+  color: #000 !important;
+  border-color: #facc15 !important;
+  box-shadow: 0 0 15px rgba(250, 204, 21, 0.5) !important;
+}
+
+.glow-btn.outline.red {
+  background: transparent !important;
+  border-color: rgba(255, 77, 79, 0.5) !important;
+  color: #ff4d4f !important;
+}
+.glow-btn.outline.red:hover {
+  background: #ff4d4f !important;
+  color: #fff !important;
+  border-color: #ff4d4f !important;
+  box-shadow: 0 0 15px rgba(255, 77, 79, 0.5) !important;
+}

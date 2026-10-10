@@ -1,7 +1,0 @@
-> [INFO] Starting Divar crawler for keyword: testlog (Pages: 1)
-> [INFO] [divar] Fetching page 1/1...
-> [INFO] [divar] Page 1 collected 0 new listings. Total: 0
-> [INFO] [divar] Crawl completed. Total unique listings: 0
-> [INFO] Found 0 listings total.
-> [WARNING] No listings found.
-> [INFO] [System] Crawling finished with no results!

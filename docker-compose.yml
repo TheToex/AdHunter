@@ -11,8 +11,8 @@ services:
       - "5000:80"
     volumes:
       - ./web_panel:/var/www/html
-      - ./crawler:/var/www/crawler
-      - ./sender:/var/www/sender
+      - ./crawlers:/var/www/crawlers
+      - ./senders:/var/www/senders
     depends_on:
       - php
     networks:
@@ -26,8 +26,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./web_panel:/var/www/html
-      - ./crawler:/var/www/crawler
-      - ./sender:/var/www/sender
+      - ./crawlers:/var/www/crawlers
+      - ./senders:/var/www/senders
     depends_on:
       - mysql
     networks:
@@ -51,22 +51,22 @@ services:
   # 4. Crawler (Python API)
   crawler:
     build:
-      context: ./crawler
+      context: ./crawlers
     container_name: adhunter_crawler
     restart: unless-stopped
     volumes:
-      - ./crawler:/app
+      - ./crawlers:/app
     networks:
       - adhunter_net
 
   # 5. Sender (Python API)
   sender:
     build:
-      context: ./sender
+      context: ./senders
     container_name: adhunter_sender
     restart: unless-stopped
     volumes:
-      - ./sender:/app
+      - ./senders:/app
     networks:
       - adhunter_net
 
