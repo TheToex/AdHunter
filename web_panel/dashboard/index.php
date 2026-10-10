@@ -781,7 +781,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div id="toast-container" style="position: fixed; top: 15px; right: 120px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; pointer-events: none;"></div>
 <!-- CSV Preview Modal -->
 <div class="modal-overlay" id="csv-preview-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center;">
-<div class="modal-box" style="background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; width: 90%; max-width: 900px; max-height: 85vh; display: flex; flex-direction: column; padding: 25px;">
+<div class="modal-box" style="background: rgba(18, 23, 33, 0.95); border: 1px solid var(--card-border); border-radius: 12px; width: 90%; max-width: 900px; min-height: 50vh; max-height: 85vh; display: flex; flex-direction: column; padding: 25px;">
 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
 <h3 style="margin: 0; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-table"></i> پیش‌نمایش اطلاعات</h3>
 <i class="ph ph-x" style="cursor: pointer; font-size: 20px; color: var(--text-muted);" onclick="document.getElementById('csv-preview-modal').style.display='none'"></i>

@@ -2400,6 +2400,7 @@ async function previewCsv(id) {
         
         if (!data || data.length === 0) {
             content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">فایل خالی است.</div>';
+            // alert("فایل خالی است");
             return;
         }
         
@@ -2437,6 +2438,7 @@ async function previewCsv(id) {
         content.innerHTML = html;
         
     } catch(e) {
-        content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش.</div>';
+        content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش: ' + e.message + '</div>';
+        // alert("خطا: " + e.message);
     }
 }
