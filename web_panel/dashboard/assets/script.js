@@ -312,6 +312,8 @@ window.alert = function(msg) {
   const msgBox = document.getElementById('custom-alert-msg');
   if(modal && msgBox) {
     msgBox.innerText = msg;
+    console.log('previewCsv called with id: ', id);
+    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
   } else {
     console.warn("Alert:", msg);
@@ -328,7 +330,9 @@ function customConfirm(msg) {
     const msgBox = document.getElementById('custom-confirm-msg');
     if(modal && msgBox) {
       msgBox.innerText = msg;
-      modal.style.display = 'flex';
+      console.log('previewCsv called with id: ', id);
+    if(!modal) { alert('Modal not found!'); return; }
+    modal.style.display = 'flex';
     } else {
       resolve(confirm(msg));
     }
@@ -385,86 +389,25 @@ const commonOptions = {
 };
 
 // 1. About Data
-new ApexCharts(document.querySelector("#chart1"), {
-  ...commonOptions,
-  series: [75, 60, 45, 30],
-  chart: { type: 'radialBar', height: '100%' },
-  plotOptions: {
-    radialBar: {
-      hollow: { size: '20%' },
-      track: { background: 'rgba(255,255,255,0.05)' },
-      dataLabels: { show: false }
-    }
-  },
-  colors: ['#00f0ff', '#3b82f6', '#8b5cf6', '#ec4899']
-}).render();
+
 
 // 2. Recent Data
-new ApexCharts(document.querySelector("#chart2"), {
-  ...commonOptions,
-  series: [{ name: 'Data', data: [31, 40, 28, 51, 42, 109, 100] }],
-  chart: { type: 'bar', height: '100%' },
-  colors: ['#00f0ff'],
-  plotOptions: { bar: { borderRadius: 4, columnWidth: '40%' } },
-  dataLabels: { show: false },
-  xaxis: { categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'] }
-}).render();
+
 
 // 3. Analyze Dates
-new ApexCharts(document.querySelector("#chart3"), {
-  ...commonOptions,
-  series: [{ name: 'Analyze', data: [44, 55, 57, 56, 61, 58, 63, 60, 66] }],
-  chart: { type: 'bar', height: '100%' },
-  colors: ['#3b82f6'],
-  dataLabels: { show: false },
-  stroke: { show: true, width: 2, colors: ['transparent'] }
-}).render();
+
 
 // 4. Active Users
-new ApexCharts(document.querySelector("#chart4"), {
-  ...commonOptions,
-  series: [{ name: 'Users', data: [10, 41, 35, 51, 49, 62, 69, 91, 148] }],
-  chart: { type: 'line', height: '100%', dropShadow: { enabled: true, color: '#00f0ff', top: 5, blur: 5, opacity: 0.2 } },
-  colors: ['#00f0ff'],
-  stroke: { curve: 'smooth', width: 3 }
-}).render();
+
 
 // 6. Action Traffic
-new ApexCharts(document.querySelector("#chart6"), {
-  ...commonOptions,
-  series: [44, 55, 41, 17],
-  chart: { type: 'donut', height: '100%' },
-  colors: ['#00f0ff', '#3b82f6', '#8b5cf6', '#ec4899'],
-  stroke: { show: false },
-  dataLabels: { enabled: false },
-  legend: { show: false }
-}).render();
+
 
 // 8. Recent Defect
-new ApexCharts(document.querySelector("#chart8"), {
-  ...commonOptions,
-  series: [{ name: 'Defect', data: [31, 40, 28, 51, 42, 109, 100] }, { name: 'Fixed', data: [11, 32, 45, 32, 34, 52, 41] }],
-  chart: { type: 'area', height: '100%' },
-  colors: ['#00f0ff', '#8b5cf6'],
-  stroke: { curve: 'smooth', width: 2 },
-  fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.4, opacityTo: 0.05, stops: [0, 100] } },
-  dataLabels: { enabled: false }
-}).render();
+
 
 // 9. Applications
-new ApexCharts(document.querySelector("#chart9"), {
-  ...commonOptions,
-  series: [25, 70, 90],
-  chart: { type: 'radialBar', height: '100%' },
-  plotOptions: {
-    radialBar: {
-      hollow: { size: '30%' },
-      track: { background: 'rgba(255,255,255,0.05)' },
-      dataLabels: { name: { show: false }, value: { fontSize: '14px', color: '#fff' } }
-    }
-  },
-  colors: ['#00f0ff', '#3b82f6', '#8b5cf6']
-}).render();
+
 
 // API Connectors
 async function startCrawler() {
@@ -2420,7 +2363,7 @@ async function loadDatabaseCrawls() {
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
             <button class="glow-btn outline yellow" onclick="previewCsv(${item.id})" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
-              <i class="ph ph-eye" style="font-size: 16px;"></i> پیش‌نمایش جدول
+              <i class="ph ph-eye" style="font-size: 16px;"></i> نمایش
             </button>
             <a href="api/crawls.php?action=download&format=json&id=${item.id}" target="_blank" class="glow-btn outline" style="padding: 6px 12px; font-size: 12px; text-decoration: none; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-file-code" style="font-size: 16px;"></i> فایل JSON
@@ -2446,6 +2389,8 @@ async function previewCsv(id) {
     const modal = document.getElementById('csv-preview-modal');
     const content = document.getElementById('csv-preview-content');
     
+    console.log('previewCsv called with id: ', id);
+    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
     content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
     
