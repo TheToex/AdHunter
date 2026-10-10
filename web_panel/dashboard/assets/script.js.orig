@@ -312,9 +312,8 @@ window.alert = function(msg) {
   const msgBox = document.getElementById('custom-alert-msg');
   if(modal && msgBox) {
     msgBox.innerText = msg;
-    console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
   } else {
     console.warn("Alert:", msg);
   }
@@ -330,9 +329,8 @@ function customConfirm(msg) {
     const msgBox = document.getElementById('custom-confirm-msg');
     if(modal && msgBox) {
       msgBox.innerText = msg;
-      console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
     } else {
       resolve(confirm(msg));
     }
@@ -2389,9 +2387,8 @@ async function previewCsv(id) {
     const modal = document.getElementById('csv-preview-modal');
     const content = document.getElementById('csv-preview-content');
     
-    console.log('previewCsv called with id: ', id);
-    if(!modal) { alert('Modal not found!'); return; }
     modal.style.display = 'flex';
+    modal.classList.add('show');
     content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 24px; margin-bottom: 10px; display: block;"></i> در حال دریافت اطلاعات...</div>';
     
     try {
@@ -2400,16 +2397,33 @@ async function previewCsv(id) {
         
         if (!data || data.length === 0) {
             content.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-muted);">فایل خالی است.</div>';
+            // alert("فایل خالی است");
             return;
         }
         
         let html = '<table style="width: 100%; border-collapse: collapse; text-align: right; color: white; font-size: 13px;">';
         
-        // Header
-        const headers = Object.keys(data[0]);
-        html += '<thead style="background: rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 1;"><tr>';
+        // Filter out useless columns like 'raw'
+        const headers = Object.keys(data[0]).filter(h => h !== 'raw' && h !== 'post_id');
+        
+        const dict = {
+            'title': 'عنوان',
+            'city': 'شهر/محله',
+            'city_name': 'استان/منطقه',
+            'price': 'قیمت',
+            'phone': 'شماره تماس',
+            'url': 'لینک',
+            'image_url': 'تصویر',
+            'description': 'توضیحات',
+            'source': 'پلتفرم (منبع)',
+            'name': 'نام',
+            'username': 'نام کاربری',
+            'bio': 'بیوگرافی'
+        };
+        html += '<thead style="background: #161c27; position: sticky; top: 0; z-index: 10; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3);"><tr>';
         headers.forEach(h => {
-            html += `<th style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; color: var(--accent);">${h}</th>`;
+            let thName = dict[h] || h;
+            html += `<th style="padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap; color: var(--accent);">${thName}</th>`;
         });
         html += '</tr></thead><tbody>';
         
@@ -2420,11 +2434,17 @@ async function previewCsv(id) {
             headers.forEach(h => {
                 let val = data[i][h];
                 if (val === null || val === undefined) val = '';
-                // Escape HTML tags to prevent XSS and formatting issues
-                val = String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                // Truncate very long texts in preview
-                if(val.length > 100) val = val.substring(0, 100) + '...';
-                html += `<td style="padding: 10px 15px; white-space: nowrap;">${val}</td>`;
+                
+                if (h === 'url' && String(val).startsWith('http')) {
+                    val = `<a href="${val}" target="_blank" style="color: #4ade80; text-decoration: none;">لینک</a>`;
+                } else if (h === 'image_url' && String(val).startsWith('http')) {
+                    val = `<a href="${val}" target="_blank"><img src="${val}" style="max-width: 40px; max-height: 40px; border-radius: 4px; object-fit: cover;"></a>`;
+                } else {
+                    val = String(val).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    if(val.length > 80) val = val.substring(0, 80) + '...';
+                }
+                
+                html += `<td style="padding: 10px 15px; max-width: 200px; white-space: normal; overflow: hidden; text-overflow: ellipsis; word-wrap: break-word;">${val}</td>`;
             });
             html += '</tr>';
         }
@@ -2437,6 +2457,7 @@ async function previewCsv(id) {
         content.innerHTML = html;
         
     } catch(e) {
-        content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش.</div>';
+        content.innerHTML = '<div style="padding: 20px; text-align: center; color: #ff4d4f;">خطا در دریافت اطلاعات پیش‌نمایش: ' + e.message + '</div>';
+        // alert("خطا: " + e.message);
     }
 }

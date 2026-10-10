@@ -10,6 +10,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <html dir="rtl" lang="fa">
 <head>
 <meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <title>Simorix AdHunter</title>
 <link href="assets/style.css?v=1791615412" rel="stylesheet"/>
 <!-- Icons -->
@@ -116,7 +117,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="profile-menu-item" onclick="openPasswordModal()">
 <i class="ph ph-key" style="font-size: 16px;"></i> تغییر رمز عبور
             </div>
-<div class="profile-menu-item" onclick="alert('ارتباط با پشتیبانی تلگرام: @simorix')">
+<div class="profile-menu-item" onclick="window.open('https://t.me/Simorix_Support', '_blank')">
 <i class="ph ph-headset" style="font-size: 16px;"></i> پشتیبانی
             </div>
 <div style="height: 1px; background: rgba(255,255,255,0.1); margin: 5px 0;"></div>
@@ -190,7 +191,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <i class="ph ph-key" style="font-size: 20px;"></i> مدیریت نشست‌ها
           </button>
 <div style="background: rgba(255,255,255,0.02); border-radius: 12px; padding: 15px; text-align: center; border: 1px dashed rgba(255,255,255,0.1); margin-top: 15px;">
-<div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">نسخه پنل: <span style="color: white; font-weight: bold;">AdHunter v2.0</span><br/>وضعیت سرور: <span style="color: #4ade80; font-weight: bold;">آنلاین</span></div>
+<div style="font-size: 12px; color: var(--text-muted); line-height: 1.6;">نسخه پنل: <span style="color: white; font-weight: bold;">AdHunter v1.0</span><br/>وضعیت سرور: <span style="color: #4ade80; font-weight: bold;">آنلاین</span></div>
 </div>
 </div>
 </div>
@@ -537,7 +538,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div id="settings-tab-sessions">
 <h3 class="noselect" style="margin-top: 0; margin-bottom: 25px; font-size: 16px; display: flex; align-items: center; gap: 8px;">
 <i class="ph ph-key" style="font-size: 18px; transform: translateY(-1px);"></i>
-                مدیریت نشست‌های فعال (Authentication)
+                مدیریت نشست‌های فعال
               </h3>
 <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 30px;">
               برای اتصال سیستم به پلتفرم‌های مختلف (مثل دیوار، شیپور و...) وضعیت نشست آن‌ها را بررسی کرده و در صورت نیاز توکن جدید ثبت کنید.

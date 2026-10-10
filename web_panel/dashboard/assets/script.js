@@ -150,7 +150,7 @@ async function loadDashboardData() {
                       </div>
                     </div>
                   </div>
-                  <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 15px; font-size: 12px; display: flex; align-items: center; gap: 5px; width: max-content; flex-shrink: 0; white-space: nowrap; ">
+                  <button class="glow-btn outline green" onclick="window.highlightDbCrawlId = ${item.id}; switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 15px; font-size: 12px; display: flex; align-items: center; gap: 5px; width: max-content; flex-shrink: 0; white-space: nowrap; ">
                     <i class="ph ph-database"></i> مشاهده در بانک اطلاعاتی
                   </button>
                 </div>
@@ -471,11 +471,16 @@ let notifs = [];
 function toggleNotifMenu() {
   const menu = document.getElementById('notif-menu');
   const badge = document.getElementById('notif-badge');
+  const btn = document.querySelector('#notif-dropdown-container .icon-btn');
   
   menu.classList.toggle('show');
+  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
   
   if (menu.classList.contains('show')) {
-    document.getElementById('profile-menu').classList.remove('show'); // Close other menu
+    const pMenu = document.getElementById('profile-menu');
+    const pBtn = document.querySelector('#profile-dropdown-container .icon-btn');
+    if(pMenu) pMenu.classList.remove('show');
+    if(pBtn) pBtn.classList.remove('active');
     // Reset badge
     notifCount = 0;
     if(badge) {
@@ -600,8 +605,10 @@ function clearAllNotifs() {
 document.addEventListener('click', function(event) {
   const notifContainer = document.getElementById('notif-dropdown-container');
   const notifMenu = document.getElementById('notif-menu');
+  const notifBtn = document.querySelector('#notif-dropdown-container .icon-btn');
   if (notifMenu && notifMenu.classList.contains('show') && notifContainer && !notifContainer.contains(event.target)) {
     notifMenu.classList.remove('show');
+    if(notifBtn) notifBtn.classList.remove('active');
   }
 });
 
@@ -981,21 +988,34 @@ function resetDivarAuth() {
 // Profile Menu Logic
 function toggleProfileMenu() {
   const menu = document.getElementById('profile-menu');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
   menu.classList.toggle('show');
+  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
+  
+  if (menu.classList.contains('show')) {
+    const nMenu = document.getElementById('notif-menu');
+    const nBtn = document.querySelector('#notif-dropdown-container .icon-btn');
+    if(nMenu) nMenu.classList.remove('show');
+    if(nBtn) nBtn.classList.remove('active');
+  }
 }
 
 // Close menu when clicking outside
 document.addEventListener('click', function(event) {
   const container = document.getElementById('profile-dropdown-container');
   const menu = document.getElementById('profile-menu');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
   if (container && !container.contains(event.target)) {
-    menu.classList.remove('show');
+    if(menu) menu.classList.remove('show');
+    if(btn) btn.classList.remove('active');
   }
 });
 
 // --- Password Change Logic ---
 function openPasswordModal() {
-  document.getElementById('profile-menu').classList.remove('show'); // close dropdown
+  document.getElementById('profile-menu').classList.remove('show');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
+  if(btn) btn.classList.remove('active');
   document.getElementById('input-curr-pwd').value = '';
   document.getElementById('input-new-pwd').value = '';
   document.getElementById('password-modal').classList.add('show');
@@ -1141,7 +1161,7 @@ async function loadCompletedCrawls() {
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
-                        <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
+                        <button class="glow-btn outline green" onclick="window.highlightDbCrawlId = ${item.id}; switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
 
@@ -1608,21 +1628,34 @@ async function deleteBaleSession() {
 // Profile Menu Logic
 function toggleProfileMenu() {
   const menu = document.getElementById('profile-menu');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
   menu.classList.toggle('show');
+  if(btn) btn.classList.toggle('active', menu.classList.contains('show'));
+  
+  if (menu.classList.contains('show')) {
+    const nMenu = document.getElementById('notif-menu');
+    const nBtn = document.querySelector('#notif-dropdown-container .icon-btn');
+    if(nMenu) nMenu.classList.remove('show');
+    if(nBtn) nBtn.classList.remove('active');
+  }
 }
 
 // Close menu when clicking outside
 document.addEventListener('click', function(event) {
   const container = document.getElementById('profile-dropdown-container');
   const menu = document.getElementById('profile-menu');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
   if (container && !container.contains(event.target)) {
-    menu.classList.remove('show');
+    if(menu) menu.classList.remove('show');
+    if(btn) btn.classList.remove('active');
   }
 });
 
 // --- Password Change Logic ---
 function openPasswordModal() {
-  document.getElementById('profile-menu').classList.remove('show'); // close dropdown
+  document.getElementById('profile-menu').classList.remove('show');
+  const btn = document.querySelector('#profile-dropdown-container .icon-btn');
+  if(btn) btn.classList.remove('active');
   document.getElementById('input-curr-pwd').value = '';
   document.getElementById('input-new-pwd').value = '';
   document.getElementById('password-modal').classList.add('show');
@@ -1768,7 +1801,7 @@ async function loadCompletedCrawls() {
             </div>
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
-                        <button class="glow-btn outline green" onclick="switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
+                        <button class="glow-btn outline green" onclick="window.highlightDbCrawlId = ${item.id}; switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]);" style="padding: 6px 12px; font-size: 12px; display: flex; width: max-content; flex-shrink: 0; align-items: center; gap: 6px; white-space: nowrap;">
               <i class="ph ph-database" style="font-size: 16px;"></i> مشاهده در بانک اطلاعاتی
             </button>
 
@@ -1898,12 +1931,22 @@ async function deleteBaleSession() {
 
 // --- Global Search ---
 const globalSearchIndex = [
-  { title: "ابزار کاوش هوشمند (کرالر)", icon: "ph-robot", keywords: ["کرال", "کاوش", "جستجو", "ربات", "اسکریپت", "crawler", "شروع"], action: () => { switchView('view-crawlers', document.querySelector('[onclick="switchView(\'view-crawlers\', this)"]')); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
-  { title: "تاریخچه کرال‌ها (انجام شده)", icon: "ph-database", keywords: ["انجام شده", "تاریخچه", "دانلود", "csv", "json", "خروجی", "لیست"], action: () => { switchView('view-crawlers', document.querySelector('[onclick="switchView(\'view-crawlers\', this)"]')); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls')); } },
-  { title: "پیکربندی کرالرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config"], action: () => { switchView('view-settings', document.querySelector('[onclick="switchView(\'view-settings\', this)"]')); switchSettingsTab('crawler-config'); } },
-  { title: "نشست‌ها (احراز هویت / توکن)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelector('[onclick="switchView(\'view-settings\', this)"]')); switchSettingsTab('sessions'); } },
+  { title: "داشبورد اصلی", icon: "ph-squares-four", keywords: ["خانه", "داشبورد", "اصلی", "home", "dashboard"], action: () => switchView('view-dashboard', document.querySelectorAll('.sidebar .nav-item')[0]) },
+  
+  { title: "ابزار کاوش هوشمند (کرالر)", icon: "ph-robot", keywords: ["کرالر", "کاوش", "جستجو", "ربات", "crawler", "شروع", "دیوار", "شیپور"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
+  { title: "کرال جدید (ثبت کاوشگر)", icon: "ph-plus-circle", keywords: ["جدید", "ثبت", "ایجاد", "کرال", "دیوار", "شیپور", "اضافه"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('new-crawl', document.querySelectorAll('#view-crawler .inner-nav-item')[0]); } },
+  { title: "کرال‌های در حال انجام", icon: "ph-spinner", keywords: ["در حال انجام", "جاری", "فعال", "running", "active"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('running-crawls', document.getElementById('nav-running-crawls')); } },
+  { title: "تاریخچه کرال‌ها (انجام شده)", icon: "ph-clock", keywords: ["انجام شده", "تاریخچه", "دانلود", "csv", "json", "خروجی", "لیست", "history"], action: () => { switchView('view-crawler', document.querySelectorAll('.sidebar .nav-item')[1]); switchCrawlerTab('all-crawls', document.getElementById('nav-all-crawls')); } },
+  
+  { title: "بخش ارسال پیام انبوه", icon: "ph-paper-plane-right", keywords: ["ارسال", "پیام", "انبوه", "روبیکا", "بله", "واتساپ", "تلگرام", "کمپین", "sender", "پیامک"], action: () => switchView('view-sender', document.querySelectorAll('.sidebar .nav-item')[2]) },
+  
+  { title: "بانک اطلاعاتی", icon: "ph-database", keywords: ["بانک اطلاعاتی", "دیتابیس", "نمایش", "جدول", "database", "دیتا", "شماره", "استخراج"], action: () => switchView('view-database', document.querySelectorAll('.sidebar .nav-item')[3]) },
+  
+  { title: "تنظیمات - پیکربندی کرالرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کرالر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
+  { title: "تنظیمات - پیکربندی پیام‌رسان‌ها", icon: "ph-chat-circle-dots", keywords: ["تنظیمات", "پیام‌رسان", "پلتفرم", "ارسال", "بله", "روبیکا", "واتساپ"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('platforms'); } },
+  { title: "تنظیمات - نشست‌ها (احراز هویت)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "شیپور", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('sessions'); } },
+  
   { title: "تغییر رمز عبور", icon: "ph-lock-key", keywords: ["رمز", "عبور", "پسورد", "امنیت", "password"], action: () => openPasswordModal() },
-  { title: "داشبورد اصلی", icon: "ph-squares-four", keywords: ["خانه", "داشبورد", "اصلی", "home", "dashboard"], action: () => switchView('view-dashboard', document.querySelector('[onclick="switchView(\'view-dashboard\', this)"]')) }
 ];
 
 function handleGlobalSearch() {
@@ -2341,6 +2384,7 @@ async function loadDatabaseCrawls() {
       container.innerHTML = '';
             data.data.forEach(item => {
         const card = document.createElement('div');
+        card.id = 'db-crawl-card-' + item.id;
         card.style.cssText = 'background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 15px 20px; display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; flex-wrap: nowrap; overflow-x: auto;';
         card.onmouseover = function() { this.style.borderColor = 'rgba(0, 240, 255, 0.3)'; this.style.background = 'rgba(25, 32, 45, 0.8)'; };
         card.onmouseout = function() { this.style.borderColor = 'rgba(255,255,255,0.05)'; this.style.background = 'rgba(18, 23, 33, 0.6)'; };
@@ -2376,6 +2420,15 @@ async function loadDatabaseCrawls() {
         `;
         container.appendChild(card);
       });
+      
+      if (window.highlightDbCrawlId) {
+          const targetCard = document.getElementById('db-crawl-card-' + window.highlightDbCrawlId);
+          if (targetCard) {
+              targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              targetCard.style.animation = 'highlightGlow 2s ease-out';
+          }
+          window.highlightDbCrawlId = null; // reset
+      }
     }
   } catch (e) {
     container.innerHTML = '<p style="color: #ff4d4f; font-size: 14px;">خطا در دریافت اطلاعات از سرور.</p>';
