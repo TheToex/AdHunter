@@ -2423,6 +2423,371 @@ async function loadDatabaseCrawls() {
   }
 }
 
+// ==========================================
+// --- Database Import & Merge Functions ---
+// ==========================================
+
+function openImportDatabaseModal(fromPopState = false) {
+  const modal = document.getElementById('import-db-modal');
+  if (!modal) return;
+
+  const fileInput = document.getElementById('input-import-json-file');
+  if (fileInput) fileInput.value = '';
+
+  const labelEl = document.getElementById('label-import-json');
+  if (labelEl) labelEl.textContent = 'کلیک کنید یا فایل JSON را اینجا بکشید';
+
+  const sublabelEl = document.getElementById('sublabel-import-json');
+  if (sublabelEl) {
+    sublabelEl.textContent = 'فایل‌های استخراج‌شده آگهی‌ها (*.json)';
+    sublabelEl.style.color = 'var(--text-muted)';
+  }
+
+  const dropzone = document.getElementById('dropzone-import-json');
+  if (dropzone) {
+    dropzone.style.borderColor = 'rgba(0, 240, 255, 0.25)';
+    dropzone.style.background = 'rgba(0,0,0,0.3)';
+    initImportDropzone();
+  }
+
+  const topicInput = document.getElementById('input-import-topic');
+  if (topicInput) topicInput.value = '';
+
+  const detectedInfo = document.getElementById('import-detected-info');
+  if (detectedInfo) detectedInfo.style.display = 'none';
+
+  modal.style.display = 'flex';
+  setTimeout(() => modal.classList.add('show'), 10);
+
+  if (!fromPopState) {
+    history.pushState({ importModalOpen: true }, "");
+  }
+}
+
+function closeImportDatabaseModal(fromPopState = false) {
+  const modal = document.getElementById('import-db-modal');
+  if (!modal) return;
+  modal.classList.remove('show');
+  setTimeout(() => { modal.style.display = 'none'; }, 250);
+  if (!fromPopState && history.state && history.state.importModalOpen) {
+    history.back();
+  }
+}
+
+function onImportJsonSelected(input) {
+  const file = input.files && input.files[0];
+  const labelEl = document.getElementById('label-import-json');
+  const sublabelEl = document.getElementById('sublabel-import-json');
+  const dropzone = document.getElementById('dropzone-import-json');
+  const detectedInfo = document.getElementById('import-detected-info');
+  const detectedText = document.getElementById('import-detected-text');
+  const topicInput = document.getElementById('input-import-topic');
+
+  if (!file) return;
+
+  const sizeKB = (file.size / 1024).toFixed(1);
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+  const displaySize = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+
+  if (labelEl) {
+    labelEl.innerHTML = `<span style="color: #4ade80; font-weight: bold;">✔ فایل انتخاب شد:</span> ${file.name}`;
+  }
+  if (sublabelEl) {
+    sublabelEl.innerHTML = `حجم فایل: <strong style="color: #fff;">${displaySize}</strong>`;
+  }
+  if (dropzone) {
+    dropzone.style.borderColor = 'rgba(74, 222, 128, 0.6)';
+    dropzone.style.background = 'rgba(74, 222, 128, 0.05)';
+  }
+
+  // Auto-fill topic with file name if topic is empty
+  const baseName = file.name.replace(/\.[^/.]+$/, "");
+  if (topicInput && (!topicInput.value || topicInput.value.trim() === '')) {
+    topicInput.value = baseName;
+  }
+
+  // Read and validate JSON
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      let count = 0;
+      if (Array.isArray(parsed)) {
+        count = parsed.length;
+      } else if (parsed && parsed.data && Array.isArray(parsed.data)) {
+        count = parsed.data.length;
+      } else if (parsed && parsed.crawls && Array.isArray(parsed.crawls)) {
+        count = parsed.crawls.reduce((acc, c) => acc + (c.item_count || (c.data ? c.data.length : 0)), 0);
+      } else if (typeof parsed === 'object') {
+        count = 1;
+      }
+
+      if (detectedInfo && detectedText) {
+        detectedText.textContent = `تعداد ${count} رکورد با ساختار معتبر در فایل شناسایی شد.`;
+        detectedInfo.style.background = 'rgba(74, 222, 128, 0.1)';
+        detectedInfo.style.borderColor = 'rgba(74, 222, 128, 0.25)';
+        detectedInfo.style.color = '#4ade80';
+        detectedInfo.style.display = 'flex';
+      }
+    } catch (err) {
+      if (detectedInfo && detectedText) {
+        detectedText.textContent = 'هشدار: ساختار فایل JSON ممکن است دارای اشکال نگارشی باشد.';
+        detectedInfo.style.background = 'rgba(255, 77, 79, 0.1)';
+        detectedInfo.style.borderColor = 'rgba(255, 77, 79, 0.3)';
+        detectedInfo.style.color = '#ff4d4f';
+        detectedInfo.style.display = 'flex';
+      }
+    }
+  };
+  reader.readAsText(file.slice(0, 500000));
+}
+
+function initImportDropzone() {
+  const dropzone = document.getElementById('dropzone-import-json');
+  const input = document.getElementById('input-import-json-file');
+  if (!dropzone || !input || dropzone._dragInitDone) return;
+  dropzone._dragInitDone = true;
+
+  ['dragenter', 'dragover'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.style.borderColor = 'var(--accent)';
+      dropzone.style.background = 'rgba(0, 240, 255, 0.08)';
+    }, false);
+  });
+
+  ['dragleave', 'drop'].forEach(eventName => {
+    dropzone.addEventListener(eventName, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropzone.style.borderColor = '';
+      dropzone.style.background = 'rgba(0, 0, 0, 0.3)';
+    }, false);
+  });
+
+  dropzone.addEventListener('drop', (e) => {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files && files.length) {
+      input.files = files;
+      onImportJsonSelected(input);
+    }
+  }, false);
+}
+
+async function submitImportDatabase(btn) {
+  const fileInput = document.getElementById('input-import-json-file');
+  const file = fileInput ? fileInput.files[0] : null;
+
+  if (!file) {
+    alert('لطفاً ابتدا فایل JSON بانک اطلاعاتی را انتخاب کنید.');
+    return;
+  }
+
+  const topicInput = document.getElementById('input-import-topic');
+  const topic = topicInput ? topicInput.value.trim() : '';
+  if (!topic) {
+    alert('لطفاً یک نام یا عنوان برای بانک اطلاعاتی وارد کنید.');
+    return;
+  }
+
+  const platformSelect = document.getElementById('select-import-platform');
+  const platform = platformSelect ? platformSelect.value : 'سفارشی';
+
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 16px;"></i> در حال ثبت...';
+  }
+
+  const formData = new FormData();
+  formData.append('json_file', file);
+  formData.append('topic', topic);
+  formData.append('platform', platform);
+
+  try {
+    const res = await fetch('api/crawls.php?action=import', {
+      method: 'POST',
+      body: formData
+    });
+    const data = await res.json();
+
+    if (data.status === 'success') {
+      closeImportDatabaseModal();
+      showToast('بارگزاری موفق', data.message || 'بانک اطلاعاتی ثبت شد.', 'success');
+      loadDatabaseCrawls();
+    } else {
+      alert('خطا در بارگزاری: ' + (data.message || 'خطای سرور'));
+    }
+  } catch (err) {
+    alert('خطا در برقراری ارتباط با سرور: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }
+}
+
+// --- Merge Databases Logic ---
+
+async function openMergeDatabasesModal(fromPopState = false) {
+  const modal = document.getElementById('merge-db-modal');
+  const container = document.getElementById('merge-db-list-container');
+  const newTopicInput = document.getElementById('input-merge-new-topic');
+  const selectAllChk = document.getElementById('chk-merge-select-all');
+
+  if (!modal || !container) return;
+
+  if (newTopicInput) newTopicInput.value = '';
+  if (selectAllChk) selectAllChk.checked = false;
+  updateMergeSelectionCount();
+
+  container.innerHTML = '<p style="color: var(--text-muted); font-size: 12px; text-align: center; margin: 20px 0;"><i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 18px; display: block; margin-bottom: 5px;"></i> در حال دریافت لیست بانک‌ها...</p>';
+
+  modal.style.display = 'flex';
+  setTimeout(() => modal.classList.add('show'), 10);
+
+  if (!fromPopState) {
+    history.pushState({ mergeModalOpen: true }, "");
+  }
+
+  try {
+    const res = await fetch('api/crawls.php?action=list');
+    const data = await res.json();
+
+    if (data.status === 'success' && Array.isArray(data.data) && data.data.length > 0) {
+      container.innerHTML = '';
+      data.data.forEach(item => {
+        const row = document.createElement('label');
+        row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; cursor: pointer; transition: 0.2s;';
+        row.onmouseover = function() { this.style.background = 'rgba(255,255,255,0.07)'; };
+        row.onmouseout = function() { this.style.background = 'rgba(255,255,255,0.03)'; };
+
+        row.innerHTML = `
+          <div style="display: flex; align-items: center; gap: 9px; min-width: 0;">
+            <input type="checkbox" class="merge-crawl-checkbox" value="${item.id}" data-count="${item.item_count}" onchange="updateMergeSelectionCount()" style="accent-color: #a855f7; width: 16px; height: 16px; cursor: pointer; flex-shrink: 0;">
+            <span style="color: white; font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${item.topic}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 11px; flex-shrink: 0;">
+            <span style="color: var(--text-muted);">${item.platform}</span>
+            <span style="background: rgba(74, 222, 128, 0.15); color: #4ade80; padding: 2px 7px; border-radius: 6px; font-weight: 500;">${item.item_count} رکورد</span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+    } else {
+      container.innerHTML = '<p style="color: var(--text-muted); font-size: 13px; text-align: center; margin: 25px 0;">بانک اطلاعاتی برای ترکیب یافت نشد.</p>';
+    }
+  } catch (err) {
+    container.innerHTML = '<p style="color: #ff4d4f; font-size: 13px; text-align: center; margin: 25px 0;">خطا در دریافت لیست بانک‌ها.</p>';
+  }
+}
+
+function closeMergeDatabasesModal(fromPopState = false) {
+  const modal = document.getElementById('merge-db-modal');
+  if (!modal) return;
+  modal.classList.remove('show');
+  setTimeout(() => { modal.style.display = 'none'; }, 250);
+  if (!fromPopState && history.state && history.state.mergeModalOpen) {
+    history.back();
+  }
+}
+
+function toggleSelectAllMerge(master) {
+  const checkboxes = document.querySelectorAll('.merge-crawl-checkbox');
+  checkboxes.forEach(chk => {
+    chk.checked = master.checked;
+  });
+  updateMergeSelectionCount();
+}
+
+function updateMergeSelectionCount() {
+  const checkboxes = document.querySelectorAll('.merge-crawl-checkbox:checked');
+  const countEl = document.getElementById('merge-selection-count');
+  const newTopicInput = document.getElementById('input-merge-new-topic');
+  if (!countEl) return;
+
+  let totalRecords = 0;
+  const names = [];
+  checkboxes.forEach(chk => {
+    totalRecords += parseInt(chk.getAttribute('data-count') || '0', 10);
+    const nameSpan = chk.parentElement ? chk.parentElement.querySelector('span') : null;
+    if (nameSpan) names.push(nameSpan.textContent.trim());
+  });
+
+  const numSelected = checkboxes.length;
+  countEl.textContent = `${numSelected} بانک (${totalRecords} رکورد) انتخاب شده`;
+
+  if (newTopicInput && (!newTopicInput.value || newTopicInput.value.startsWith('بانک تجمیعی'))) {
+    if (numSelected >= 2) {
+      newTopicInput.value = `بانک تجمیعی (${names.slice(0, 2).join(' + ')}${names.length > 2 ? ' و...' : ''})`;
+    } else {
+      newTopicInput.value = '';
+    }
+  }
+}
+
+async function submitMergeDatabases(btn) {
+  const checkedBoxes = document.querySelectorAll('.merge-crawl-checkbox:checked');
+  const ids = Array.from(checkedBoxes).map(chk => parseInt(chk.value, 10));
+
+  if (ids.length < 2) {
+    alert('لطفاً حداقل ۲ بانک اطلاعاتی را برای ترکیب انتخاب کنید.');
+    return;
+  }
+
+  const topicInput = document.getElementById('input-merge-new-topic');
+  const newTopic = topicInput ? topicInput.value.trim() : '';
+
+  if (!newTopic) {
+    alert('لطفاً یک نام دلخواه برای بانک اطلاعاتی جدید وارد کنید.');
+    return;
+  }
+
+  const removeDuplicates = document.getElementById('chk-merge-dedup')?.checked ? true : false;
+
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 16px;"></i> در حال ایجاد...';
+  }
+
+  try {
+    const res = await fetch('api/crawls.php?action=merge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ids: ids,
+        new_topic: newTopic,
+        remove_duplicates: removeDuplicates,
+        platform: 'ترکیبی'
+      })
+    });
+    const data = await res.json();
+
+    if (data.status === 'success') {
+      let msg = data.message || 'بانک تجمیعی جدید ایجاد شد.';
+      if (data.duplicates_removed > 0) {
+        msg += ` (${data.duplicates_removed} رکورد تکراری حذف گردید)`;
+      }
+      closeMergeDatabasesModal();
+      showToast('ترکیب موفق', msg, 'success');
+      loadDatabaseCrawls();
+    } else {
+      alert('خطا در ترکیب بانک‌ها: ' + (data.message || 'خطای ناشناخته'));
+    }
+  } catch (err) {
+    alert('خطا در برقراری ارتباط با سرور: ' + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }
+}
+
 
 function closeCsvPreviewModal(fromPopState = false) {
     const modal = document.getElementById('csv-preview-modal');
@@ -2572,6 +2937,18 @@ window.addEventListener('popstate', (e) => {
   const csvModal = document.getElementById('csv-preview-modal');
   if (csvModal && csvModal.classList.contains('show') && !state.csvPreviewModalOpen) {
     closeCsvPreviewModal(true);
+    handled = true;
+  }
+
+  const importModal = document.getElementById('import-db-modal');
+  if (importModal && (importModal.classList.contains('show') || importModal.style.display === 'flex') && !state.importModalOpen) {
+    closeImportDatabaseModal(true);
+    handled = true;
+  }
+
+  const mergeModal = document.getElementById('merge-db-modal');
+  if (mergeModal && (mergeModal.classList.contains('show') || mergeModal.style.display === 'flex') && !state.mergeModalOpen) {
+    closeMergeDatabasesModal(true);
     handled = true;
   }
   

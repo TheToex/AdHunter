@@ -66,7 +66,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </head>
 <body>
 <!-- Sidebar -->
-<aside class="sidebar">
+<aside class="sidebar" onselectstart="return false;">
 <div class="logo">
 <img alt="Logo" height="45" src="assets/logo.svg" width="45"/>
 <span class="logo-text">AdHunter</span>
@@ -211,7 +211,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="page-view" id="view-crawler" style="display: none; height: 100%;">
 <div style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Inner Sidebar -->
-<div class="card" style="width: 250px; flex-shrink: 0; padding: 20px;">
+<div class="card inner-sidebar" style="width: 250px; flex-shrink: 0; padding: 20px;" onselectstart="return false;">
 <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 16px; color: var(--accent);">منوی کاوشگر</h3>
 <div style="display: flex; flex-direction: column; gap: 10px;">
 <div class="inner-nav-item active" onclick="switchCrawlerTab('new-crawl', this)">کاوش جدید</div>
@@ -323,7 +323,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div id="tab-running-crawls" style="display: none; height: 100%;">
 <div class="mobile-stack" style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Active Tasks List -->
-<div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;">
+<div class="inner-sidebar" style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 15px; overflow-y: auto;" onselectstart="return false;">
 <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--card-border); padding-bottom: 10px; margin-bottom: 15px;">
 <i class="ph ph-spinner-gap" id="running-tasks-spinner" style="color: var(--accent); font-size: 18px;"></i>
 <h3 class="noselect" style="margin: 0; font-size: 14px;">تسک‌های فعال</h3>
@@ -412,15 +412,25 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <!-- view-database -->
 <div class="page-view" id="view-database" style="display: none; flex: 1; min-height: 0; flex-direction: column;">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-    <h2 class="noselect" style="margin: 0; color: var(--text-main); font-size: 20px; display: flex; align-items: center; gap: 8px;">
-      <i class="ph ph-database" style="color: var(--accent);"></i> بانک اطلاعاتی
-    </h2>
-    <button class="glow-btn outline" onclick="loadDatabaseCrawls()" style="padding: 8px 15px; font-size: 13px; width: fit-content;">
-      <i class="ph ph-arrows-clockwise"></i> بروزرسانی
-    </button>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px;">
+    <div>
+      <h2 class="noselect" style="margin: 0 0 5px 0; color: var(--text-main); font-size: 20px; display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-database" style="color: var(--accent);"></i> بانک اطلاعاتی
+      </h2>
+      <p style="color: var(--text-muted); font-size: 13px; margin: 0;">مدیریت، بارگزاری و ترکیب داده‌ها و آگهی‌های استخراج‌شده</p>
+    </div>
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <button class="glow-btn" onclick="openImportDatabaseModal()" style="padding: 8px 16px; font-size: 13px; width: fit-content; display: flex; align-items: center; gap: 6px; border-radius: 20px;">
+        <i class="ph ph-cloud-arrow-up" style="font-size: 17px;"></i> بارگزاری بانک جدید (JSON)
+      </button>
+      <button class="glow-btn purple" onclick="openMergeDatabasesModal()" style="padding: 8px 16px; font-size: 13px; width: fit-content; display: flex; align-items: center; gap: 6px; border-radius: 20px;">
+        <i class="ph ph-git-merge" style="font-size: 17px;"></i> ترکیب بانک‌های اطلاعاتی
+      </button>
+      <button class="glow-btn outline" onclick="loadDatabaseCrawls()" style="padding: 8px 15px; font-size: 13px; width: fit-content; display: flex; align-items: center; gap: 6px; border-radius: 20px;">
+        <i class="ph ph-arrows-clockwise" style="font-size: 17px;"></i> بروزرسانی
+      </button>
+    </div>
   </div>
-  <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">در این بخش می‌توانید تمامی داده‌های استخراج شده را مشاهده، دریافت و پیش‌نمایش کنید.</p>
   
   <div id="database-container" style="display: flex; flex-direction: column; gap: 15px; overflow-y: auto; padding-right: 5px; flex: 1;">
     <p style="color: var(--text-muted); font-size: 14px;">در حال بارگذاری...</p>
@@ -431,7 +441,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="page-view" id="view-settings" style="display: none; height: 100%;">
 <div class="mobile-stack" style="display: flex; height: 100%; gap: 20px; overflow: hidden; min-height: 0;">
 <!-- Settings Inner Sidebar -->
-<div style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px;">
+<div class="inner-sidebar" style="width: 250px; flex-shrink: 0; background: rgba(18, 23, 33, 0.5); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px;" onselectstart="return false;">
 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 25px;">
 <i class="ph ph-gear" style="color: var(--accent); font-size: 22px;"></i>
 <h3 class="noselect" style="margin: 0; font-size: 16px;">تنظیمات سیستم</h3>
@@ -894,6 +904,111 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div></main>
 <script src="assets/script.js?v=<?= time() ?>"></script>
+<!-- Import Database Modal -->
+<div class="modal-overlay" id="import-db-modal" onclick="if(event.target === this) closeImportDatabaseModal()" style="display: none;">
+  <div class="modal-box" style="max-width: 480px; width: 92%;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px;">
+      <h3 style="margin: 0; font-size: 16px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-cloud-arrow-up" style="font-size: 22px;"></i> بارگزاری بانک اطلاعاتی جدید (JSON)
+      </h3>
+      <i class="ph ph-x" style="cursor: pointer; font-size: 20px; color: var(--text-muted);" onclick="closeImportDatabaseModal()"></i>
+    </div>
+
+    <!-- Dropzone -->
+    <div id="dropzone-import-json" onclick="document.getElementById('input-import-json-file').click()" style="background: rgba(0,0,0,0.3); border: 2px dashed rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 20px; text-align: center; cursor: pointer; transition: 0.2s; margin-bottom: 16px;">
+      <input type="file" id="input-import-json-file" accept=".json" style="display: none;" onchange="onImportJsonSelected(this)">
+      <i class="ph ph-file-code" style="font-size: 32px; color: var(--accent); display: block; margin-bottom: 6px;"></i>
+      <div id="label-import-json" style="font-size: 13px; color: var(--text-main); font-weight: 500;">
+        کلیک کنید یا فایل JSON را اینجا بکشید
+      </div>
+      <div id="sublabel-import-json" style="font-size: 11px; color: var(--text-muted); margin-top: 3px;">فایل‌های استخراج‌شده آگهی‌ها (*.json)</div>
+    </div>
+
+    <!-- Detected records badge -->
+    <div id="import-detected-info" style="display: none; margin-bottom: 15px; padding: 10px 14px; border-radius: 8px; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.25); color: #4ade80; font-size: 12px; display: flex; align-items: center; gap: 8px;">
+      <i class="ph ph-check-circle" style="font-size: 18px;"></i>
+      <span id="import-detected-text">اطلاعات شناسایی شد</span>
+    </div>
+
+    <!-- Form Fields -->
+    <div style="margin-bottom: 14px;">
+      <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">نام / عنوان بانک اطلاعاتی:</label>
+      <input type="text" id="input-import-topic" class="custom-input" placeholder="مثال: فروشندگان لپ‌تاپ مشهد" style="width: 100%; font-size: 13px;">
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">پلتفرم منبع:</label>
+      <select id="select-import-platform" class="custom-input custom-select" style="width: 100%; font-size: 13px;">
+        <option value="دیوار">دیوار</option>
+        <option value="سفارشی">سفارشی / فایل خارجی</option>
+      </select>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button class="glow-btn" id="btn-submit-import" onclick="submitImportDatabase(this)" style="flex: 1; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+        <i class="ph ph-upload-simple"></i> بارگزاری و ثبت بانک
+      </button>
+      <button class="glow-btn outline" onclick="closeImportDatabaseModal()" style="width: 90px; padding: 11px; font-size: 13px;">
+        انصراف
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Merge Databases Modal -->
+<div class="modal-overlay" id="merge-db-modal" onclick="if(event.target === this) closeMergeDatabasesModal()" style="display: none;">
+  <div class="modal-box" style="max-width: 520px; width: 94%; max-height: 88vh; display: flex; flex-direction: column; padding: 22px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-shrink: 0;">
+      <h3 style="margin: 0; font-size: 16px; color: #a855f7; display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-git-merge" style="font-size: 22px;"></i> ترکیب و تجمیع بانک‌های اطلاعاتی
+      </h3>
+      <i class="ph ph-x" style="cursor: pointer; font-size: 20px; color: var(--text-muted);" onclick="closeMergeDatabasesModal()"></i>
+    </div>
+
+    <p style="color: var(--text-muted); font-size: 12px; margin: 0 0 12px 0; line-height: 1.5; flex-shrink: 0;">
+      بانک‌های اطلاعاتی مورد نظر خود را انتخاب کرده و یک نام دلخواه برای بانک تجمیعی جدید وارد کنید:
+    </p>
+
+    <!-- Selection Bar -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-shrink: 0; font-size: 12px;">
+      <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-main);">
+        <input type="checkbox" id="chk-merge-select-all" onchange="toggleSelectAllMerge(this)" style="accent-color: #a855f7; cursor: pointer;">
+        <span>انتخاب همه</span>
+      </label>
+      <span id="merge-selection-count" style="color: var(--accent); font-weight: bold;">۰ بانک انتخاب شده</span>
+    </div>
+
+    <!-- Scrollable Crawls List -->
+    <div id="merge-db-list-container" style="flex: 1; overflow-y: auto; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06); border-radius: 10px; padding: 8px; min-height: 140px; max-height: 220px; display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px;">
+      <p style="color: var(--text-muted); font-size: 12px; text-align: center; margin: 20px 0;">در حال دریافت لیست بانک‌ها...</p>
+    </div>
+
+    <!-- Form Inputs (Fixed at bottom) -->
+    <div style="flex-shrink: 0;">
+      <div style="margin-bottom: 12px;">
+        <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">نام بانک اطلاعاتی جدید:</label>
+        <input type="text" id="input-merge-new-topic" class="custom-input" placeholder="مثال: بانک تجمیعی لوازم و قطعات" style="width: 100%; font-size: 13px;">
+      </div>
+
+      <div style="margin-bottom: 14px; background: rgba(0,0,0,0.2); padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #4ade80; cursor: pointer;">
+          <input type="checkbox" id="chk-merge-dedup" checked style="accent-color: #4ade80; cursor: pointer; width: 15px; height: 15px;">
+          <span>حذف شماره‌های تکراری و تداخل‌ها در بانک جدید (پیشنهادی)</span>
+        </label>
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="glow-btn purple" id="btn-submit-merge" onclick="submitMergeDatabases(this)" style="flex: 1; padding: 10px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 6px;">
+          <i class="ph ph-git-merge"></i> ساخت بانک ترکیبی جدید
+        </button>
+        <button class="glow-btn outline" onclick="closeMergeDatabasesModal()" style="width: 85px; padding: 10px; font-size: 13px;">
+          انصراف
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Custom Alert Modal -->
 <div id="custom-alert-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 9999; align-items: center; justify-content: center;">
 <div style="background: linear-gradient(145deg, rgba(20, 25, 40, 0.9), rgba(10, 15, 25, 0.9)); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 20px; width: 90%; max-width: 380px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.1), inset 0 0 20px rgba(0, 240, 255, 0.02); overflow: hidden; animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
