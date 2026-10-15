@@ -440,6 +440,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کاوشگرها</div>
 <div class="inner-nav-item" id="nav-settings-platforms" onclick="switchSettingsTab('platforms')">پیکربندی پیام‌رسان‌ها</div>
 <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها</div>
+<div class="inner-nav-item" id="nav-settings-backup" onclick="switchSettingsTab('backup')">بکاپ و بازگردانی</div>
 <div class="inner-nav-item" style="opacity: 0.5; cursor: not-allowed;">مدیریت پروکسی‌ها (به زودی)</div>
 </div>
 </div>
@@ -732,6 +733,162 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 </div>
+</div>
+<!-- Backup & Restore Tab -->
+<div id="settings-tab-backup" style="display: none;">
+  <div style="margin-bottom: 14px;">
+    <h3 class="noselect" style="margin: 0 0 4px 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+      <i class="ph ph-hard-drives" style="font-size: 19px; color: var(--accent); transform: translateY(-1px);"></i>
+      پشتیبان‌گیری و بازگردانی اطلاعات (Backup &amp; Restore)
+    </h3>
+    <p style="color: var(--text-muted); font-size: 13px; margin: 0;">
+      در این بخش می‌توانید از تمام داده‌های سیستم یا بانک‌های اطلاعاتی کاوش نسخه پشتیبان تهیه کرده و در صورت نیاز آن‌ها را بازگردانی کنید.
+    </p>
+  </div>
+
+  <!-- Section 1: Downloads -->
+  <div style="margin-bottom: 18px;">
+    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+      <i class="ph ph-download-simple" style="color: var(--accent); font-size: 16px;"></i>
+      <h4 style="margin: 0; font-size: 14px; color: white;">دانلود فایل پشتیبان (Export)</h4>
+    </div>
+    <div class="backup-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+      <!-- Full Backup Card -->
+      <div class="card backup-card" style="padding: 16px 18px; background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+            <div style="width: 42px; height: 42px; border-radius: 11px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i class="ph ph-archive-box" style="font-size: 22px; color: var(--accent);"></i>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h4 style="margin: 0; font-size: 14px; color: white;">دانلود بکاپ کامل</h4>
+                <span style="font-size: 10.5px; background: rgba(0, 240, 255, 0.15); color: var(--accent); padding: 1.5px 7px; border-radius: 8px; font-weight: 500;">بسته ZIP</span>
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">دیتابیس + تنظیمات + نشست‌ها</div>
+            </div>
+          </div>
+          <p style="color: var(--text-muted); font-size: 12px; line-height: 1.6; margin: 0 0 12px 0;">
+            شامل تمامی جداول دیتابیس (بانک‌های اطلاعاتی کاوش + کاربران)، ساختار کامل SQL، فایل‌های پیکربندی کاوشگرها و توکن‌های نشست فعال.
+          </p>
+        </div>
+        <button class="glow-btn" onclick="downloadBackup('full', this)" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; font-size: 13px; border-radius: 10px;">
+          <i class="ph ph-download-simple" style="font-size: 16px;"></i>
+          دانلود بکاپ کامل
+        </button>
+      </div>
+
+      <!-- Database Crawls Backup Card -->
+      <div class="card backup-card" style="padding: 16px 18px; background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(74, 222, 128, 0.2); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+            <div style="width: 42px; height: 42px; border-radius: 11px; background: rgba(74, 222, 128, 0.1); border: 1px solid rgba(74, 222, 128, 0.25); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i class="ph ph-database" style="font-size: 22px; color: #4ade80;"></i>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <h4 style="margin: 0; font-size: 14px; color: white;">دانلود بکاپ از بانک‌های اطلاعاتی</h4>
+                <span style="font-size: 10.5px; background: rgba(74, 222, 128, 0.15); color: #4ade80; padding: 1.5px 7px; border-radius: 8px; font-weight: 500;">فرمت JSON</span>
+              </div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">آگهی‌ها + شماره‌ها + اطلاعات کاوش</div>
+            </div>
+          </div>
+          <p style="color: var(--text-muted); font-size: 12px; line-height: 1.6; margin: 0 0 12px 0;">
+            خروجی یکپارچه از کلیه داده‌های استخراج‌شده در بخش بانک اطلاعاتی (آگهی‌ها، شماره‌های تلفن، قیمت‌ها و شهرها) با حفظ ساختار داده.
+          </p>
+        </div>
+        <button class="glow-btn outline green" onclick="downloadBackup('database', this)" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; font-size: 13px; border-radius: 10px;">
+          <i class="ph ph-file-code" style="font-size: 16px;"></i>
+          دانلود بکاپ از بانک های اطلاعاتی
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Restores -->
+  <div>
+    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+      <i class="ph ph-arrow-counter-clockwise" style="color: #fbbf24; font-size: 16px;"></i>
+      <h4 style="margin: 0; font-size: 14px; color: white;">بازگردانی فایل پشتیبان (Restore &amp; Import)</h4>
+    </div>
+    <div class="backup-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+      <!-- Restore Full Card -->
+      <div class="card backup-card" style="padding: 16px 18px; background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i class="ph ph-arrows-clockwise" style="font-size: 20px; color: var(--accent);"></i>
+            </div>
+            <div>
+              <h4 style="margin: 0; font-size: 14px; color: white;">بازگردانی بکاپ کامل</h4>
+              <div style="font-size: 11px; color: var(--text-muted);">پشتیبانی از فایل‌های فشرده .zip</div>
+            </div>
+          </div>
+
+          <div id="dropzone-restore-full" onclick="document.getElementById('input-restore-full-file').click()" style="background: rgba(0,0,0,0.25); border: 1.5px dashed rgba(0, 240, 255, 0.25); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; margin-bottom: 10px;">
+            <input accept=".zip" id="input-restore-full-file" onchange="onBackupFileSelected('full', this)" style="display: none;" type="file"/>
+            <i class="ph ph-file-zip" style="font-size: 26px; color: var(--accent); display: block; margin-bottom: 4px;"></i>
+            <div id="label-restore-full" style="font-size: 12px; color: var(--text-main); font-weight: 500;">
+              کلیک کنید یا فایل ZIP را اینجا بکشید
+            </div>
+            <div id="sublabel-restore-full" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;">adhunter_full_backup_*.zip</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+            <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-main); cursor: pointer;">
+              <input checked="" id="chk-restore-full-configs" style="accent-color: var(--accent); cursor: pointer;" type="checkbox"/>
+              <span>بازیابی تنظیمات سیستم و نشست‌های فعال</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-muted); cursor: pointer;">
+              <input id="chk-restore-full-clean" style="accent-color: #ff4d4f; cursor: pointer;" type="checkbox"/>
+              <span>حذف اطلاعات فعلی بانک‌های اطلاعاتی قبل از بازگردانی</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="glow-btn" onclick="restoreBackup('full', this)" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; font-size: 13px; border-radius: 10px;">
+          <i class="ph ph-upload-simple" style="font-size: 16px;"></i>
+          اجرای بازگردانی بکاپ کامل
+        </button>
+      </div>
+
+      <!-- Restore Database Card -->
+      <div class="card backup-card" style="padding: 16px 18px; background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+            <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(74, 222, 128, 0.08); border: 1px solid rgba(74, 222, 128, 0.2); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+              <i class="ph ph-cloud-arrow-up" style="font-size: 20px; color: #4ade80;"></i>
+            </div>
+            <div>
+              <h4 style="margin: 0; font-size: 14px; color: white;">بازگردانی بانک‌های اطلاعاتی</h4>
+              <div style="font-size: 11px; color: var(--text-muted);">پشتیبانی از فایل‌های .json یا .zip</div>
+            </div>
+          </div>
+
+          <div id="dropzone-restore-db" onclick="document.getElementById('input-restore-db-file').click()" style="background: rgba(0,0,0,0.25); border: 1.5px dashed rgba(74, 222, 128, 0.25); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; transition: 0.2s; margin-bottom: 10px;">
+            <input accept=".json,.zip" id="input-restore-db-file" onchange="onBackupFileSelected('database', this)" style="display: none;" type="file"/>
+            <i class="ph ph-file-code" style="font-size: 26px; color: #4ade80; display: block; margin-bottom: 4px;"></i>
+            <div id="label-restore-db" style="font-size: 12px; color: var(--text-main); font-weight: 500;">
+              کلیک کنید یا فایل JSON / ZIP را اینجا بکشید
+            </div>
+            <div id="sublabel-restore-db" style="font-size: 10.5px; color: var(--text-muted); margin-top: 2px;">adhunter_database_backup_*.json</div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; background: rgba(0,0,0,0.2); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.04);">
+            <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: var(--text-muted); cursor: pointer;">
+              <input id="chk-restore-db-clean" style="accent-color: #ff4d4f; cursor: pointer;" type="checkbox"/>
+              <span>حذف داده‌های قبلی قبل از بازگردانی (پیش‌فرض: افزودن به داده‌ها)</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="glow-btn outline green" onclick="restoreBackup('database', this)" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px; font-size: 13px; border-radius: 10px;">
+          <i class="ph ph-upload-simple" style="font-size: 16px;"></i>
+          اجرای بازگردانی بانک اطلاعاتی
+        </button>
+      </div>
+    </div>
+  </div>
 </div>
 </div>
 </div>

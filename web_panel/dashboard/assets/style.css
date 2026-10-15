@@ -816,6 +816,17 @@ body::before {
   .login-box {
     padding: 25px !important;
   }
+
+  /* Backup Tab Mobile Responsive */
+  .backup-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+  #settings-tab-backup {
+    overflow: visible !important;
+    height: auto !important;
+    padding-bottom: 35px !important;
+  }
 }
 .page-view.active { display: flex !important; }
 

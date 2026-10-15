@@ -1169,10 +1169,12 @@ function switchSettingsTab(tabName, fromPopState = false) {
   const tabSessions = document.getElementById('settings-tab-sessions');
   const tabCrawler = document.getElementById('settings-tab-crawler');
   const tabPlatforms = document.getElementById('settings-tab-platforms');
+  const tabBackup = document.getElementById('settings-tab-backup');
   
   if(tabSessions) tabSessions.style.display = 'none';
   if(tabCrawler) tabCrawler.style.display = 'none';
   if(tabPlatforms) tabPlatforms.style.display = 'none';
+  if(tabBackup) tabBackup.style.display = 'none';
   
   // Update inner nav
   const viewSettings = document.getElementById('view-settings');
@@ -1192,6 +1194,8 @@ function switchSettingsTab(tabName, fromPopState = false) {
     loadCrawlerConfig('rubika');
     loadCrawlerConfig('bale');
     loadCrawlerConfig('whatsapp');
+  } else if (tabName === 'backup') {
+    initBackupDropzones();
   }
 }
 
@@ -2767,4 +2771,197 @@ function startPollingTask(taskId) {
             }
         }
     }, 1000);
+}
+
+// ==========================================
+// --- Backup & Restore Functions ---
+// ==========================================
+
+function downloadBackup(type, btn) {
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 18px;"></i> در حال دریافت...';
+  }
+  
+  showToast("در حال دانلود", "فایل پشتیبان در حال آماده‌سازی و ارسال به مرورگر است...", "success");
+
+  // Trigger native browser download
+  const downloadUrl = `api/backup.php?action=download_${type}`;
+  const a = document.createElement('a');
+  a.href = downloadUrl;
+  a.setAttribute('download', '');
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+
+  setTimeout(() => {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }, 2500);
+}
+
+function onBackupFileSelected(type, input) {
+  const file = input.files && input.files[0];
+  const isFull = (type === 'full');
+  const labelEl = document.getElementById(`label-restore-${isFull ? 'full' : 'db'}`);
+  const sublabelEl = document.getElementById(`sublabel-restore-${isFull ? 'full' : 'db'}`);
+  const dropzone = document.getElementById(`dropzone-restore-${isFull ? 'full' : 'db'}`);
+  
+  if (file) {
+    const sizeKB = (file.size / 1024).toFixed(1);
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    const displaySize = file.size > 1024 * 1024 ? `${sizeMB} MB` : `${sizeKB} KB`;
+    
+    if (labelEl) {
+      labelEl.innerHTML = `<span style="color: #4ade80; font-weight: bold;">✔ فایل انتخاب شد:</span> ${file.name}`;
+    }
+    if (sublabelEl) {
+      sublabelEl.innerHTML = `حجم فایل: <strong style="color: #fff;">${displaySize}</strong> — جهت تغییر کلیک کنید`;
+      sublabelEl.style.color = '#e2e8f0';
+    }
+    if (dropzone) {
+      dropzone.style.borderColor = 'rgba(74, 222, 128, 0.6)';
+      dropzone.style.background = 'rgba(74, 222, 128, 0.05)';
+    }
+  } else {
+    resetBackupFileInput(type);
+  }
+}
+
+function resetBackupFileInput(type) {
+  const isFull = (type === 'full');
+  const input = document.getElementById(isFull ? 'input-restore-full-file' : 'input-restore-db-file');
+  const labelEl = document.getElementById(isFull ? 'label-restore-full' : 'label-restore-db');
+  const sublabelEl = document.getElementById(isFull ? 'sublabel-restore-full' : 'sublabel-restore-db');
+  const dropzone = document.getElementById(isFull ? 'dropzone-restore-full' : 'dropzone-restore-db');
+  
+  if (input) input.value = '';
+  if (labelEl) {
+    labelEl.textContent = isFull ? 'کلیک کنید یا فایل ZIP را اینجا بکشید' : 'کلیک کنید یا فایل JSON / ZIP را اینجا بکشید';
+  }
+  if (sublabelEl) {
+    sublabelEl.textContent = isFull ? 'فایل‌های adhunter_full_backup_*.zip' : 'فایل‌های adhunter_database_backup_*.json';
+    sublabelEl.style.color = 'var(--text-muted)';
+  }
+  if (dropzone) {
+    dropzone.style.borderColor = isFull ? 'rgba(0, 240, 255, 0.25)' : 'rgba(74, 222, 128, 0.25)';
+    dropzone.style.background = 'rgba(0,0,0,0.3)';
+  }
+}
+
+async function restoreBackup(type, btn) {
+  const isFull = (type === 'full');
+  const fileInput = document.getElementById(isFull ? 'input-restore-full-file' : 'input-restore-db-file');
+  const file = fileInput ? fileInput.files[0] : null;
+
+  if (!file) {
+    alert(isFull ? 'لطفاً ابتدا فایل فشرده بکاپ (.zip) را انتخاب کنید.' : 'لطفاً ابتدا فایل بکاپ بانک اطلاعاتی (.json یا .zip) را انتخاب کنید.');
+    return;
+  }
+
+  const confirmMsg = isFull 
+    ? "آیا از بازگردانی بکاپ کامل اطمینان دارید؟ اطلاعات سیستم و بانک‌های اطلاعاتی بازگردانی خواهند شد."
+    : "آیا از بازگردانی این فایل به بانک اطلاعاتی اطمینان دارید؟";
+
+  const confirmed = await customConfirm(confirmMsg);
+  if (!confirmed) return;
+
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 18px;"></i> در حال بازگردانی...';
+  }
+
+  const formData = new FormData();
+  formData.append('backup_file', file);
+
+  if (isFull) {
+    const cleanBefore = document.getElementById('chk-restore-full-clean')?.checked ? '1' : '0';
+    const restoreConfigs = document.getElementById('chk-restore-full-configs')?.checked ? '1' : '0';
+    formData.append('clean_before', cleanBefore);
+    formData.append('restore_configs', restoreConfigs);
+  } else {
+    const cleanBefore = document.getElementById('chk-restore-db-clean')?.checked ? '1' : '0';
+    formData.append('clean_before', cleanBefore);
+  }
+
+  try {
+    const response = await fetch(`api/backup.php?action=restore_${type}`, {
+      method: 'POST',
+      body: formData
+    });
+
+    const res = await response.json();
+    if (res.status === 'success') {
+      showToast("بازگردانی موفق", res.message || "اطلاعات با موفقیت بازگردانی شد.", "success");
+      
+      let msg = res.message || "عملیات بازگردانی با موفقیت انجام شد.";
+      if (res.crawls_count !== undefined) {
+        msg += `\n\nتعداد ${res.crawls_count} بانک اطلاعاتی (${res.items_count || 0} رکورد) با موفقیت بازیابی شدند.`;
+      } else if (res.stats) {
+        if (res.stats.crawls_restored !== undefined) {
+          msg += `\n• بانک‌های اطلاعاتی بازیابی‌شده: ${res.stats.crawls_restored}`;
+        }
+        if (res.stats.configs_restored !== undefined) {
+          msg += `\n• فایل‌های پیکربندی و نشست: ${res.stats.configs_restored}`;
+        }
+      }
+      alert(msg);
+      resetBackupFileInput(type);
+
+      // Refresh database crawls view if active
+      if (typeof loadDatabaseCrawls === 'function') {
+        loadDatabaseCrawls();
+      }
+    } else {
+      alert("خطا در بازگردانی بکاپ: " + (res.message || "خطای نامشخص از سرور"));
+    }
+  } catch (err) {
+    alert("خطا در برقراری ارتباط با سرور: " + err.message);
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }
+}
+
+// Drag & drop support for backup dropzones
+function initBackupDropzones() {
+  ['full', 'db'].forEach(key => {
+    const dropzone = document.getElementById(`dropzone-restore-${key}`);
+    const input = document.getElementById(`input-restore-${key === 'full' ? 'full' : 'db'}-file`);
+    if (!dropzone || !input || dropzone._dragInitDone) return;
+    dropzone._dragInitDone = true;
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.style.borderColor = 'var(--accent)';
+        dropzone.style.background = 'rgba(0, 240, 255, 0.08)';
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.style.borderColor = '';
+        dropzone.style.background = 'rgba(0, 0, 0, 0.3)';
+      }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      if (files && files.length) {
+        input.files = files;
+        onBackupFileSelected(key === 'full' ? 'full' : 'database', input);
+      }
+    }, false);
+  });
 }
