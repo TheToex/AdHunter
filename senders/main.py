@@ -119,6 +119,10 @@ async def whatsapp_logout():
 async def whatsapp_check_session():
     return await whatsapp_auth.check_session()
 
+@app.get("/api/whatsapp/auth/reset")
+async def whatsapp_reset():
+    return await whatsapp_auth.reset_whatsapp()
+
 
 @app.post("/api/send/rubika")
 async def send_rubika(payload: MessagePayload):

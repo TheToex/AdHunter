@@ -1,11 +1,9 @@
 import sys
 import os
+import subprocess
+import json
 from fastapi import FastAPI, BackgroundTasks
 from pydantic import BaseModel
-
-# Add Divar_Crawler to path so we can import it
-sys.path.append(os.path.join(os.path.dirname(__file__), "Divar_Crawler"))
-from Divar_Crawler.main import run as run_divar
 
 app = FastAPI(title="Crawler API")
 
@@ -22,14 +20,45 @@ def read_root():
     return {"status": "Crawler API is running"}
 
 def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str, city_id: int = 1, city_name: str = "تهران"):
-    if platform == "divar":
-        try:
-            run_divar(keyword, max_pages, task_id, city_id, city_name)
-        except Exception as e:
-            if task_id:
-                log_file = os.path.join(os.path.dirname(__file__), "tasks", f"{task_id}.log")
-                with open(log_file, "a", encoding="utf-8") as f:
-                    f.write(f"Crawler error: {e}\n[System] Crawling failed!\n")
+    crawler_dirs = {
+        "divar": "Divar_Crawler",
+        "sheypoor": "Sheypoor_Crawler"
+    }
+
+    crawler_folder = crawler_dirs.get(platform.lower())
+    tasks_dir = os.path.join(os.path.dirname(__file__), "tasks")
+    os.makedirs(tasks_dir, exist_ok=True)
+    log_file = os.path.join(tasks_dir, f"{task_id}.log") if task_id else None
+
+    if not crawler_folder:
+        if log_file:
+            with open(log_file, "a", encoding="utf-8") as f:
+                f.write(f"Unsupported crawler platform: {platform}\n[System] Crawling failed!\n")
+        return
+
+    crawler_path = os.path.join(os.path.dirname(__file__), crawler_folder)
+    code = (
+        f"import main\n"
+        f"main.run({json.dumps(keyword)}, {int(max_pages)}, {json.dumps(task_id)}, {int(city_id)}, {json.dumps(city_name)})\n"
+    )
+
+    try:
+        proc = subprocess.Popen(
+            [sys.executable, "-c", code],
+            cwd=crawler_path,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8"
+        )
+        stdout, _ = proc.communicate()
+        if proc.returncode != 0 and log_file:
+            with open(log_file, "a", encoding="utf-8") as f:
+                f.write(f"\n[System] Crawler process exited with error code {proc.returncode}:\n{stdout}\n[System] Crawling failed!\n")
+    except Exception as e:
+        if log_file:
+            with open(log_file, "a", encoding="utf-8") as f:
+                f.write(f"\n[System] Crawler execution error: {e}\n[System] Crawling failed!\n")
 
 @app.post("/api/crawl/start")
 def start_crawler(req: CrawlRequest, background_tasks: BackgroundTasks):

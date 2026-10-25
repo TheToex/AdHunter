@@ -1,8 +1,7 @@
 <?php
 ini_set("display_errors", 0);
 error_reporting(0);
-session_save_path("/var/www/sessions/adhunter");
-session_start();
+require_once __DIR__ . '/../../session_init.php';
 session_write_close();
 error_reporting(0);
 

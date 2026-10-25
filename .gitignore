@@ -20,6 +20,9 @@ senders/Whatsapp_Sender/whatsapp_session_firefox/
 *.session
 
 # Protected Sessions and Task Logs
-sessions/
+sessions/**
+!sessions/
+!sessions/**/
+!sessions/**/.gitkeep
 senders/tasks/*.log
 cookies.txt

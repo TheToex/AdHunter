@@ -119,7 +119,7 @@
 - **بدنه درخواست (JSON):**
 ```json
 {
-  "platform": "divar",
+  "platform": "divar | sheypoor",
   "keyword": "خودرو سواری",
   "city_id": 1,
   "city_name": "تهران",

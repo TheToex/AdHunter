@@ -36,9 +36,15 @@ def get_shared_whatsapp_driver(headless=True, force_restart=False):
     
     if headless:
         options.add_argument("-headless")
+    
+    options.add_argument("--width=1920")
+    options.add_argument("--height=1080")
+    options.page_load_strategy = "eager"
         
     options.set_preference("dom.webdriver.enabled", False)
     options.set_preference('useAutomationExtension', False)
+    options.set_preference("browser.cache.disk.enable", True)
+    options.set_preference("browser.cache.memory.enable", True)
     # Disable DNS over HTTPS (DoH) which often fails in restricted networks
     options.set_preference("network.trr.mode", 5)
     
@@ -70,17 +76,44 @@ def close_shared_whatsapp_driver():
 
 def is_whatsapp_logged_in(driver):
     try:
-        # Fast check if side panel exists
+        if not driver:
+            return False
+            
+        # 1. Fast check via localStorage (detects immediately upon pairing before chats finish syncing)
+        try:
+            has_wid = driver.execute_script("""
+                try {
+                    return !!(window.localStorage && (
+                        window.localStorage.getItem('last-wid') ||
+                        window.localStorage.getItem('last-wid-md') ||
+                        window.localStorage.getItem('WAToken1')
+                    ));
+                } catch(e) {
+                    return null;
+                }
+            """)
+            if has_wid is True:
+                return True
+        except:
+            pass
+
+        # 2. Fast check if side panel or chat icon exists
         side = driver.find_elements(By.XPATH, '//span[@data-icon="chat"] | //div[@id="side"]')
         if len(side) > 0:
             return True
             
-        # Check if the text "Link with phone number" exists (meaning NOT logged in)
-        link_btn = driver.find_elements(By.XPATH, '//*[contains(text(), "Log in with phone number") or contains(text(), "Link with phone number") or contains(text(), "شماره")]')
+        # 3. Check if syncing/loading chats screen is active (user confirmed code on phone)
+        syncing = driver.find_elements(By.XPATH, '//*[contains(text(), "Loading your chats") or contains(text(), "در حال بارگیری") or @role="progressbar"]')
+        if len(syncing) > 0:
+            return True
+
+        # 4. Check if the login screen is showing (meaning NOT logged in)
+        link_btn = driver.find_elements(By.XPATH, '//*[contains(text(), "Log in with phone number") or contains(text(), "Link with phone number") or contains(text(), "Scan to log in") or contains(text(), "شماره")]')
         if len(link_btn) > 0:
             return False
             
         return False
     except:
         return False
+
 

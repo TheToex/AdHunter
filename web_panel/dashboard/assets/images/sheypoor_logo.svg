@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="sheypoorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0066FF" />
+      <stop offset="100%" stop-color="#0044CC" />
+    </linearGradient>
+  </defs>
+  <rect width="48" height="48" rx="10" fill="url(#sheypoorGrad)" />
+  <!-- Stylized Bugle / Megaphone horn -->
+  <path d="M12 21 C12 18.5 14 18.5 16 19 L30 14 C32 13 34 14.5 34 17 L34 31 C34 33.5 32 35 30 34 L16 29 C14 29.5 12 29.5 12 27 Z" fill="#FFFFFF" />
+  <ellipse cx="34" cy="24" rx="2.5" ry="8.5" fill="#FF5252" />
+  <path d="M12 23 L10 23 C9 23 8 23.5 8 24.5 C8 25.5 9 26 10 26 L12 26 Z" fill="#FFFFFF" />
+</svg>

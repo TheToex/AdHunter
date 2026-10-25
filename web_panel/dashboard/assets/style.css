@@ -891,11 +891,19 @@ input[type=number] {
 
 
 /* === ADVANCED CUSTOM SELECT MENU === */
+.custom-select-wrapper,
+.custom-select-wrapper * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+
 .custom-select-trigger {
   padding: 12px 15px;
   background: rgba(0,0,0,0.3);
   border: 1px solid rgba(0, 240, 255, 0.3);
-  color: white;
+  color: #ffffff !important;
   border-radius: 8px;
   font-family: inherit;
   font-size: 14px;
@@ -904,6 +912,18 @@ input[type=number] {
   justify-content: space-between;
   align-items: center;
   transition: 0.3s;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+}
+.custom-select-trigger span,
+.custom-select-trigger.is-placeholder span {
+  color: #ffffff !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
 }
 .custom-select-trigger:hover, .custom-select-trigger.open {
   border-color: var(--accent);
@@ -912,6 +932,8 @@ input[type=number] {
 .custom-select-trigger i {
   color: var(--accent);
   transition: transform 0.3s;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 .custom-select-trigger.open i {
   transform: rotate(180deg);

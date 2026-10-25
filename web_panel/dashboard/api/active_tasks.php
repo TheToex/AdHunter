@@ -27,7 +27,14 @@ function getTasksFromDir($dir, $type) {
         // Extract task name from the first line or known pattern
         $name = "Task $taskId";
         if (preg_match('/Starting (.+?) for/i', $content, $m)) {
-            $name = "کاوش: " . $m[1];
+            $crawlerTarget = $m[1];
+            if (stripos($crawlerTarget, 'divar') !== false) {
+                $name = "کاوش دیوار";
+            } elseif (stripos($crawlerTarget, 'sheypoor') !== false) {
+                $name = "کاوش شیپور";
+            } else {
+                $name = "کاوش: " . $crawlerTarget;
+            }
         } elseif (preg_match('/Sending bulk to (\d+) numbers on (.+?)\.\.\./', $content, $m)) {
             $name = "ارسال گروهی " . ucfirst($m[2]);
         }

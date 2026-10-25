@@ -1,8 +1,7 @@
 <?php
 ini_set("display_errors", 0);
 error_reporting(0);
-session_save_path("/var/www/sessions/adhunter");
-session_start();
+require_once __DIR__ . '/../../session_init.php';
 session_write_close();
 error_reporting(0);
 header('Content-Type: application/json');
@@ -17,6 +16,27 @@ session_write_close();
 
 $action = $_GET['action'] ?? '';
 $cookie_file = '/var/www/sessions/crawlers/divar/divar_cookies.json';
+$sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.json';
+$sheypoor_local_cookie_file = __DIR__ . '/../../../sessions/crawlers/sheypoor/sheypoor_cookies.json';
+$sheypoor_crawler_cookie_file = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/sheypoor_cookies.json';
+
+function save_sheypoor_session_data(array $data): bool {
+    global $sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file;
+    $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    $paths = [$sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file];
+    $saved = false;
+    foreach ($paths as $path) {
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0777, true);
+        }
+        if (@file_put_contents($path, $json) !== false) {
+            @chmod($path, 0666);
+            $saved = true;
+        }
+    }
+    return $saved;
+}
 
 if ($action === 'get_divar_token') {
     if (file_exists($cookie_file)) {
@@ -31,6 +51,227 @@ if ($action === 'get_divar_token') {
     }
     echo json_encode(["status" => "error", "message" => "Token not found"]);
     exit;
+}
+
+if ($action === 'get_sheypoor_token') {
+    $token = null;
+    $phone = null;
+    $updated_at = null;
+    $candidates = [$sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file];
+    foreach ($candidates as $filePath) {
+        if (file_exists($filePath)) {
+            $raw = file_get_contents($filePath);
+            $data = json_decode($raw, true);
+            if (is_array($data)) {
+                $candToken = $data['token'] ?? $data['access_token'] ?? null;
+                if (!empty($candToken)) {
+                    $token = $candToken;
+                    $phone = $data['phone'] ?? null;
+                    $updated_at = $data['updated_at'] ?? null;
+                    break;
+                }
+            } elseif (is_string($raw) && strlen(trim($raw)) > 15) {
+                $token = trim($raw);
+                break;
+            }
+        }
+    }
+    if ($token) {
+        $masked = strlen($token) > 20 ? substr($token, 0, 10) . '••••••••••' . substr($token, -5) : '••••••••••••';
+        echo json_encode([
+            "status" => "success",
+            "token" => $masked,
+            "phone" => $phone,
+            "updated_at" => $updated_at
+        ]);
+        exit;
+    }
+    echo json_encode(["status" => "error", "message" => "Token not found"]);
+    exit;
+}
+
+if ($action === 'save_sheypoor_token') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    
+    if (isset($data['token']) && !empty(trim($data['token']))) {
+        $token = trim($data['token']);
+        if (stripos($token, 'Bearer ') === 0) {
+            $token = trim(substr($token, 7));
+        }
+        $cookies_dict = [
+            "token" => $token,
+            "phone" => $data['phone'] ?? null,
+            "updated_at" => date('Y-m-d H:i:s')
+        ];
+        save_sheypoor_session_data($cookies_dict);
+        
+        echo json_encode(["status" => "success", "message" => "توکن شیپور با موفقیت ثبت شد"]);
+        exit;
+    }
+    echo json_encode(["status" => "error", "message" => "توکن نامعتبر است"]);
+    exit;
+}
+
+if ($action === 'request_sheypoor_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = trim($data['phone'] ?? '');
+
+    // Normalize Persian/Arabic digits
+    $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    $arabic  = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    $english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    $phone = str_replace($persian, $english, $phone);
+    $phone = str_replace($arabic, $english, $phone);
+    $phone = preg_replace('/\D/', '', $phone);
+
+    if (str_starts_with($phone, '98') && strlen($phone) === 12) {
+        $phone = '0' . substr($phone, 2);
+    } elseif (str_starts_with($phone, '9') && strlen($phone) === 10) {
+        $phone = '0' . $phone;
+    }
+
+    if (strlen($phone) !== 11 || !str_starts_with($phone, '09')) {
+        echo json_encode(["status" => "error", "message" => "شماره موبایل نامعتبر است (مثال صحیح: 09123456789)"]);
+        exit;
+    }
+
+    $ch = curl_init('https://www.sheypoor.com/api/v10.0.0/auth/send');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["username" => $phone]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept: application/vnd.api+json',
+        'Content-Type: application/vnd.api+json'
+    ]);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_err = curl_error($ch);
+    curl_close($ch);
+
+    if ($curl_err) {
+        echo json_encode(["status" => "error", "message" => "خطا در ارتباط با سرور شیپور: " . $curl_err]);
+        exit;
+    }
+
+    $resData = json_decode($response, true);
+    if ($httpcode == 200 && isset($resData['success']) && $resData['success'] === true) {
+        $verify_token = $resData['data']['verify']['token'] ?? '';
+        echo json_encode([
+            "status" => "success",
+            "verify_token" => $verify_token,
+            "message" => $resData['message'] ?? "کد تایید با موفقیت ارسال شد"
+        ]);
+    } else {
+        $msg = $resData['message'] ?? "خطا در ارسال کد تایید از سمت شیپور";
+        if (!empty($resData['errors']) && is_array($resData['errors'])) {
+            $msg = implode(" - ", $resData['errors']);
+        }
+        echo json_encode(["status" => "error", "message" => $msg]);
+    }
+    exit;
+}
+
+if ($action === 'verify_sheypoor_code') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    $phone = trim($data['phone'] ?? '');
+    $code = trim($data['code'] ?? '');
+    $verify_token = trim($data['verify_token'] ?? '');
+
+    // Normalize code digits
+    $persian = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    $arabic  = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    $english = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    $code = str_replace($persian, $english, $code);
+    $code = str_replace($arabic, $english, $code);
+    $code = preg_replace('/\D/', '', $code);
+
+    if (empty($code)) {
+        echo json_encode(["status" => "error", "message" => "لطفاً کد تایید را وارد نمایید"]);
+        exit;
+    }
+    if (empty($verify_token)) {
+        echo json_encode(["status" => "error", "message" => "توکن اعتبارسنجی یافت نشد. لطفاً مجدداً شماره را وارد کنید."]);
+        exit;
+    }
+
+    $ch = curl_init('https://www.sheypoor.com/api/v10.0.0/auth/verify');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HEADER, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["verification_code" => $code]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept: application/vnd.api+json',
+        'Content-Type: application/vnd.api+json',
+        'Cookie: verify_token=Bearer ' . $verify_token,
+        'X-Verify-Token: ' . $verify_token
+    ]);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $raw_response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    $curl_err = curl_error($ch);
+    curl_close($ch);
+
+    if ($curl_err) {
+        echo json_encode(["status" => "error", "message" => "خطا در برقراری ارتباط با سرور شیپور: " . $curl_err]);
+        exit;
+    }
+
+    $response_headers = substr($raw_response, 0, $header_size);
+    $response_body = substr($raw_response, $header_size);
+    $resData = json_decode($response_body, true);
+
+    $token = null;
+    // Extract token from response JSON data
+    if (is_array($resData)) {
+        if (!empty($resData['data']['token'])) {
+            $token = $resData['data']['token'];
+        } elseif (!empty($resData['data']['access_token'])) {
+            $token = $resData['data']['access_token'];
+        } elseif (!empty($resData['token'])) {
+            $token = $resData['token'];
+        } elseif (!empty($resData['access_token'])) {
+            $token = $resData['access_token'];
+        }
+    }
+
+    // Extract token from Set-Cookie header if not in JSON body
+    if (!$token && preg_match('/Set-Cookie:\s*(?:access_token|token)=(?:Bearer\+?|Bearer%20)?([^;\r\n]+)/i', $response_headers, $m)) {
+        $token = urldecode(trim($m[1]));
+    }
+
+    if (($httpcode == 200 || $httpcode == 201) && $token) {
+        if (stripos($token, 'Bearer ') === 0) {
+            $token = trim(substr($token, 7));
+        }
+
+        $cookies_dict = [
+            "token" => $token,
+            "phone" => $phone,
+            "updated_at" => date("Y-m-d H:i:s")
+        ];
+        save_sheypoor_session_data($cookies_dict);
+
+        echo json_encode(["status" => "success", "message" => "نشست شیپور با موفقیت تایید و متصل شد"]);
+        exit;
+    } else {
+        $msg = "کد تایید اشتباه است یا منقضی شده است";
+        if (isset($resData['data']['validation_error']['verification_code'][0])) {
+            $msg = $resData['data']['validation_error']['verification_code'][0];
+        } elseif (isset($resData['message']) && !empty($resData['message'])) {
+            $msg = $resData['message'];
+        } elseif (!empty($resData['errors']) && is_array($resData['errors'])) {
+            $msg = implode(" - ", $resData['errors']);
+        }
+        echo json_encode(["status" => "error", "message" => $msg]);
+        exit;
+    }
 }
 
 if ($action === 'save_divar_token') {
@@ -118,6 +359,20 @@ if ($action === 'verify_code') {
 if ($action === 'delete_divar_token') {
     if (file_exists($cookie_file)) {
         @unlink($cookie_file);
+    }
+    echo json_encode(["status" => "success"]);
+    exit;
+}
+
+if ($action === 'delete_sheypoor_token') {
+    if (file_exists($sheypoor_cookie_file)) {
+        @unlink($sheypoor_cookie_file);
+    }
+    if (file_exists($sheypoor_local_cookie_file)) {
+        @unlink($sheypoor_local_cookie_file);
+    }
+    if (file_exists($sheypoor_crawler_cookie_file)) {
+        @unlink($sheypoor_crawler_cookie_file);
     }
     echo json_encode(["status" => "success"]);
     exit;
@@ -305,44 +560,62 @@ if ($action === 'request_whatsapp_code') {
         exit;
     }
 
-    set_time_limit(150); // allow up to 150 seconds execution
+    set_time_limit(50);
     $ch = curl_init('http://sender:8000/api/whatsapp/auth/request_code');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone]));
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 130);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 40);
     $response = curl_exec($ch);
-    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curl_err = curl_error($ch);
     curl_close($ch);
-    echo $response;
+    echo $response ?: json_encode(["status" => "error", "message" => "خطا در ارتباط با سرویس واتساپ: " . ($curl_err ?: "پاسخی دریافت نشد")]);
     exit;
 }
 
 if ($action === 'check_whatsapp_status') {
     $ch = curl_init('http://sender:8000/api/whatsapp/auth/status');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 4);
     $response = curl_exec($ch);
     curl_close($ch);
-    echo $response;
+    echo $response ?: json_encode(["status" => "pending"]);
     exit;
 }
 
 if ($action === 'get_whatsapp_token') {
     $ch = curl_init('http://sender:8000/api/whatsapp/auth/check_session');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 4);
     $response = curl_exec($ch);
     curl_close($ch);
-    echo $response;
+    echo $response ?: json_encode(["status" => "error"]);
     exit;
 }
 
 if ($action === 'delete_whatsapp_token') {
     $ch = curl_init('http://sender:8000/api/whatsapp/auth/logout');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
     $response = curl_exec($ch);
     curl_close($ch);
-    echo $response;
+    echo $response ?: json_encode(["status" => "success"]);
+    exit;
+}
+
+if ($action === 'reset_whatsapp_auth') {
+    $ch = curl_init('http://sender:8000/api/whatsapp/auth/reset');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 2);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+    $response = curl_exec($ch);
+    curl_close($ch);
+    echo $response ?: json_encode(["status" => "success"]);
     exit;
 }
 

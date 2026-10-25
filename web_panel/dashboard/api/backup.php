@@ -3,8 +3,7 @@ ini_set("display_errors", 0);
 error_reporting(0);
 
 // Use session for auth
-session_save_path("/var/www/sessions/adhunter");
-session_start();
+require_once __DIR__ . '/../../session_init.php';
 
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     http_response_code(401);
@@ -23,6 +22,8 @@ $action = $_GET['action'] ?? '';
 // Config and session paths
 $divar_config_file = __DIR__ . '/../../../crawlers/Divar_Crawler/crawler_settings.json';
 $divar_cookie_file = '/var/www/sessions/crawlers/divar/divar_cookies.json';
+$sheypoor_config_file = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/crawler_settings.json';
+$sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.json';
 $bale_config_file = '/var/www/sessions/senders/bale/settings.json';
 $rubika_config_file = '/var/www/sessions/senders/rubika/settings.json';
 $whatsapp_config_file = '/var/www/sessions/senders/whatsapp/settings.json';
@@ -118,6 +119,12 @@ if ($action === 'download_full') {
         }
         if (file_exists($divar_cookie_file)) {
             $zip->addFile($divar_cookie_file, 'configs/divar_cookies.json');
+        }
+        if (file_exists($sheypoor_config_file)) {
+            $zip->addFile($sheypoor_config_file, 'configs/sheypoor_crawler_settings.json');
+        }
+        if (file_exists($sheypoor_cookie_file)) {
+            $zip->addFile($sheypoor_cookie_file, 'configs/sheypoor_cookies.json');
         }
         if (file_exists($bale_config_file)) {
             $zip->addFile($bale_config_file, 'configs/bale_settings.json');
@@ -442,6 +449,26 @@ if ($action === 'restore_full') {
                 $dir = dirname($divar_cookie_file);
                 if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
                 @file_put_contents($divar_cookie_file, $divarCookie);
+                $configsRestored++;
+            }
+            // Sheypoor Crawler Config
+            $sheypoorCfg = $zip->getFromName('configs/sheypoor_crawler_settings.json');
+            if ($sheypoorCfg !== false) {
+                $dir = dirname($sheypoor_config_file);
+                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+                @file_put_contents($sheypoor_config_file, $sheypoorCfg);
+                $configsRestored++;
+            }
+            // Sheypoor Token
+            $sheypoorCookie = $zip->getFromName('configs/sheypoor_cookies.json');
+            if ($sheypoorCookie !== false) {
+                $dir = dirname($sheypoor_cookie_file);
+                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+                @file_put_contents($sheypoor_cookie_file, $sheypoorCookie);
+                $crawlerCookie = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/sheypoor_cookies.json';
+                $cDir = dirname($crawlerCookie);
+                if (!is_dir($cDir)) { @mkdir($cDir, 0777, true); }
+                @file_put_contents($crawlerCookie, $sheypoorCookie);
                 $configsRestored++;
             }
             // Bale Settings

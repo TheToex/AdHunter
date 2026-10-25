@@ -27,20 +27,33 @@ function initCustomSelects() {
         const optionsDiv = document.createElement('div');
         optionsDiv.className = 'custom-select-options';
         
-                const updateOptions = () => {
+                const updateTriggerText = () => {
+            const currentOpt = select.options[select.selectedIndex];
+            const text = currentOpt?.text || '';
+            const isPlaceholder = !currentOpt || !currentOpt.value || currentOpt.disabled || currentOpt.hidden;
+            const spanEl = selectedDiv.querySelector('span');
+            if (spanEl) spanEl.innerText = text;
+            if (isPlaceholder) {
+                selectedDiv.classList.add('is-placeholder');
+            } else {
+                selectedDiv.classList.remove('is-placeholder');
+            }
+        };
+
+        const updateOptions = () => {
             optionsDiv.innerHTML = '';
             Array.from(select.options).forEach((opt, index) => {
+                if (!opt.value || opt.disabled || opt.hidden || opt.hasAttribute('disabled') || opt.hasAttribute('hidden')) {
+                    return; // Do not add placeholder 'انتخاب کنید' into dropdown list
+                }
                 const optDiv = document.createElement('div');
                 optDiv.className = 'custom-select-option' + (index === select.selectedIndex ? ' selected' : '');
-                if (opt.hasAttribute('hidden') || opt.hasAttribute('disabled')) {
-                    optDiv.style.display = 'none';
-                }
                 optDiv.innerText = opt.text;
                 optDiv.dataset.value = opt.value;
                 optDiv.addEventListener('click', (e) => {
                     e.stopPropagation();
                     select.selectedIndex = index;
-                    selectedDiv.querySelector('span').innerText = opt.text;
+                    updateTriggerText();
                     optionsDiv.classList.remove('open');
                     selectedDiv.classList.remove('open');
                     
@@ -55,10 +68,11 @@ function initCustomSelects() {
         };
         
         updateOptions();
+        updateTriggerText();
         
         const observer = new MutationObserver(() => {
             updateOptions();
-            selectedDiv.querySelector('span').innerText = select.options[select.selectedIndex]?.text || '';
+            updateTriggerText();
         });
         observer.observe(select, { childList: true, subtree: true });
         
@@ -188,8 +202,9 @@ async function loadDashboardData() {
 
 async function checkDashboardSession() {
     try {
-        const [divarRes, baleRes, rubikaRes, whatsappRes] = await Promise.all([
+        const [divarRes, sheypoorRes, baleRes, rubikaRes, whatsappRes] = await Promise.all([
             fetch('api/settings.php?action=get_divar_token').catch(e => null),
+            fetch('api/settings.php?action=get_sheypoor_token').catch(e => null),
             fetch('api/settings.php?action=get_bale_token').catch(e => null),
             fetch('api/settings.php?action=get_rubika_token').catch(e => null),
             fetch('api/settings.php?action=get_whatsapp_token').catch(e => null)
@@ -201,13 +216,15 @@ async function checkDashboardSession() {
         };
 
         const divarData = await parseJson(divarRes);
+        const sheypoorData = await parseJson(sheypoorRes);
         const baleData = await parseJson(baleRes);
         const rubikaData = await parseJson(rubikaRes);
         const whatsappData = await parseJson(whatsappRes);
         
         let activeCount = 0;
-        let totalCount = 4;
+        let totalCount = 5;
         if (divarData && divarData.status === 'success') activeCount++;
+        if (sheypoorData && sheypoorData.status === 'success') activeCount++;
         if (baleData && baleData.status === 'success') activeCount++;
         if (rubikaData && rubikaData.status === 'success') activeCount++;
         if (whatsappData && whatsappData.status === 'success') activeCount++;
@@ -221,12 +238,15 @@ async function checkDashboardSession() {
         if (activeCount === totalCount) {
             if(card) card.style.borderColor = 'rgba(74, 222, 128, 0.3)';
             if(iconBg) { iconBg.style.background = 'rgba(74, 222, 128, 0.1)'; iconBg.style.color = '#4ade80'; }
+            if(text) text.style.color = '#4ade80';
         } else if (activeCount > 0) {
             if(card) card.style.borderColor = 'rgba(250, 204, 21, 0.3)';
             if(iconBg) { iconBg.style.background = 'rgba(250, 204, 21, 0.1)'; iconBg.style.color = '#facc15'; }
+            if(text) text.style.color = '#facc15';
         } else {
             if(card) card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
             if(iconBg) { iconBg.style.background = 'rgba(255, 77, 79, 0.1)'; iconBg.style.color = '#ff4d4f'; }
+            if(text) text.style.color = '#ff4d4f';
         }
     } catch(e) {
         console.error("Dashboard session check failed", e);
@@ -401,6 +421,7 @@ function switchView(viewId, element, fromPopState = false) {
   if (viewId === 'view-dashboard') {
     // Fix ApexCharts stretching bug when returning from display:none
     window.dispatchEvent(new Event('resize'));
+    checkDashboardSession();
   }
   if (viewId === 'view-database') {
     loadDatabaseCrawls();
@@ -673,10 +694,96 @@ document.addEventListener('click', function(event) {
 
 function showCrawlerForm() {
   const platform = document.getElementById('crawler-platform').value;
-  if(platform === 'divar') {
-    document.getElementById('divar-form').style.display = 'block';
-  } else {
-    document.getElementById('divar-form').style.display = 'none';
+  const divarForm = document.getElementById('divar-form');
+  const sheypoorForm = document.getElementById('sheypoor-form');
+  if (divarForm) divarForm.style.display = platform === 'divar' ? 'block' : 'none';
+  if (sheypoorForm) sheypoorForm.style.display = platform === 'sheypoor' ? 'block' : 'none';
+}
+
+async function startSheypoorCrawler() {
+  const keyword = document.getElementById('sheypoor-keyword').value;
+  const max_pages = Math.max(1, parseInt(document.getElementById('sheypoor-pages').value) || 1);
+  const citySelect = document.getElementById('sheypoor-city');
+  const city_id = parseInt(citySelect.value);
+  const city_name = citySelect.options[citySelect.selectedIndex].text;
+  if(!keyword) {
+    alert("لطفاً کلمه کلیدی را وارد کنید.");
+    return;
+  }
+  
+  // Switch to running crawls tab
+  const runningTabBtn = document.getElementById('nav-running-crawls');
+  switchCrawlerTab('running-crawls', runningTabBtn);
+  
+  // Generate task ID
+  const taskId = 'task_' + Date.now();
+  const taskName = `کاوش شیپور: ${keyword} در ${city_name}`;
+  
+  activeTasks[taskId] = {
+    name: taskName,
+    logs: [`<div style="color: #4ade80;">> [System] Starting Sheypoor crawler for keyword: "${keyword}"...</div>`],
+    status: 'running',
+    type: 'crawler'
+  };
+  showToast("شروع پردازش", `تسک "${taskName}" با موفقیت استارت خورد.`, 'success');
+  addNotification("شروع عملیات کاوش", `تسک "${taskName}" در پس‌زمینه در حال اجرا است.`, 'success');
+  
+  updateTasksSpinner();
+  // Remove "no tasks" message
+  const noTasksMsg = document.getElementById('no-tasks-msg');
+  if(noTasksMsg) noTasksMsg.style.display = 'none';
+  
+  // Add task to sidebar list
+  const taskList = document.getElementById('active-tasks-list');
+  const taskItem = document.createElement('div');
+  taskItem.id = `item-${taskId}`;
+  taskItem.className = 'task-list-item';
+  taskItem.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+      <div>
+        <div style="font-size: 13px; font-weight: bold; color: white;">${taskName}</div>
+        <div style="font-size: 11px; color: var(--accent); margin-top: 5px;" id="status-${taskId}">در حال اجرا...</div>
+      </div>
+      <div class="stop-task-btn" onclick="stopTask(event, '${taskId}')" style="color: #ff4d4f; font-size: 22px; cursor: pointer; padding: 2px; display: flex; align-items: center; justify-content: center;" title="توقف کاوش">
+        <i class="ph ph-stop-circle"></i>
+      </div>
+    </div>
+  `;
+  taskItem.style.cssText = 'padding: 12px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; transition: 0.3s;';
+  
+  taskItem.onmouseenter = () => { if(currentSelectedTask !== taskId) taskItem.style.borderColor = 'var(--accent)'; };
+  taskItem.onmouseleave = () => { if(currentSelectedTask !== taskId) taskItem.style.borderColor = 'rgba(255,255,255,0.1)'; };
+  taskItem.onclick = () => selectTask(taskId);
+  
+  taskList.appendChild(taskItem);
+  
+  // Select this task immediately
+  selectTask(taskId);
+  
+  // Start backend process
+  try {
+    const res = await fetch(`api/crawler.php?action=start`, { 
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            platform: 'sheypoor',
+            keyword: keyword,
+            max_pages: parseInt(max_pages),
+            task_id: taskId,
+            city_id: city_id,
+            city_name: city_name
+        })
+    });
+    const data = await res.json();
+    appendLog(taskId, `<div>> [Python Core] ${data.message}</div>`);
+    
+    // Check real-time logs via centralized polling
+    startPollingTask(taskId);
+  } catch (e) {
+    appendLog(taskId, `<div style="color: #ff4d4f;">> [Error] Failed to connect to Python crawler service.</div>`);
+    activeTasks[taskId].status = 'error'; updateTasksSpinner();
+    document.getElementById(`status-${taskId}`).innerText = 'خطا در اجرا';
+    document.getElementById(`status-${taskId}`).style.color = '#ff4d4f';
   }
 }
 
@@ -903,12 +1010,12 @@ function stopTask(event, taskId) {
 
 // --- Settings & Sessions Management ---
 async function checkDivarSessionUI() {
-  const btn = document.querySelector('#divar-session-action button');
+  const btn = document.querySelector('#divar-session-action button.glow-btn');
   const badge = document.getElementById('badge-divar');
   const form = document.getElementById('divar-session-form');
   const actionDiv = document.getElementById('divar-session-action');
   
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
+  if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
   
   try {
     const res = await fetch('api/settings.php?action=get_divar_token');
@@ -916,9 +1023,10 @@ async function checkDivarSessionUI() {
     
     if (data.status === 'success') {
       badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteDivarSession()" title="حذف نشست"></i></span>';
-      btn.innerHTML = 'بررسی مجدد وضعیت';
+      if (btn) btn.innerHTML = 'بررسی مجدد وضعیت';
       
       form.style.display = 'none';
+      if (actionDiv) actionDiv.style.display = 'block';
       
       // Update card border to green
       document.getElementById('card-divar').style.borderColor = 'rgba(74, 222, 128, 0.4)';
@@ -926,17 +1034,19 @@ async function checkDivarSessionUI() {
       
     } else {
       badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
+      if (btn) btn.innerHTML = 'بررسی وضعیت نشست دیوار';
       
       // Hide action button, show form
-      actionDiv.style.display = 'none';
+      if (actionDiv) actionDiv.style.display = 'none';
       form.style.display = 'block';
       
       // Update card border to red
       document.getElementById('card-divar').style.borderColor = 'rgba(255, 77, 79, 0.4)';
+      document.getElementById('card-divar').style.boxShadow = 'none';
     }
   } catch(e) {
     alert("خطا در ارتباط با سرور");
-    btn.innerHTML = 'بررسی وضعیت نشست دیوار';
+    if (btn) btn.innerHTML = 'بررسی وضعیت نشست دیوار';
   }
 }
 
@@ -947,8 +1057,8 @@ async function saveDivarTokenUI() {
     return;
   }
   
-  const btn = document.querySelector('#divar-session-form button');
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
+  const btn = document.querySelector('#divar-manual-login button');
+  if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
   
   try {
     const res = await fetch('api/settings.php?action=save_divar_token', {
@@ -960,22 +1070,185 @@ async function saveDivarTokenUI() {
     
     if (data.status === 'success') {
       alert("توکن با موفقیت در هسته سرور ذخیره شد!");
-      
-      // Reset UI to success state
       document.getElementById('divar-session-form').style.display = 'none';
       document.getElementById('divar-session-action').style.display = 'block';
-      checkDivarSessionUI(); // Recheck to show success badge
-      
+      checkDivarSessionUI();
+      checkDashboardSession();
     } else {
       alert("خطا در ذخیره توکن: " + data.message);
-      btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+      if (btn) btn.innerHTML = 'ثبت توکن دستی';
     }
   } catch(e) {
     alert("ارتباط با سرور برقرار نشد.");
-    btn.innerHTML = 'ثبت و فعال‌سازی نشست';
+    if (btn) btn.innerHTML = 'ثبت توکن دستی';
   }
 }
 
+let sheypoorVerifyToken = '';
+
+async function checkSheypoorSessionUI() {
+  const btn = document.querySelector('#sheypoor-session-action button.glow-btn');
+  const badge = document.getElementById('badge-sheypoor');
+  const form = document.getElementById('sheypoor-session-form');
+  const actionDiv = document.getElementById('sheypoor-session-action');
+  
+  if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=get_sheypoor_token');
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteSheypoorSession()" title="حذف نشست"></i></span>';
+      if (btn) btn.innerHTML = 'بررسی مجدد وضعیت';
+      if (form) form.style.display = 'none';
+      if (actionDiv) actionDiv.style.display = 'block';
+      
+      const card = document.getElementById('card-sheypoor');
+      if (card) {
+        card.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+        card.style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.1)';
+      }
+    } else {
+      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
+      if (btn) btn.innerHTML = 'بررسی وضعیت نشست شیپور';
+      if (actionDiv) actionDiv.style.display = 'none';
+      if (form) form.style.display = 'block';
+      
+      const card = document.getElementById('card-sheypoor');
+      if (card) {
+        card.style.borderColor = 'rgba(255, 77, 79, 0.4)';
+        card.style.boxShadow = 'none';
+      }
+    }
+  } catch(e) {
+    alert("خطا در ارتباط با سرور");
+    if (btn) btn.innerHTML = 'بررسی وضعیت نشست شیپور';
+  }
+}
+
+async function saveSheypoorTokenUI() {
+  const token = document.getElementById('input-sheypoor-token').value;
+  if (!token || token.length < 15) {
+    alert("لطفاً یک توکن معتبر شیپور وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#sheypoor-manual-login button');
+  if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=save_sheypoor_token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("توکن شیپور با موفقیت در هسته سرور ذخیره شد!");
+      document.getElementById('sheypoor-session-form').style.display = 'none';
+      document.getElementById('sheypoor-session-action').style.display = 'block';
+      checkSheypoorSessionUI();
+      checkDashboardSession();
+    } else {
+      alert("خطا در ذخیره توکن: " + data.message);
+      if (btn) btn.innerHTML = 'ثبت توکن دستی شیپور';
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+    if (btn) btn.innerHTML = 'ثبت توکن دستی شیپور';
+  }
+}
+
+async function requestSheypoorCode() {
+  const phone = document.getElementById('input-sheypoor-phone').value;
+  if (!phone || phone.length < 10) {
+    alert("لطفاً یک شماره موبایل معتبر وارد کنید (مثال: 09123456789).");
+    return;
+  }
+  
+  const btn = document.querySelector('#sheypoor-phone-step button');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ارسال...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch('api/settings.php?action=request_sheypoor_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      sheypoorVerifyToken = data.verify_token || '';
+      document.getElementById('sheypoor-phone-step').style.display = 'none';
+      document.getElementById('sheypoor-code-step').style.display = 'block';
+      const codeInput = document.getElementById('input-sheypoor-code');
+      if (codeInput) {
+        codeInput.value = '';
+        codeInput.focus();
+      }
+    } else {
+      alert(data.message || "خطا در ارسال کد تایید از سمت شیپور");
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+  } finally {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
+}
+
+async function verifySheypoorCode() {
+  const phone = document.getElementById('input-sheypoor-phone').value;
+  const code = document.getElementById('input-sheypoor-code').value;
+  
+  if (!code || code.length < 4) {
+    alert("لطفاً کد تایید ۴ رقمی پیامک شده را وارد کنید.");
+    return;
+  }
+  
+  const btn = document.querySelector('#sheypoor-code-step button.glow-btn');
+  const originalText = btn.innerHTML;
+  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید...';
+  btn.disabled = true;
+  
+  try {
+    const res = await fetch('api/settings.php?action=verify_sheypoor_code', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone: phone, code: code, verify_token: sheypoorVerifyToken })
+    });
+    const data = await res.json();
+    
+    if (data.status === 'success') {
+      alert("احراز هویت شیپور با موفقیت انجام شد و نشست متصل گردید!");
+      document.getElementById('sheypoor-session-form').style.display = 'none';
+      document.getElementById('sheypoor-session-action').style.display = 'block';
+      resetSheypoorAuth();
+      checkSheypoorSessionUI();
+      checkDashboardSession();
+    } else {
+      alert(data.message || "کد تایید اشتباه است یا منقضی شده");
+    }
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد.");
+  } finally {
+    btn.innerHTML = originalText;
+    btn.disabled = false;
+  }
+}
+
+function resetSheypoorAuth() {
+  document.getElementById('sheypoor-code-step').style.display = 'none';
+  document.getElementById('sheypoor-phone-step').style.display = 'block';
+  document.getElementById('input-sheypoor-code').value = '';
+  sheypoorVerifyToken = '';
+  const btn = document.querySelector('#sheypoor-phone-step button');
+  if (btn) btn.innerHTML = 'ارسال کد تایید پیامکی';
+}
 
 async function requestDivarCode() {
   const phone = document.getElementById('input-divar-phone').value;
@@ -1190,12 +1463,19 @@ function switchSettingsTab(tabName, fromPopState = false) {
   
   if (tabName === 'crawler') {
     loadCrawlerConfig('divar');
+    loadCrawlerConfig('sheypoor');
   } else if (tabName === 'platforms') {
     loadCrawlerConfig('rubika');
     loadCrawlerConfig('bale');
     loadCrawlerConfig('whatsapp');
   } else if (tabName === 'backup') {
     initBackupDropzones();
+  } else if (tabName === 'sessions') {
+    checkDivarSessionUI();
+    checkSheypoorSessionUI();
+    checkBaleSessionUI();
+    checkRubikaSessionUI();
+    checkWhatsappSessionUI();
   }
 }
 
@@ -1205,6 +1485,9 @@ async function loadCrawlerConfig(platform) {
     const data = await res.json();
     if (platform === 'divar') {
       const el = document.getElementById('config-divar-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
+    } else if (platform === 'sheypoor') {
+      const el = document.getElementById('config-sheypoor-delay');
       if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
     } else if (platform === 'bale') {
       const el = document.getElementById('config-bale-delay');
@@ -1367,8 +1650,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- Custom Number Input ---
-function adjustPages(delta) {
-    const input = document.getElementById('divar-pages');
+function adjustPages(delta, inputId = 'divar-pages') {
+    const input = document.getElementById(inputId);
     if (!input) return;
     let val = parseInt(input.value) || 1;
     val += delta;
@@ -1425,6 +1708,24 @@ async function deleteDivarSession() {
     const res = await fetch('api/settings.php?action=delete_divar_token');
     await res.json();
     checkDivarSessionUI();
+    checkDashboardSession();
+  } catch(e) {
+    alert("ارتباط با سرور برقرار نشد");
+  }
+}
+
+async function deleteSheypoorSession() {
+  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید نشست شیپور را حذف کنید؟");
+  if (!isConfirmed) return;
+  
+  const badge = document.getElementById('badge-sheypoor');
+  if (badge) badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
+  
+  try {
+    const res = await fetch('api/settings.php?action=delete_sheypoor_token');
+    await res.json();
+    checkSheypoorSessionUI();
+    checkDashboardSession();
   } catch(e) {
     alert("ارتباط با سرور برقرار نشد");
   }
@@ -1593,6 +1894,7 @@ async function deleteRubikaSession() {
     const res = await fetch('api/settings.php?action=delete_rubika_token');
     await res.json();
     checkRubikaSessionUI();
+    checkDashboardSession();
   } catch(e) {
     alert("ارتباط با سرور برقرار نشد");
   }
@@ -1761,6 +2063,7 @@ async function deleteBaleSession() {
     const res = await fetch('api/settings.php?action=delete_bale_token');
     await res.json();
     checkBaleSessionUI();
+    checkDashboardSession();
   } catch(e) {
     alert("ارتباط با سرور برقرار نشد");
   }
@@ -1775,6 +2078,9 @@ async function loadCrawlerConfig(platform) {
     const data = await res.json();
     if (platform === 'divar') {
       const el = document.getElementById('config-divar-delay');
+      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
+    } else if (platform === 'sheypoor') {
+      const el = document.getElementById('config-sheypoor-delay');
       if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
     } else if (platform === 'bale') {
       const el = document.getElementById('config-bale-delay');
@@ -2194,6 +2500,8 @@ async function saveCrawlerConfig(platform, btn) {
   let payload = {};
   if (platform === 'divar') {
     payload.delay = document.getElementById('config-divar-delay').value;
+  } else if (platform === 'sheypoor') {
+    payload.delay = document.getElementById('config-sheypoor-delay').value;
   } else if (platform === 'bale') {
     payload.delay = document.getElementById('config-bale-delay').value;
   } else if (platform === 'rubika') {
@@ -2252,6 +2560,7 @@ async function checkWhatsappSessionUI() {
             form.style.display = 'block';
             document.getElementById('card-whatsapp').style.borderColor = 'rgba(255,77,79,0.4)';
         }
+        checkDashboardSession();
     } catch (e) {
         alert("خطا در ارتباط با سرور");
         btn.innerHTML = 'بررسی وضعیت نشست واتساپ';
@@ -2267,27 +2576,41 @@ async function requestWhatsappCode() {
 
     const btn = document.querySelector('#whatsapp-phone-step button');
     const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال دریافت کد (حدود 30 ثانیه زمان می‌برد)...';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال دریافت کد اتصال...';
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     try {
         const res = await fetch('api/settings.php?action=request_whatsapp_code', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone })
+            body: JSON.stringify({ phone }),
+            signal: controller.signal
         });
+        clearTimeout(timeoutId);
         const data = await res.json();
 
         if (data.status === 'success') {
             document.getElementById('whatsapp-pairing-code').innerText = data.code;
             document.getElementById('whatsapp-phone-step').style.display = 'none';
             document.getElementById('whatsapp-code-step').style.display = 'block';
-            whatsappPollingInterval = setInterval(checkWhatsappStatusContinuous, 5000);
+            if (whatsappPollingInterval) clearInterval(whatsappPollingInterval);
+            whatsappPollingInterval = setInterval(checkWhatsappStatusContinuous, 2000);
         } else {
-            alert(data.message);
+            alert(data.message || "خطا در دریافت کد اتصال");
+            btn.disabled = false;
             btn.innerHTML = originalText;
         }
     } catch (e) {
-        alert("ارتباط با سرور برقرار نشد.");
+        clearTimeout(timeoutId);
+        if (e.name === 'AbortError') {
+            alert("زمان پاسخگویی سرویس واتساپ به پایان رسید. لطفاً مجدداً امتحان کنید.");
+        } else {
+            alert("ارتباط با سرور برقرار نشد: " + (e.message || ""));
+        }
+        btn.disabled = false;
         btn.innerHTML = originalText;
     }
 }
@@ -2296,7 +2619,7 @@ let whatsappPollingInterval = null;
 
 async function checkWhatsappStatusContinuous() {
     const btn = document.getElementById('whatsapp-wait-btn');
-    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال بررسی...';
+    if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید اتصال...';
     try {
         const res = await fetch('api/settings.php?action=check_whatsapp_status');
         const data = await res.json();
@@ -2307,6 +2630,7 @@ async function checkWhatsappStatusContinuous() {
             document.getElementById('whatsapp-session-form').style.display = 'none';
             document.getElementById('whatsapp-session-action').style.display = 'block';
             checkWhatsappSessionUI();
+            checkDashboardSession();
         } else if (data.status === 'error') {
             clearInterval(whatsappPollingInterval);
             alert("پروسه ورود متوقف شد یا با خطا مواجه شد.");
@@ -2322,7 +2646,11 @@ function resetWhatsappAuth() {
     document.getElementById('whatsapp-phone-step').style.display = 'block';
     document.getElementById('whatsapp-code-step').style.display = 'none';
     const btn = document.querySelector('#whatsapp-phone-step button');
-    btn.innerHTML = 'دریافت کد اتصال';
+    if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = 'دریافت کد اتصال';
+    }
+    fetch('api/settings.php?action=reset_whatsapp_auth').catch(() => {});
 }
 
 async function deleteWhatsappSession() {
@@ -2335,6 +2663,7 @@ async function deleteWhatsappSession() {
     try {
         await fetch('api/settings.php?action=delete_whatsapp_token');
         checkWhatsappSessionUI();
+        checkDashboardSession();
     } catch (e) {
         alert("ارتباط با سرور برقرار نشد");
     }

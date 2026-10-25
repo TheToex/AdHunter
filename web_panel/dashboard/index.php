@@ -1,6 +1,5 @@
 <?php
-session_save_path("/var/www/sessions/adhunter");
-session_start();
+require_once __DIR__ . '/../session_init.php';
 if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     header("Location: /login.php");
     exit();
@@ -160,7 +159,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div id="stat-active-tasks" style="font-size: 24px; font-weight: bold; color: white; font-family: sans-serif;">0</div>
 </div>
 </div>
-<div class="card" id="stat-token-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center; border-color: rgba(74, 222, 128, 0.3); box-shadow: 0 0 20px rgba(74, 222, 128, 0.05);">
+<div class="card" id="stat-token-card" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 25px; text-align: center; border-color: rgba(74, 222, 128, 0.3); box-shadow: 0 0 20px rgba(74, 222, 128, 0.05); cursor: pointer;" onclick="switchView('view-settings', document.querySelector('.sidebar [onclick*=\'view-settings\']')); switchSettingsTab('sessions');" title="مشاهده و مدیریت نشست‌ها">
 <div id="stat-token-icon-bg" style="background: rgba(74, 222, 128, 0.1); width: 55px; height: 55px; border-radius: 15px; display: flex; align-items: center; justify-content: center; color: #4ade80; margin-bottom: 15px;">
 <i class="ph ph-shield-check" id="stat-token-icon" style="font-size: 28px;"></i>
 </div>
@@ -236,6 +235,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <select autocomplete="off" class="custom-select" dir="rtl" id="crawler-platform" onchange="showCrawlerForm()" style="padding-right: 45px;">
 <option disabled="" hidden="" selected="" value="">انتخاب کنید</option>
 <option value="divar">دیوار</option>
+<option value="sheypoor">شیپور (در حال توسعه)</option>
 </select>
 </div>
 </div>
@@ -299,6 +299,68 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <button class="glow-btn" onclick="startDivarCrawler()" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
 <i class="ph ph-rocket-launch" style="font-size: 20px;"></i>
                     شروع عملیات کاوش
+                  </button>
+</div>
+<div id="sheypoor-form" style="display: none;">
+<label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">کلیدواژه جستجو:</label>
+<div style="position: relative; margin-bottom: 20px;">
+<i class="ph ph-magnifying-glass" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+<input autocomplete="off" class="custom-input" id="sheypoor-keyword" placeholder="مثلاً: خودرو، لپ‌تاپ، استخدام..." style="padding-right: 45px;" type="text"/>
+</div>
+<label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">شهر:</label>
+<div style="position: relative; margin-bottom: 20px;">
+<i class="ph ph-map-pin" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+<select class="custom-input" dir="rtl" id="sheypoor-city" style="padding-right: 45px; cursor: pointer; appearance: none;">
+<option value="0">کل ایران</option>
+<option value="1">تهران</option>
+<option value="2">مشهد</option>
+<option value="3">کرج</option>
+<option value="4">شیراز</option>
+<option value="5">اصفهان</option>
+<option value="6">اهواز</option>
+<option value="7">تبریز</option>
+<option value="8">کرمانشاه</option>
+<option value="9">قم</option>
+<option value="10">رشت</option>
+<option value="11">ارومیه</option>
+<option value="12">زاهدان</option>
+<option value="13">همدان</option>
+<option value="14">کرمان</option>
+<option value="15">یزد</option>
+<option value="16">اردبیل</option>
+<option value="17">بندرعباس</option>
+<option value="18">اراک</option>
+<option value="19">اسلام‌شهر</option>
+<option value="20">زنجان</option>
+<option value="21">سنندج</option>
+<option value="22">قزوین</option>
+<option value="23">خرم‌آباد</option>
+<option value="24">گرگان</option>
+<option value="25">ساری</option>
+<option value="26">شهریار</option>
+<option value="27">قدس</option>
+<option value="28">کاشان</option>
+<option value="29">ملارد</option>
+<option value="30">دزفول</option>
+</select>
+<i class="ph ph-caret-down" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
+</div>
+<label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 10px; text-align: right;">تعداد صفحات بررسی (عمق کاوش):</label>
+<div style="position: relative;">
+<i class="ph ph-stack" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px;"></i>
+<input autocomplete="off" class="custom-input" id="sheypoor-pages" lang="en" min="1" placeholder="مثال: 1" style="font-family: Arial, sans-serif !important; padding-right: 45px; padding-left: 90px; direction: ltr; text-align: center;" type="number" value="1"/>
+<div style="position: absolute; left: 5px; top: 50%; transform: translateY(-50%); display: flex; gap: 5px;">
+<button class="glow-btn outline" onclick="adjustPages(-1, 'sheypoor-pages')" style="padding: 0; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: 0; border-radius: 8px;" type="button">
+<i class="ph ph-minus"></i>
+</button>
+<button class="glow-btn outline" onclick="adjustPages(1, 'sheypoor-pages')" style="padding: 0; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin: 0; border-radius: 8px;" type="button">
+<i class="ph ph-plus"></i>
+</button>
+</div>
+</div>
+<button class="glow-btn" onclick="startSheypoorCrawler()" style="margin-top: 30px; width: 100%; padding: 15px; font-size: 16px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+<i class="ph ph-rocket-launch" style="font-size: 20px;"></i>
+                    شروع عملیات کاوش در شیپور
                   </button>
 </div>
 </div>
@@ -486,6 +548,26 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('divar', this)" style="width: 100%;">ذخیره تنظیمات</button>
 </div>
+<!-- Sheypoor Config Card -->
+<div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+<div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+<img height="30" src="assets/images/sheypoor_logo.svg" style="border-radius: 8px;" width="30"/>
+<div>
+<h4 style="margin: 0; font-size: 15px;">تنظیمات شیپور</h4>
+<div class="status-text">شیپور</div>
+</div>
+</div>
+<div style="margin-bottom: 15px;">
+<label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین درخواست‌ها (ثانیه)</label>
+<div style="display: flex; align-items: center; gap: 10px;">
+<button onclick="document.getElementById('config-sheypoor-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
+<input class="custom-input" id="config-sheypoor-delay" lang="en" min="0" step="0.1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="1.5"/>
+<button onclick="document.getElementById('config-sheypoor-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
+</div>
+<div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر بن شدن)</div>
+</div>
+<button class="glow-btn" onclick="saveCrawlerConfig('sheypoor', this)" style="width: 100%;">ذخیره تنظیمات</button>
+</div>
 </div>
 </div>
 <!-- Platforms Tab -->
@@ -617,6 +699,49 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 </div>
+<!-- Sheypoor Card -->
+<div id="card-sheypoor" style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;">
+<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+<div style="display: flex; align-items: center; gap: 12px;">
+<div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
+<img height="28" src="assets/images/sheypoor_logo.svg" style="border-radius: 6px;" width="28"/>
+</div>
+<div>
+<h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">شیپور</h4>
+<div id="badge-sheypoor" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
+</div>
+</div>
+</div>
+<!-- Action Area -->
+<div id="sheypoor-session-action">
+<button class="glow-btn" onclick="checkSheypoorSessionUI()" style="width: 100%;">بررسی وضعیت نشست شیپور</button>
+</div>
+<!-- Input Form (Hidden by default) -->
+<div id="sheypoor-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+<!-- Auto Login (SMS) -->
+<div id="sheypoor-auto-login">
+<p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال خودکار به شیپور، شماره موبایل خود را وارد کنید تا کد تایید ارسال شود:</p>
+<div id="sheypoor-phone-step">
+<input autocomplete="off" class="custom-input" id="input-sheypoor-phone" placeholder="مثلاً 09123456789" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" type="text"/>
+<button class="glow-btn" onclick="requestSheypoorCode()" style="width: 100%;">ارسال کد تایید پیامکی</button>
+</div>
+<div id="sheypoor-code-step" style="display: none;">
+<input autocomplete="off" class="custom-input" id="input-sheypoor-code" placeholder="کد ۴ رقمی پیامک شده" maxlength="4" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" type="text"/>
+<button class="glow-btn" onclick="verifySheypoorCode()" style="width: 100%;">تایید و اتصال به شیپور</button>
+<button onclick="resetSheypoorAuth()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;">تغییر شماره / تلاش مجدد</button>
+</div>
+</div>
+<div style="text-align: center; margin: 15px 0;">
+<span style="font-size: 11px; color: rgba(255,255,255,0.2);">──────── یا ────────</span>
+</div>
+<!-- Manual Login -->
+<div id="sheypoor-manual-login">
+<p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">در صورت تمایل، توکن احراز هویت شیپور (Bearer Token) را مستقیماً وارد کنید:</p>
+<input autocomplete="off" class="custom-input" id="input-sheypoor-token" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." style="width: 100%; font-size: 12px; padding: 10px; margin-bottom: 10px; direction: ltr; font-family: monospace;" type="text"/>
+<button onclick="saveSheypoorTokenUI()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;">ثبت توکن دستی شیپور</button>
+</div>
+</div>
+</div>
 <!-- Rubika Card -->
 <div id="card-rubika" style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
@@ -728,9 +853,20 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <button class="glow-btn" onclick="requestWhatsappCode()" style="width: 100%;">دریافت کد اتصال</button>
 </div>
 <div id="whatsapp-code-step" style="display: none; text-align: center;">
-<p style="font-size: 13px; color: #4ade80; margin-bottom: 12px; line-height: 1.6;">کد زیر را در گوشی خود (بخش Linked Devices) وارد کنید:</p>
-<div id="whatsapp-pairing-code" style="font-size: 24px; font-weight: bold; letter-spacing: 5px; color: white; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 8px; margin-bottom: 15px;">----</div>
-<button class="glow-btn" id="whatsapp-wait-btn" onclick="checkWhatsappStatusContinuous()" style="width: 100%;">در حال انتظار برای تایید شما...</button>
+<div style="font-size: 13px; color: #4ade80; font-weight: bold; margin-bottom: 10px;">کد اتصال شما تولید شد (کد پیامک نمی‌شود):</div>
+<div id="whatsapp-pairing-code" style="font-size: 26px; font-weight: bold; letter-spacing: 6px; color: #25d366; background: rgba(0,0,0,0.6); border: 1px dashed rgba(37, 211, 102, 0.4); padding: 15px; border-radius: 12px; margin-bottom: 15px; font-family: monospace;">----</div>
+<div style="background: rgba(37, 211, 102, 0.08); border: 1px solid rgba(37, 211, 102, 0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 15px; text-align: right; font-size: 12px; line-height: 1.9; color: #e2e8f0;">
+  <div style="font-weight: bold; color: #25d366; margin-bottom: 5px; display: flex; align-items: center; gap: 6px;">
+    <i class="ph ph-device-mobile" style="font-size: 16px;"></i> مراحل وارد کردن کد در واتساپ گوشی:
+  </div>
+  <ol style="margin: 0; padding-right: 18px; color: var(--text-muted);">
+    <li>در گوشی خود وارد برنامه <b>WhatsApp</b> شوید.</li>
+    <li>به منوی <b>تنظیمات (Settings) &gt; دستگاه‌های متصل (Linked devices)</b> بروید.</li>
+    <li>روی <b>اتصال یک دستگاه (Link a device)</b> بزنید.</li>
+    <li>پایین صفحه گزینه <b>اتصال با شماره تلفن (Link with phone number instead)</b> را لمس کنید و <b>کد بالا</b> را وارد نمایید.</li>
+  </ol>
+</div>
+<button class="glow-btn" id="whatsapp-wait-btn" onclick="checkWhatsappStatusContinuous()" style="width: 100%;">در حال انتظار برای تایید شما در گوشی...</button>
 <button onclick="resetWhatsappAuth()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;">تغییر شماره / تلاش مجدد</button>
 </div>
 </div>
@@ -940,6 +1076,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <label style="display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">پلتفرم منبع:</label>
       <select id="select-import-platform" class="custom-input custom-select" style="width: 100%; font-size: 13px;">
         <option value="دیوار">دیوار</option>
+        <option value="شیپور">شیپور</option>
         <option value="سفارشی">سفارشی / فایل خارجی</option>
       </select>
     </div>
