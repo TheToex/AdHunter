@@ -52,9 +52,11 @@ class SheypoorScraper(BaseScraper):
         self.city_name = city_name
         self.city_slug = get_city_slug(city_id, city_name)
         self.token = ""
+        self.token_expired = False
 
     def update_token(self, token_val):
         """به‌روزرسانی توکن احراز هویت شیپور"""
+        self.token_expired = False
         if isinstance(token_val, dict):
             self.token = token_val.get("token") or token_val.get("access_token") or ""
         elif isinstance(token_val, str):
@@ -163,19 +165,39 @@ class SheypoorScraper(BaseScraper):
                 if not title:
                     title = f"آگهی شیپور {post_id}"
 
-                # استخراج قیمت
+                # استخراج دقیق قیمت
                 price = "توافقی"
-                price_elem = ad.find(class_=re.compile(r"text-heading-[345]-bolder"))
-                if price_elem:
-                    p_text = price_elem.get_text(strip=True)
-                    if p_text:
-                        price = f"{p_text} تومان"
-                else:
-                    # جستجوی هر متن قیمت در المان
-                    for span in ad.find_all(["span", "div"]):
-                        txt = span.get_text(strip=True)
-                        if "تومان" in txt or "توافقی" in txt or "رایگان" in txt:
+                # جستجوی المان‌های قیمت (به جز h2 و تگ‌های عنوان که کلاس یکسان دارند)
+                price_candidates = ad.find_all(["span", "div", "p"], class_=re.compile(r"text-heading-[345]-bolder"))
+                found_price = False
+                for pc in price_candidates:
+                    if pc.find_parent("h2") or pc.name in ["h1", "h2", "h3", "h4"]:
+                        continue
+                    txt = pc.get_text(strip=True)
+                    if txt and txt != title:
+                        cleaned_txt = txt.replace("تومان", "").replace("توافقی", "").replace("رایگان", "").strip()
+                        if any(ch.isdigit() or ch in "۰۱۲۳۴۵۶۷۸۹" for ch in cleaned_txt) or not any(ch.isalpha() for ch in cleaned_txt):
+                            price = f"{txt} تومان" if "تومان" not in txt else txt
+                            found_price = True
+                            break
+
+                if not found_price:
+                    # جستجوی مقادیر توافقی، رایگان یا عبارات حاوی تومان
+                    for elem in ad.find_all(["span", "p", "div"]):
+                        if elem.find_parent("h2") or elem.name in ["h1", "h2"]:
+                            continue
+                        txt = elem.get_text(strip=True)
+                        if "توافقی" in txt:
+                            price = "توافقی"
+                            found_price = True
+                            break
+                        elif "رایگان" in txt:
+                            price = "رایگان"
+                            found_price = True
+                            break
+                        elif "تومان" in txt and len(txt) <= 35:
                             price = txt
+                            found_price = True
                             break
 
                 # استخراج موقعیت و شهر
@@ -231,25 +253,31 @@ class SheypoorScraper(BaseScraper):
             resp = self.get(detail_url)
             html_text = resp.text
 
-            # تبدیل اعداد فارسی به انگلیسی
             persian_to_english = str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789')
-            english_html = html_text.translate(persian_to_english)
+
+            soup = BeautifulSoup(html_text, "html.parser")
+            # حذف تگ‌های اسکریپت، استایل و متادیتا برای جلوگیری از مچ شدن هش‌های وب‌پک
+            for tag in soup(["script", "style", "noscript", "svg", "header", "footer"]):
+                tag.decompose()
 
             # الف) استخراج توضیحات تکمیلی
-            soup = BeautifulSoup(html_text, "html.parser")
             desc_div = soup.find("div", class_=re.compile(r"break-words"))
             if desc_div:
                 listing.description = desc_div.get_text(" ", strip=True)
             elif not listing.description:
-                # جستجو در متادیتا
                 meta_desc = soup.find("meta", attrs={"name": "description"})
                 if meta_desc and meta_desc.get("content"):
                     listing.description = meta_desc["content"]
 
-            # ب) جستجوی شماره تماس در متن صفحه و توضیحات
-            # بسیاری از کاربران شماره خود را در متن توضیحات یا عنوان قرار می‌دهند
-            search_corpus = f"{listing.title} {listing.description or ''} {english_html}"
-            matched = PHONE_REGEX.findall(search_corpus)
+            # ب) جستجوی شماره تماس در متن تمیز و توضیحات
+            main_elem = soup.find("main") or soup.find("article") or soup.body
+            clean_page_text = main_elem.get_text(" ", strip=True) if main_elem else ""
+            raw_corpus = f"{listing.title} {listing.description or ''} {clean_page_text}".translate(persian_to_english)
+            # استانداردسازی فاصله‌ها و خط تیره بین ارقام (مانند 0912-345-6789)
+            simplified_corpus = re.sub(r'(\d)[\s\-_]+(\d)', r'\1\2', raw_corpus)
+            simplified_corpus = re.sub(r'(\d)[\s\-_]+(\d)', r'\1\2', simplified_corpus)
+
+            matched = PHONE_REGEX.findall(simplified_corpus)
             for cand in matched:
                 norm = normalize_phone(cand)
                 if norm != "ندارد":
@@ -259,29 +287,37 @@ class SheypoorScraper(BaseScraper):
         except Exception as e:
             logger.debug("[%s] Error getting detail page for %s: %s", self.name, post_id, e)
 
-        # 2. در صورت عدم یافتن شماره و وجود توکن، ارسال درخواست به اندپوینت اختصاصی شیپور
+        # 2. در صورت عدم یافتن شماره در توضیحات، استعلام از API اختصاصی شیپور
         if phone_found == "ندارد" and post_id:
-            api_num_url = SHEYPOOR_API_NUMBER.format(post_id)
-            try:
-                headers = {"Accept": "application/vnd.api+json, application/json"}
-                if self.token:
-                    headers["Authorization"] = f"Bearer {self.token}"
-
-                api_resp = self.session.get(api_num_url, headers=headers, timeout=10)
-                if api_resp.status_code == 200:
-                    api_data = api_resp.json()
-                    # استخراج شماره از کلیدهای data یا phone یا number
-                    num = None
-                    if isinstance(api_data, dict):
-                        if "data" in api_data and isinstance(api_data["data"], dict):
-                            num = api_data["data"].get("phone") or api_data["data"].get("mobile") or api_data["data"].get("phoneNumber")
-                        if not num:
-                            num = api_data.get("phone") or api_data.get("mobile") or api_data.get("number")
-                    if num:
-                        phone_found = normalize_phone(num)
-                elif api_resp.status_code in (401, 403):
-                    logger.debug("[%s] Phone number requires login token for %s", self.name, post_id)
-            except Exception as err:
-                logger.debug("[%s] Error querying Sheypoor phone API for %s: %s", self.name, post_id, err)
+            if not self.token or self.token_expired:
+                # بدون توکن معتبر یا در صورت انقضا، درخواست مجدد به API منجر به 401 می‌شود
+                pass
+            else:
+                api_num_url = SHEYPOOR_API_NUMBER.format(post_id)
+                try:
+                    headers = {
+                        "Accept": "application/vnd.api+json, application/json",
+                        "Authorization": f"Bearer {self.token}"
+                    }
+                    api_resp = self.session.get(api_num_url, headers=headers, timeout=10)
+                    if api_resp.status_code == 200:
+                        api_data = api_resp.json()
+                        num = None
+                        if isinstance(api_data, dict):
+                            if "data" in api_data and isinstance(api_data["data"], dict):
+                                num = api_data["data"].get("phone") or api_data["data"].get("mobile") or api_data["data"].get("phoneNumber")
+                            if not num:
+                                num = api_data.get("phone") or api_data.get("mobile") or api_data.get("number")
+                        if num:
+                            phone_found = normalize_phone(num)
+                    elif api_resp.status_code in (401, 403):
+                        self.token_expired = True
+                        logger.warning(
+                            "[%s] Sheypoor session token is expired or unauthorized (401). "
+                            "Please renew session in Web Panel Settings. Falling back to description extraction only.",
+                            self.name
+                        )
+                except Exception as err:
+                    logger.debug("[%s] Error querying Sheypoor phone API for %s: %s", self.name, post_id, err)
 
         return phone_found

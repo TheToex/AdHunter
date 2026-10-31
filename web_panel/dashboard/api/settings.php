@@ -77,9 +77,33 @@ if ($action === 'get_sheypoor_token') {
         }
     }
     if ($token) {
+        $is_expired = false;
+        $parts = explode('.', $token);
+        if (count($parts) === 3) {
+            $payloadJson = base64_decode(str_pad(strtr($parts[1], '-_', '+/'), strlen($parts[1]) % 4, '=', STR_PAD_RIGHT));
+            $payload = json_decode($payloadJson, true);
+            if (is_array($payload) && !empty($payload['exp']) && time() >= $payload['exp']) {
+                $is_expired = true;
+            }
+        }
+
         $masked = strlen($token) > 20 ? substr($token, 0, 10) . '••••••••••' . substr($token, -5) : '••••••••••••';
+
+        if ($is_expired) {
+            echo json_encode([
+                "status" => "expired",
+                "is_expired" => true,
+                "message" => "نشست شیپور منقضی شده است (ورود مجدد الزامی است)",
+                "token" => $masked,
+                "phone" => $phone,
+                "updated_at" => $updated_at
+            ]);
+            exit;
+        }
+
         echo json_encode([
             "status" => "success",
+            "is_expired" => false,
             "token" => $masked,
             "phone" => $phone,
             "updated_at" => $updated_at

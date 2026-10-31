@@ -10,8 +10,8 @@ from models import Listing
 
 logger = logging.getLogger(__name__)
 
-# الگوی شماره موبایل ایران (با ۰۹ یا بدون صفر یا با پیش‌شماره ۹۸)
-PHONE_REGEX = re.compile(r"(?:\+?98|0)?9\d{9}")
+# الگوی شماره موبایل ایران (با ۰۹ یا بدون صفر یا با پیش‌شماره ۹۸) همراه با بررسی مرز ارقام
+PHONE_REGEX = re.compile(r"(?<!\d)(?:(?:\+?98|0)?9\d{9})(?!\d)")
 
 class BaseScraper(ABC):
     """کلاس پایه‌ی کراولر شیپور."""

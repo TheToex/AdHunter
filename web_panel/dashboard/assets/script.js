@@ -1991,7 +1991,8 @@ async function checkSheypoorSessionUI() {
     const data = await res.json();
     
     if (data.status === 'success') {
-      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteSheypoorSession()" title="حذف نشست"></i></span>';
+      const phoneStr = data.phone ? ` (${data.phone})` : '';
+      badge.innerHTML = `<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال${phoneStr} <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteSheypoorSession()" title="حذف نشست"></i></span>`;
       if (btn) btn.innerHTML = 'بررسی مجدد وضعیت';
       if (form) form.style.display = 'none';
       if (actionDiv) actionDiv.style.display = 'block';
@@ -2001,8 +2002,20 @@ async function checkSheypoorSessionUI() {
         card.style.borderColor = 'rgba(74, 222, 128, 0.4)';
         card.style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.1)';
       }
+    } else if (data.status === 'expired') {
+      const phoneStr = data.phone ? ` (${data.phone})` : '';
+      badge.innerHTML = `<span style="color: #f59e0b; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-warning-circle"></i> منقضی شده${phoneStr} <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteSheypoorSession()" title="حذف نشست"></i></span>`;
+      if (btn) btn.innerHTML = 'بررسی وضعیت نشست شیپور';
+      if (actionDiv) actionDiv.style.display = 'none';
+      if (form) form.style.display = 'block';
+      
+      const card = document.getElementById('card-sheypoor');
+      if (card) {
+        card.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+        card.style.boxShadow = '0 0 20px rgba(245, 158, 11, 0.1)';
+      }
     } else {
-      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
+      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / نامتصل</span>';
       if (btn) btn.innerHTML = 'بررسی وضعیت نشست شیپور';
       if (actionDiv) actionDiv.style.display = 'none';
       if (form) form.style.display = 'block';

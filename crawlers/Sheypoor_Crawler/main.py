@@ -5,7 +5,7 @@ import os
 from config import MAX_PAGES_PER_SITE
 from scrapers.sheypoor import SheypoorScraper
 from storage import save_to_mysql
-from auth.get_token import load_token
+from auth.get_token import load_token, get_token_status
 
 def setup_root_logger(task_id: str):
     root = logging.getLogger()
@@ -30,17 +30,10 @@ def setup_root_logger(task_id: str):
 
 def enrich_with_phone_numbers(scraper, listings):
     total = len(listings)
-    i = 0
-    while i < total:
-        listing = listings[i]
+    for i, listing in enumerate(listings, start=1):
         phone = scraper.fetch_phone_number(listing)
-        if phone == "EXPIRED":
-            logging.error("Sheypoor token expired or missing! Please update your session token in the Web Panel settings.")
-            break
-        
         listing.phone = phone
-        i += 1
-        logging.info("Phone lookup %d/%d done.", i, total)
+        logging.info("Phone lookup %d/%d done. (Result: %s)", i, total, phone)
         scraper.sleep_between_requests()
 
 def run(topic: str, max_pages: int, task_id: str = None, city_id: int = 0, city_name: str = "کل ایران", delay: float = None):
@@ -56,11 +49,15 @@ def run(topic: str, max_pages: int, task_id: str = None, city_id: int = 0, city_
     current_delay = scraper._get_dynamic_delay()
     logging.info(f"Starting Sheypoor crawler for keyword: {topic} | City: {city_name} (Pages: {max_pages}) | Delay: {current_delay}s")
     
-    token = load_token()
-    if not token:
-        logging.warning("No saved Sheypoor token found. Proceeding without authorization token.")
+    status = get_token_status()
+    if status["valid"]:
+        scraper.update_token(status["token"])
+        phone_msg = f" for phone: {status['phone']}" if status.get("phone") else ""
+        logging.info("Active Sheypoor session token loaded successfully%s.", phone_msg)
+    elif status["token"] and status["expired"]:
+        logging.warning("Saved Sheypoor session token is EXPIRED! Please re-login via Web Panel Settings. Falling back to extracting phone numbers from ad texts/descriptions.")
     else:
-        scraper.update_token(token)
+        logging.info("No saved Sheypoor token found. Running in public mode (phone numbers will be extracted from ad descriptions).")
 
     try:
         listings = scraper.search(topic, max_pages=max_pages)
