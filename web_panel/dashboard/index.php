@@ -574,10 +574,13 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">متن پیام خود را بنویسید:</label>
 <textarea class="custom-input" id="sender-message" placeholder="سلام، وقت بخیر..." rows="6" style="flex: 1; resize: none; font-family: inherit; line-height: 1.6; min-height: 100px; overflow-y: auto;"></textarea>
 </div>
-<div style="margin-top: 20px;">
-<button class="glow-btn" onclick="startSending()" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
-<i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
-              </button>
+<div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+  <button id="btn-start-sending" class="glow-btn" onclick="startSending()" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
+    <i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
+  </button>
+  <button id="btn-stop-sending" class="glow-btn outline red" onclick="stopCurrentSending()" style="width: 100%; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
+    <i class="ph ph-stop-circle" style="font-size: 20px;"></i> توقف عملیات ارسال
+  </button>
 </div>
 </div>
 <!-- Dual-Tab Monitor & Logs (Sender) -->
@@ -591,6 +594,9 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.08); padding: 4px 12px; border-radius: 20px; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.06);">
         آماده کار
       </span>
+      <button id="btn-header-stop-sender" type="button" class="glow-btn outline red" onclick="stopCurrentSending()" style="display: none; padding: 4px 12px; font-size: 12px; border-radius: 20px; align-items: center; gap: 6px;">
+        <i class="ph ph-stop-circle"></i> توقف ارسال
+      </button>
     </div>
     <div class="log-tab-pill-box">
       <button type="button" class="log-tab-btn active" id="tab-btn-sender-gui" onclick="switchMonitorTab('sender', 'gui')">

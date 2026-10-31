@@ -3117,9 +3117,99 @@ async function startSending() {
         startPollingTask(taskId);
         updateTasksSpinner();
         
+        const stopBtn = document.getElementById('btn-stop-sending');
+        const headerStopBtn = document.getElementById('btn-header-stop-sender');
+        if (stopBtn) stopBtn.style.display = 'flex';
+        if (headerStopBtn) headerStopBtn.style.display = 'inline-flex';
+        
     } catch(e) {
         alert("خطا در شروع عملیات ارسال");
-        statusBadge.innerText = 'توقف';
+        if (statusBadge) statusBadge.innerText = 'توقف';
+    }
+}
+
+async function stopCurrentSending() {
+    let runningSenderTaskId = null;
+    for (let tId in activeTasks) {
+        if (activeTasks[tId].type === 'sender' && activeTasks[tId].status === 'running') {
+            runningSenderTaskId = tId;
+            break;
+        }
+    }
+    
+    const stopBtn = document.getElementById('btn-stop-sending');
+    const headerStopBtn = document.getElementById('btn-header-stop-sender');
+    const startBtn = document.getElementById('btn-start-sending');
+    
+    if (stopBtn) {
+        stopBtn.disabled = true;
+        stopBtn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; font-size: 18px;"></i> در حال توقف ارسال...';
+    }
+    if (headerStopBtn) {
+        headerStopBtn.disabled = true;
+        headerStopBtn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال توقف...';
+    }
+
+    try {
+        if (runningSenderTaskId) {
+            await fetch('api/stop_task.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task_id: runningSenderTaskId, type: 'sender' })
+            });
+            if (activeTasks[runningSenderTaskId]) {
+                activeTasks[runningSenderTaskId].status = 'stopped';
+            }
+        } else {
+            const res = await fetch('api/active_tasks.php');
+            const data = await res.json();
+            if (data.status === 'success') {
+                for (let tId in data.tasks) {
+                    if (data.tasks[tId].type === 'sender' && data.tasks[tId].status === 'running') {
+                        await fetch('api/stop_task.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ task_id: tId, type: 'sender' })
+                        });
+                        if (activeTasks[tId]) activeTasks[tId].status = 'stopped';
+                    }
+                }
+            }
+        }
+        
+        showToast("توقف ارسال", "عملیات ارسال پیام با موفقیت متوقف شد.", "error");
+        addNotification("توقف دستی ارسال", "عملیات ارسال پیام به درخواست شما متوقف گردید.", "error");
+        
+        const badge = document.getElementById('sender-status-badge');
+        if (badge) {
+            badge.innerText = 'متوقف شد';
+            badge.style.color = '#ff4d4f';
+        }
+        
+        if (runningSenderTaskId && activeTasks[runningSenderTaskId]) {
+            updateSenderGUI(runningSenderTaskId, activeTasks[runningSenderTaskId].rawLogs || '');
+        } else {
+            updateSenderGUI(null, '');
+        }
+    } catch (e) {
+        console.error(e);
+        alert("خطا در توقف عملیات ارسال");
+    } finally {
+        if (stopBtn) {
+            stopBtn.style.display = 'none';
+            stopBtn.disabled = false;
+            stopBtn.innerHTML = '<i class="ph ph-stop-circle" style="font-size: 20px;"></i> توقف عملیات ارسال';
+        }
+        if (headerStopBtn) {
+            headerStopBtn.style.display = 'none';
+            headerStopBtn.disabled = false;
+            headerStopBtn.innerHTML = '<i class="ph ph-stop-circle"></i> توقف ارسال';
+        }
+        if (startBtn) {
+            startBtn.disabled = false;
+            startBtn.style.display = 'flex';
+        }
+        updateTasksSpinner();
     }
 }
 
@@ -4009,6 +4099,11 @@ async function loadActiveTasks() {
                 }
             }
             updateTasksSpinner();
+            const hasRunningSender = Object.values(activeTasks).some(t => t.type === 'sender' && t.status === 'running');
+            const stopBtn = document.getElementById('btn-stop-sending');
+            const headerStopBtn = document.getElementById('btn-header-stop-sender');
+            if (stopBtn) stopBtn.style.display = hasRunningSender ? 'flex' : 'none';
+            if (headerStopBtn) headerStopBtn.style.display = hasRunningSender ? 'inline-flex' : 'none';
         }
     } catch(e) {}
 }
@@ -4034,7 +4129,7 @@ async function fetchLogsForTask(taskId) {
                 if (line.includes('[ERROR]') || line.includes('[خطا]')) return `<div style="color: #ff4d4f;">${line}</div>`;
                 if (line.includes('[WARNING]')) return `<div style="color: #fbbf24;">${line}</div>`;
                 if (line.includes('[موفق]')) return `<div style="color: #4ade80;">${line}</div>`;
-                if (line.includes('[System] Crawling finished') || line.includes('[System] Sending finished')) return `<div style="color: #00f0ff; font-weight: bold;">${line}</div>`;
+                if (line.includes('[System] Crawling finished') || line.includes('[System] Sending finished') || line.includes('عملیات ارسال به پایان رسید')) return `<div style="color: #00f0ff; font-weight: bold;">${line}</div>`;
                 return `<div>${line}</div>`;
             });
             activeTasks[taskId].logs = formattedLogs;
@@ -4070,14 +4165,14 @@ async function fetchLogsForTask(taskId) {
 
 function startPollingTask(taskId) {
     const interval = setInterval(async () => {
-        if(activeTasks[taskId].status !== 'running') {
+        if(!activeTasks[taskId] || activeTasks[taskId].status !== 'running') {
             clearInterval(interval);
             return;
         }
         
         const rawLogs = await fetchLogsForTask(taskId);
         
-        if (rawLogs.includes('[System] Crawling finished') || rawLogs.includes('[System] Sending finished')) {
+        if (rawLogs.includes('[System] Crawling finished') || rawLogs.includes('[System] Sending finished') || rawLogs.includes('عملیات ارسال به پایان رسید') || rawLogs.includes('متوقف شد')) {
             clearInterval(interval);
             const taskType = activeTasks[taskId].type;
             
@@ -4087,6 +4182,10 @@ function startPollingTask(taskId) {
                     badge.innerText = 'پایان یافت';
                     badge.style.color = '#4ade80';
                 }
+                const stopBtn = document.getElementById('btn-stop-sending');
+                const headerStopBtn = document.getElementById('btn-header-stop-sender');
+                if (stopBtn) stopBtn.style.display = 'none';
+                if (headerStopBtn) headerStopBtn.style.display = 'none';
                 updateSenderGUI(taskId, rawLogs);
             } else {
                 updateCrawlerGUI(taskId, rawLogs);
@@ -4115,6 +4214,10 @@ function startPollingTask(taskId) {
                     badge.innerText = 'توقف با خطا';
                     badge.style.color = '#ff4d4f';
                 }
+                const stopBtn = document.getElementById('btn-stop-sending');
+                const headerStopBtn = document.getElementById('btn-header-stop-sender');
+                if (stopBtn) stopBtn.style.display = 'none';
+                if (headerStopBtn) headerStopBtn.style.display = 'none';
                 updateSenderGUI(taskId, rawLogs);
             } else {
                 updateCrawlerGUI(taskId, rawLogs);

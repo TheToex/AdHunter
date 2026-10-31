@@ -55,6 +55,7 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
                 with open(log_file, "r", encoding="utf-8") as f:
                     if "Stopped by user" in f.read():
                         log("<div style='color: #fbbf24;'>> [System] عملیات ارسال توسط کاربر متوقف شد.</div>")
+                        log("> [System] Sending finished (Stopped by user!)")
                         return
         except Exception:
             pass
@@ -87,6 +88,7 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
                             content = f.read()
                             if "Stopped by user" in content:
                                 log("<div style='color: #fbbf24;'>> [System] عملیات ارسال توسط کاربر متوقف شد.</div>")
+                                log("> [System] Sending finished (Stopped by user!)")
                                 return
                             lines = content.splitlines(True)
                             if lines:
@@ -98,6 +100,7 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
                 await asyncio.sleep(1)
             
     log(f"> [System] عملیات ارسال به پایان رسید! موفق: {success} | ناموفق: {fail}")
+    log("> [System] Sending finished successfully!")
 
 @app.post("/api/send_bulk/{platform}")
 async def send_bulk(platform: str, payload: BulkMessagePayload, background_tasks: BackgroundTasks):

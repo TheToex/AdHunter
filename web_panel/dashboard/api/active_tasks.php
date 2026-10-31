@@ -13,10 +13,15 @@ function getTasksFromDir($dir, $type) {
         $content = file_get_contents($file);
         
         $status = 'running';
-        if (strpos($content, '[System] Crawling finished') !== false || strpos($content, '[System] Sending finished') !== false) {
+        if (
+            strpos($content, '[System] Crawling finished') !== false || 
+            strpos($content, '[System] Sending finished') !== false ||
+            strpos($content, 'عملیات ارسال به پایان رسید') !== false ||
+            strpos($content, 'Stopped by user') !== false
+        ) {
             $status = 'finished';
         } elseif (strpos($content, 'failed!') !== false || strpos($content, '[Error]') !== false) {
-            if (strpos($content, 'finished') === false) {
+            if (strpos($content, 'finished') === false && strpos($content, 'پایان رسید') === false) {
                 // It might just have an error inside but still running, or aborted
                 if (strpos($content, '[System] Crawling failed!') !== false || strpos($content, '[System] Sending failed!') !== false) {
                     $status = 'error';
