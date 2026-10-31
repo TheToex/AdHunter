@@ -395,15 +395,141 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <!-- Tasks will be injected here via JS -->
 </div>
 </div>
-<!-- Terminal Logs -->
-<div style="flex: 1; display: flex; flex-direction: column;">
-<h3 class="noselect" style="margin-top: 0; font-size: 15px; margin-bottom: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;">
-<i class="ph ph-terminal-window" style="font-size: 18px; transform: translateY(-1px);"></i>
-                  لاگ‌های زنده: <span id="current-task-name" style="color: white; font-weight: normal; margin-right: 5px;">هیچکدام</span>
-</h3>
-<div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; overflow-y: auto; height: 0; min-height: 0;">
-<div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>
-</div>
+<!-- Dual-Tab Monitor & Logs (Crawler) -->
+<div class="log-monitor-wrapper">
+  <div class="log-monitor-header">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span class="noselect" style="font-size: 14px; font-weight: bold; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-activity" style="font-size: 18px;"></i>
+        مانیتورینگ کاوش:
+      </span>
+      <span id="current-task-name" style="color: white; font-size: 13px; font-weight: normal;">هیچکدام</span>
+      <span id="crawler-live-status-pill" style="display: none; font-size: 11px; background: rgba(0, 240, 255, 0.12); color: var(--accent); border: 1px solid rgba(0, 240, 255, 0.3); padding: 3px 10px; border-radius: 20px;">
+        <span class="gui-pulse-indicator"></span> در حال اجرا
+      </span>
+    </div>
+    <div class="log-tab-pill-box">
+      <button type="button" class="log-tab-btn active" id="tab-btn-crawler-gui" onclick="switchMonitorTab('crawler', 'gui')">
+        <i class="ph ph-chart-polar"></i> نمای بصری (GUI)
+      </button>
+      <button type="button" class="log-tab-btn" id="tab-btn-crawler-terminal" onclick="switchMonitorTab('crawler', 'terminal')">
+        <i class="ph ph-terminal-window"></i> کنسول لاگ
+      </button>
+    </div>
+  </div>
+
+  <!-- GUI View Pane -->
+  <div id="crawler-gui-container" class="gui-monitor-body">
+    <!-- Empty state when no task is selected -->
+    <div id="crawler-gui-empty" class="gui-empty-state">
+      <div class="gui-empty-icon-circle">
+        <i class="ph ph-radar"></i>
+      </div>
+      <div style="font-size: 15px; font-weight: bold; color: var(--text-main); margin-bottom: 6px;">
+        هیچ کاوشی در حال نمایش نیست
+      </div>
+      <div style="font-size: 13px; color: var(--text-muted); max-width: 320px; line-height: 1.6;">
+        یک پردازش را از لیست تسک‌های فعال در سمت راست انتخاب کنید تا آمار، درصد پیشرفت و جریان رویدادها را به صورت زنده مشاهده نمایید.
+      </div>
+    </div>
+
+    <!-- Live Active Task Content -->
+    <div id="crawler-gui-content" style="display: none; flex-direction: column; gap: 15px;">
+      <!-- Hero Card -->
+      <div class="gui-hero-card">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <span id="crawler-gui-platform-badge" style="font-size: 12px; background: rgba(0, 240, 255, 0.15); color: #00f0ff; border: 1px solid rgba(0, 240, 255, 0.35); padding: 5px 12px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+            <i class="ph ph-storefront"></i> <span id="crawler-gui-platform-text">شیپور</span>
+          </span>
+          <div>
+            <div id="crawler-gui-title" style="font-size: 15px; font-weight: bold; color: white;">کاوش در حال اجرا</div>
+            <div id="crawler-gui-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">کلیدواژه: - | شهر: -</div>
+          </div>
+        </div>
+        <div id="crawler-gui-status-tag" style="font-size: 12px; background: rgba(255,255,255,0.06); padding: 5px 12px; border-radius: 20px; color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+          <span class="gui-pulse-indicator" id="crawler-gui-status-dot"></span>
+          <span id="crawler-gui-status-text">در حال پردازش...</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Card -->
+      <div class="gui-progress-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+          <span style="color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+            <i class="ph ph-hourglass-high" style="color: var(--accent);"></i>
+            <span id="crawler-gui-progress-step">در حال دریافت اطلاعات...</span>
+          </span>
+          <span id="crawler-gui-progress-percent" style="font-weight: bold; color: var(--accent); font-family: monospace; font-size: 15px;">۰%</span>
+        </div>
+        <div class="gui-progress-track">
+          <div id="crawler-gui-progress-bar" class="gui-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Stats Grid -->
+      <div class="gui-stats-grid">
+        <div class="gui-stat-card cyan">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-magnifying-glass-plus"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="crawler-gui-stat-ads">0</div>
+            <div class="gui-stat-title">آگهی‌های کشف شده</div>
+          </div>
+        </div>
+        <div class="gui-stat-card green">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-phone-call"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="crawler-gui-stat-phones">0</div>
+            <div class="gui-stat-title">شماره‌های استخراجی</div>
+          </div>
+        </div>
+        <div class="gui-stat-card purple">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-browsers"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="crawler-gui-stat-pages">0 / 0</div>
+            <div class="gui-stat-title">صفحات بررسی شده</div>
+          </div>
+        </div>
+        <div class="gui-stat-card amber">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-database"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="crawler-gui-stat-saved">0</div>
+            <div class="gui-stat-title">ذخیره در دیتابیس</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Event Feed -->
+      <div class="gui-stream-container">
+        <div class="gui-stream-header">
+          <span style="font-size: 13px; font-weight: bold; color: var(--text-main); display: flex; align-items: center; gap: 7px;">
+            <i class="ph ph-broadcast" style="color: var(--accent); font-size: 16px;"></i>
+            جریان رویدادهای زنده کاوش
+          </span>
+          <span id="crawler-gui-event-count" style="font-size: 11px; background: rgba(0, 240, 255, 0.1); color: var(--accent); padding: 2px 8px; border-radius: 12px; font-family: monospace;">
+            ۰ رویداد
+          </span>
+        </div>
+        <div id="crawler-gui-feed-list" class="gui-stream-list">
+          <!-- Feed items dynamically appended -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal View Pane -->
+  <div id="crawler-terminal-container" style="flex: 1; display: none; min-height: 0; flex-direction: column;">
+    <div class="terminal-box" id="crawler-logs" style="flex: 1; margin: 0; border: none; border-radius: 0; background: #080b12; overflow-y: auto;">
+      <div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>
+    </div>
+  </div>
 </div>
 </div>
 </div>
@@ -454,21 +580,147 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               </button>
 </div>
 </div>
-<!-- Logs / Progress Area -->
-<div style="flex: 1; display: flex; flex-direction: column; background: rgba(0,0,0,0.3); border-radius: 16px; border: 1px solid var(--card-border); overflow: hidden;">
-<div style="padding: 15px 20px; background: rgba(0,0,0,0.4); border-bottom: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center;">
-<span class="noselect" style="font-size: 14px; color: var(--text-main); font-weight: bold; display: flex; align-items: center; gap: 8px;"><i class="ph ph-terminal" style="font-size: 16px; transform: translateY(-1px);"></i> وضعیت ارسال</span>
-<span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; color: var(--text-muted);">آماده کار</span>
-</div>
-<!-- Hidden stats to prevent JS crash -->
-<div style="display: none;">
-<div style="color: var(--text-muted);">مجموع: <strong id="sender-stat-total" style="color: white;">0</strong></div>
-<div style="color: #4ade80;">موفق: <strong id="sender-stat-success">0</strong></div>
-<div style="color: #ff4d4f;">خطا: <strong id="sender-stat-fail">0</strong></div>
-</div>
-<div class="terminal-box" id="sender-logs" style="flex: 1; margin: 0; border: none; border-radius: 0; background: transparent; overflow-y: auto;">
-<div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>
-</div>
+<!-- Dual-Tab Monitor & Logs (Sender) -->
+<div class="log-monitor-wrapper">
+  <div class="log-monitor-header">
+    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+      <span class="noselect" style="font-size: 14px; font-weight: bold; color: var(--accent); display: flex; align-items: center; gap: 8px;">
+        <i class="ph ph-paper-plane-tilt" style="font-size: 18px;"></i>
+        مانیتورینگ ارسال پیام:
+      </span>
+      <span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.08); padding: 4px 12px; border-radius: 20px; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.06);">
+        آماده کار
+      </span>
+    </div>
+    <div class="log-tab-pill-box">
+      <button type="button" class="log-tab-btn active" id="tab-btn-sender-gui" onclick="switchMonitorTab('sender', 'gui')">
+        <i class="ph ph-chart-polar"></i> نمای بصری (GUI)
+      </button>
+      <button type="button" class="log-tab-btn" id="tab-btn-sender-terminal" onclick="switchMonitorTab('sender', 'terminal')">
+        <i class="ph ph-terminal"></i> کنسول لاگ
+      </button>
+    </div>
+  </div>
+
+  <!-- Preserved IDs for existing JS -->
+  <div style="display: none;">
+    <strong id="sender-stat-total">0</strong>
+    <strong id="sender-stat-success">0</strong>
+    <strong id="sender-stat-fail">0</strong>
+  </div>
+
+  <!-- GUI View Pane -->
+  <div id="sender-gui-container" class="gui-monitor-body">
+    <!-- Empty state when no campaign is running -->
+    <div id="sender-gui-empty" class="gui-empty-state">
+      <div class="gui-empty-icon-circle">
+        <i class="ph ph-paper-plane"></i>
+      </div>
+      <div style="font-size: 15px; font-weight: bold; color: var(--text-main); margin-bottom: 6px;">
+        سیستم ارسال پیام آماده است
+      </div>
+      <div style="font-size: 13px; color: var(--text-muted); max-width: 320px; line-height: 1.6;">
+        تنظیمات گیرندگان و متن پیام را در کادر سمت راست مشخص کنید و سپس دکمه «شروع ارسال پیام» را بزنید تا روند ارسال به همراه ضداسپم به شکل زنده نمایش یابد.
+      </div>
+    </div>
+
+    <!-- Live Active Campaign Content -->
+    <div id="sender-gui-content" style="display: none; flex-direction: column; gap: 15px;">
+      <!-- Hero Card -->
+      <div class="gui-hero-card">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <span id="sender-gui-platform-badge" style="font-size: 12px; background: rgba(74, 222, 128, 0.15); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.35); padding: 5px 12px; border-radius: 20px; font-weight: bold; display: flex; align-items: center; gap: 6px;">
+            <i class="ph ph-chat-circle-dots"></i> <span id="sender-gui-platform-text">روبیکا</span>
+          </span>
+          <div>
+            <div id="sender-gui-title" style="font-size: 15px; font-weight: bold; color: white;">کمپین ارسال انبوه</div>
+            <div id="sender-gui-subtitle" style="font-size: 12px; color: var(--text-muted); margin-top: 3px;">منبع: بانک اطلاعاتی | تأخیر امنیتی فعال</div>
+          </div>
+        </div>
+        <div id="sender-gui-antispam-box" class="gui-antispam-badge">
+          <i class="ph ph-shield-check" style="font-size: 16px;"></i>
+          <span id="sender-gui-antispam-text">سیستم ضداسپم: فعال و آماده</span>
+        </div>
+      </div>
+
+      <!-- Progress Bar Card -->
+      <div class="gui-progress-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+          <span style="color: var(--text-muted); display: flex; align-items: center; gap: 6px;">
+            <i class="ph ph-paper-plane-right" style="color: #10b981;"></i>
+            <span id="sender-gui-progress-step">در حال ارسال پیام‌ها به ترتیب نوبت...</span>
+          </span>
+          <span id="sender-gui-progress-percent" style="font-weight: bold; color: #10b981; font-family: monospace; font-size: 15px;">۰%</span>
+        </div>
+        <div class="gui-progress-track">
+          <div id="sender-gui-progress-bar" class="gui-progress-bar sender"></div>
+        </div>
+      </div>
+
+      <!-- 4 KPI Stats Grid -->
+      <div class="gui-stats-grid">
+        <div class="gui-stat-card cyan">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-users-three"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="sender-gui-stat-total-display">0</div>
+            <div class="gui-stat-title">کل مخاطبان معتبر</div>
+          </div>
+        </div>
+        <div class="gui-stat-card green">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-check-circle"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="sender-gui-stat-success-display">0</div>
+            <div class="gui-stat-title">ارسال‌های موفق</div>
+          </div>
+        </div>
+        <div class="gui-stat-card red">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-x-circle"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="sender-gui-stat-fail-display">0</div>
+            <div class="gui-stat-title">خطا / ناموفق</div>
+          </div>
+        </div>
+        <div class="gui-stat-card purple">
+          <div class="gui-stat-icon-wrapper">
+            <i class="ph ph-funnel"></i>
+          </div>
+          <div>
+            <div class="gui-stat-value" id="sender-gui-stat-filtered-display">0</div>
+            <div class="gui-stat-title">پالایش شماره‌های باطل</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Recipients Stream -->
+      <div class="gui-stream-container">
+        <div class="gui-stream-header">
+          <span style="font-size: 13px; font-weight: bold; color: var(--text-main); display: flex; align-items: center; gap: 7px;">
+            <i class="ph ph-list-checks" style="color: #10b981; font-size: 16px;"></i>
+            وضعیت لحظه‌ای تحویل به گیرندگان
+          </span>
+          <span id="sender-gui-delivery-count" style="font-size: 11px; background: rgba(16, 185, 129, 0.1); color: #10b981; padding: 2px 8px; border-radius: 12px; font-family: monospace;">
+            ۰ مورد پردازش شد
+          </span>
+        </div>
+        <div id="sender-gui-recipient-list" class="gui-stream-list">
+          <!-- Delivery items dynamically appended -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terminal View Pane -->
+  <div id="sender-terminal-container" style="flex: 1; display: none; min-height: 0; flex-direction: column;">
+    <div class="terminal-box" id="sender-logs" style="flex: 1; margin: 0; border: none; border-radius: 0; background: #080b12; overflow-y: auto;">
+      <div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>
+    </div>
+  </div>
 </div>
 </div>
 </div>

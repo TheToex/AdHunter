@@ -524,6 +524,560 @@ function switchCrawlerTab(tabId, element, fromPopState = false) {
   if(element) element.classList.add('active');
 }
 
+// ==========================================
+// --- Dual-Tab Monitor Controller (GUI & Terminal) ---
+// ==========================================
+function switchMonitorTab(section, tabType) {
+  const guiBtn = document.getElementById(`tab-btn-${section}-gui`);
+  const termBtn = document.getElementById(`tab-btn-${section}-terminal`);
+  const guiBox = document.getElementById(`${section}-gui-container`);
+  const termBox = document.getElementById(`${section}-terminal-container`);
+  
+  if (tabType === 'gui') {
+    if (guiBtn) guiBtn.classList.add('active');
+    if (termBtn) termBtn.classList.remove('active');
+    if (guiBox) guiBox.style.display = 'flex';
+    if (termBox) termBox.style.display = 'none';
+    
+    // Refresh GUI contents immediately
+    if (section === 'crawler') {
+      if (typeof currentSelectedTask !== 'undefined' && currentSelectedTask) {
+        updateCrawlerGUI(currentSelectedTask, activeTasks[currentSelectedTask] ? (activeTasks[currentSelectedTask].rawLogs || '') : '');
+      } else {
+        updateCrawlerGUI(null, '');
+      }
+    } else if (section === 'sender') {
+      updateSenderGUI(null, '');
+    }
+  } else {
+    if (guiBtn) guiBtn.classList.remove('active');
+    if (termBtn) termBtn.classList.add('active');
+    if (guiBox) guiBox.style.display = 'none';
+    if (termBox) {
+      termBox.style.display = 'flex';
+      const logs = document.getElementById(`${section}-logs`);
+      if (logs) logs.scrollTop = logs.scrollHeight;
+    }
+  }
+  try {
+    localStorage.setItem(`monitor_tab_${section}`, tabType);
+  } catch(e) {}
+}
+
+function initMonitorTabs() {
+  const crawlerPref = localStorage.getItem('monitor_tab_crawler') || 'gui';
+  switchMonitorTab('crawler', crawlerPref);
+
+  const senderPref = localStorage.getItem('monitor_tab_sender') || 'gui';
+  switchMonitorTab('sender', senderPref);
+}
+
+function updateCrawlerGUI(taskId, rawLogs) {
+  const emptyEl = document.getElementById('crawler-gui-empty');
+  const contentEl = document.getElementById('crawler-gui-content');
+  const livePill = document.getElementById('crawler-live-status-pill');
+  if (!emptyEl || !contentEl) return;
+
+  const task = (taskId && activeTasks[taskId]) ? activeTasks[taskId] : null;
+  if (!taskId || !task) {
+    emptyEl.style.display = 'flex';
+    contentEl.style.display = 'none';
+    if (livePill) livePill.style.display = 'none';
+    const nameEl = document.getElementById('current-task-name');
+    if (nameEl) nameEl.innerText = 'هیچکدام';
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  contentEl.style.display = 'flex';
+  if (livePill) livePill.style.display = 'inline-flex';
+
+  const logsText = rawLogs || (task.rawLogs || '');
+  const lines = logsText ? logsText.trim().split('\n') : [];
+
+  // 1. Detect platform, keyword, city, maxPages, delay
+  let platform = 'دیوار';
+  let isSheypoor = task.name.includes('شیپور') || logsText.includes('Sheypoor');
+  if (isSheypoor) platform = 'شیپور';
+
+  let keyword = '';
+  let city = 'تهران';
+  let maxPages = 1;
+  let delay = 1.5;
+
+  const startMatch = logsText.match(/Starting (?:Divar|Sheypoor) crawler for keyword:\s*(.*?)\s*\|\s*City:\s*(.*?)\s*\(Pages:\s*(\d+)\)\s*\|\s*Delay:\s*([\d\.]+)s/i);
+  if (startMatch) {
+    keyword = startMatch[1].trim();
+    city = startMatch[2].trim();
+    maxPages = parseInt(startMatch[3]) || 1;
+    delay = parseFloat(startMatch[4]) || 1.5;
+  } else {
+    // Fallback parsing from task.name
+    keyword = task.name.replace(/^کاوش (?:شیپور|دیوار):\s*/, '').split(' در ')[0] || '-';
+    if (task.name.includes(' در ')) {
+      city = task.name.split(' در ')[1] || 'تهران';
+    }
+  }
+
+  // Update hero banner
+  const platformBadge = document.getElementById('crawler-gui-platform-badge');
+  const platformText = document.getElementById('crawler-gui-platform-text');
+  const titleEl = document.getElementById('crawler-gui-title');
+  const subtitleEl = document.getElementById('crawler-gui-subtitle');
+
+  if (platformText) platformText.innerText = platform;
+  if (platformBadge) {
+    if (isSheypoor) {
+      platformBadge.style.color = '#00f0ff';
+      platformBadge.style.borderColor = 'rgba(0, 240, 255, 0.4)';
+      platformBadge.style.background = 'rgba(0, 240, 255, 0.12)';
+      platformBadge.innerHTML = `<i class="ph ph-storefront"></i> <span>شیپور</span>`;
+    } else {
+      platformBadge.style.color = '#ef4444';
+      platformBadge.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+      platformBadge.style.background = 'rgba(239, 68, 68, 0.12)';
+      platformBadge.innerHTML = `<i class="ph ph-squares-four"></i> <span>دیوار</span>`;
+    }
+  }
+
+  if (titleEl) titleEl.innerText = `کاوش ${platform}: «${keyword}»`;
+  if (subtitleEl) subtitleEl.innerText = `شهر: ${city} | هدف: ${maxPages} صفحه | تأخیر: ${delay} ثانیه`;
+
+  // 2. Scan lines for progress and counts
+  let currentPage = 1;
+  let totalAds = 0;
+  let phoneDone = 0;
+  let phoneTotal = 0;
+  let savedCount = 0;
+  let isFinished = logsText.includes('[System] Crawling finished successfully!');
+  let isNoResults = logsText.includes('[System] Crawling finished with no results!');
+  let isFailed = logsText.includes('[System] Crawling failed!') || task.status === 'error';
+  let isStopped = task.status === 'stopped';
+
+  for (const line of lines) {
+    const pageMatch = line.match(/(?:Fetching page|Fetch page)\s*(\d+)\/(\d+)/i);
+    if (pageMatch) {
+      currentPage = parseInt(pageMatch[1]);
+      maxPages = parseInt(pageMatch[2]);
+    }
+    const foundMatch = line.match(/Found (\d+) listings total/i);
+    if (foundMatch) totalAds = parseInt(foundMatch[1]);
+
+    const phoneMatch = line.match(/Phone lookup (\d+)\/(\d+) done/i);
+    if (phoneMatch) {
+      phoneDone = parseInt(phoneMatch[1]);
+      phoneTotal = parseInt(phoneMatch[2]);
+    }
+    const savedMatch = line.match(/Saved (\d+) items to MySQL/i);
+    if (savedMatch) savedCount = parseInt(savedMatch[1]);
+  }
+
+  // 3. Status Tag & Dot
+  const statusDot = document.getElementById('crawler-gui-status-dot');
+  const statusText = document.getElementById('crawler-gui-status-text');
+  const stepText = document.getElementById('crawler-gui-progress-step');
+  const percentEl = document.getElementById('crawler-gui-progress-percent');
+  const progressBar = document.getElementById('crawler-gui-progress-bar');
+
+  let percent = 5;
+  if (isFinished) {
+    percent = 100;
+    if (statusDot) { statusDot.className = 'gui-pulse-indicator success'; }
+    if (statusText) { statusText.innerText = 'تکمیل شد'; statusText.style.color = '#4ade80'; }
+    if (stepText) { stepText.innerText = 'عملیات کاوش و ذخیره‌سازی با موفقیت پایان یافت.'; }
+    if (livePill) {
+      livePill.innerHTML = `<i class="ph ph-check-circle" style="color: #4ade80;"></i> پایان موفق`;
+      livePill.style.color = '#4ade80';
+      livePill.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+    }
+  } else if (isNoResults) {
+    percent = 100;
+    if (statusDot) { statusDot.className = 'gui-pulse-indicator idle'; }
+    if (statusText) { statusText.innerText = 'بدون نتیجه'; statusText.style.color = '#fbbf24'; }
+    if (stepText) { stepText.innerText = 'هیچ آگهی مرتبطی یافت نشد.'; }
+    if (livePill) {
+      livePill.innerHTML = `<i class="ph ph-info"></i> بدون نتیجه`;
+      livePill.style.color = '#fbbf24';
+    }
+  } else if (isStopped) {
+    if (statusDot) { statusDot.className = 'gui-pulse-indicator danger'; }
+    if (statusText) { statusText.innerText = 'متوقف شد'; statusText.style.color = '#ff4d4f'; }
+    if (stepText) { stepText.innerText = 'تسک توسط کاربر متوقف گردید.'; }
+    if (livePill) {
+      livePill.innerHTML = `<i class="ph ph-stop-circle" style="color: #ff4d4f;"></i> متوقف شد`;
+      livePill.style.color = '#ff4d4f';
+    }
+  } else if (isFailed) {
+    if (statusDot) { statusDot.className = 'gui-pulse-indicator danger'; }
+    if (statusText) { statusText.innerText = 'خطا در اجرا'; statusText.style.color = '#ff4d4f'; }
+    if (stepText) { stepText.innerText = 'پردازش کاوش با خطای سرور یا مسدودی متوقف شد.'; }
+    if (livePill) {
+      livePill.innerHTML = `<i class="ph ph-x-circle" style="color: #ff4d4f;"></i> خطا در اجرا`;
+      livePill.style.color = '#ff4d4f';
+    }
+  } else {
+    // Running
+    if (phoneTotal > 0) {
+      percent = Math.min(95, 30 + Math.round((phoneDone / phoneTotal) * 65));
+      if (stepText) stepText.innerText = `در حال دریافت شماره‌های تماس (${phoneDone} از ${phoneTotal})...`;
+    } else if (maxPages > 0) {
+      percent = Math.min(30, Math.round((currentPage / maxPages) * 30));
+      if (stepText) stepText.innerText = `در حال دریافت لیست آگهی‌ها (صفحه ${currentPage} از ${maxPages})...`;
+    }
+    if (statusDot) { statusDot.className = 'gui-pulse-indicator'; }
+    if (statusText) { statusText.innerText = 'در حال کاوش...'; statusText.style.color = 'var(--accent)'; }
+    if (livePill) {
+      livePill.innerHTML = `<span class="gui-pulse-indicator"></span> در حال اجرا`;
+      livePill.style.color = 'var(--accent)';
+      livePill.style.borderColor = 'rgba(0, 240, 255, 0.3)';
+    }
+  }
+
+  if (percentEl) percentEl.innerText = `${percent}%`;
+  if (progressBar) progressBar.style.width = `${percent}%`;
+
+  // 4. Update KPI stat cards
+  const statAds = document.getElementById('crawler-gui-stat-ads');
+  const statPhones = document.getElementById('crawler-gui-stat-phones');
+  const statPages = document.getElementById('crawler-gui-stat-pages');
+  const statSaved = document.getElementById('crawler-gui-stat-saved');
+
+  if (statAds) statAds.innerText = totalAds.toLocaleString('fa-IR');
+  if (statPhones) statPhones.innerText = phoneDone.toLocaleString('fa-IR');
+  if (statPages) statPages.innerText = `${currentPage} از ${maxPages}`;
+  if (statSaved) statSaved.innerText = (savedCount || (isFinished ? totalAds : 0)).toLocaleString('fa-IR');
+
+  // 5. Update Activity Feed
+  const feedList = document.getElementById('crawler-gui-feed-list');
+  const eventCountEl = document.getElementById('crawler-gui-event-count');
+  if (feedList) {
+    let feedItems = [];
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      if (l.includes('Starting')) {
+        feedItems.push({
+          icon: 'ph ph-rocket-launch',
+          title: `شروع کاوش ${platform}`,
+          desc: `کلیدواژه: ${keyword} در ${city}`,
+          type: 'info'
+        });
+      } else if (l.includes('Fetching page') || l.includes('Fetch page')) {
+        const m = l.match(/(\d+)\/(\d+)/);
+        feedItems.push({
+          icon: 'ph ph-browsers',
+          title: `بررسی صفحه ${m ? m[1] : ''}`,
+          desc: `دریافت لیست اولیه آگهی‌ها`,
+          type: 'info'
+        });
+      } else if (l.includes('listings total')) {
+        feedItems.push({
+          icon: 'ph ph-magnifying-glass-plus',
+          title: `یافتن آگهی‌های منطبق`,
+          desc: l.replace(/^.*?Found\s*/, ''),
+          type: 'purple'
+        });
+      } else if (l.includes('Phone lookup') && (i === lines.length - 1 || i % 4 === 0)) {
+        const m = l.match(/Phone lookup (\d+)\/(\d+)/);
+        feedItems.push({
+          icon: 'ph ph-phone',
+          title: `استخراج شماره تماس`,
+          desc: m ? `دریافت شماره ${m[1]} از ${m[2]}` : l,
+          type: 'success'
+        });
+      } else if (l.includes('Saved') && l.includes('MySQL')) {
+        feedItems.push({
+          icon: 'ph ph-database',
+          title: `ذخیره‌سازی در پایگاه داده`,
+          desc: l.replace(/^.*?Saved\s*/, ''),
+          type: 'success'
+        });
+      } else if (l.includes('[WARNING]')) {
+        feedItems.push({
+          icon: 'ph ph-warning',
+          title: `هشدار سیستم`,
+          desc: l.replace(/^.*?\[WARNING\]\s*/, ''),
+          type: 'warning'
+        });
+      } else if (l.includes('[ERROR]') || l.includes('failed')) {
+        feedItems.push({
+          icon: 'ph ph-x-circle',
+          title: `خطا در پردازش`,
+          desc: l.replace(/^.*?\[ERROR\]\s*/, ''),
+          type: 'danger'
+        });
+      } else if (l.includes('finished successfully')) {
+        feedItems.push({
+          icon: 'ph ph-check-circle',
+          title: `پایان پیروزمندانه کاوش`,
+          desc: `تمام داده‌ها استخراج و در دیتابیس نهایی شدند`,
+          type: 'success'
+        });
+      }
+    }
+
+    if (feedItems.length === 0) {
+      feedList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال انتظار برای ثبت رویدادها...</div>`;
+    } else {
+      const recent = feedItems.slice(-12).reverse();
+      feedList.innerHTML = recent.map(item => `
+        <div class="gui-feed-item ${item.type}">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="${item.icon}" style="font-size: 16px; color: ${item.type === 'success' ? '#4ade80' : item.type === 'danger' ? '#ff4d4f' : item.type === 'warning' ? '#fbbf24' : item.type === 'purple' ? '#c084fc' : 'var(--accent)'};"></i>
+            <div>
+              <div style="font-weight: bold; color: white; font-size: 13px;">${item.title}</div>
+              <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${item.desc}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    if (eventCountEl) {
+      eventCountEl.innerText = `${feedItems.length} رویداد`;
+    }
+  }
+}
+
+function updateSenderGUI(taskId, rawLogs) {
+  const emptyEl = document.getElementById('sender-gui-empty');
+  const contentEl = document.getElementById('sender-gui-content');
+  const statusBadge = document.getElementById('sender-status-badge');
+  if (!emptyEl || !contentEl) return;
+
+  const task = (taskId && activeTasks[taskId]) ? activeTasks[taskId] : null;
+  let targetTask = task;
+  if (!targetTask) {
+    for (let id in activeTasks) {
+      if (activeTasks[id] && activeTasks[id].type === 'sender') {
+        targetTask = activeTasks[id];
+        taskId = id;
+        break;
+      }
+    }
+  }
+
+  const logsText = rawLogs || (targetTask ? (targetTask.rawLogs || (targetTask.logs ? targetTask.logs.join('\n') : '')) : '');
+
+  if (!targetTask && !logsText) {
+    emptyEl.style.display = 'flex';
+    contentEl.style.display = 'none';
+    if (statusBadge) {
+      statusBadge.innerText = 'آماده کار';
+      statusBadge.style.color = 'var(--text-muted)';
+    }
+    return;
+  }
+
+  emptyEl.style.display = 'none';
+  contentEl.style.display = 'flex';
+
+  const lines = logsText.trim().split('\n');
+
+  // 1. Detect platform
+  let platform = 'روبیکا';
+  if (logsText.includes('on bale') || logsText.includes('بله') || (targetTask && targetTask.name.includes('بله'))) {
+    platform = 'بله';
+  } else if (logsText.includes('on whatsapp') || logsText.includes('واتساپ') || (targetTask && targetTask.name.includes('واتساپ'))) {
+    platform = 'واتساپ';
+  }
+
+  const pBadge = document.getElementById('sender-gui-platform-badge');
+  const pText = document.getElementById('sender-gui-platform-text');
+  if (pText) pText.innerText = platform;
+  if (pBadge) {
+    if (platform === 'بله') {
+      pBadge.style.color = '#38bdf8';
+      pBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+      pBadge.style.background = 'rgba(56, 189, 248, 0.12)';
+      pBadge.innerHTML = `<i class="ph ph-chat-circle-dots"></i> <span>بله</span>`;
+    } else if (platform === 'واتساپ') {
+      pBadge.style.color = '#22c55e';
+      pBadge.style.borderColor = 'rgba(34, 197, 94, 0.4)';
+      pBadge.style.background = 'rgba(34, 197, 94, 0.12)';
+      pBadge.innerHTML = `<i class="ph ph-whatsapp-logo"></i> <span>واتساپ</span>`;
+    } else {
+      pBadge.style.color = '#a855f7';
+      pBadge.style.borderColor = 'rgba(168, 85, 247, 0.4)';
+      pBadge.style.background = 'rgba(168, 85, 247, 0.12)';
+      pBadge.innerHTML = `<i class="ph ph-chat-teardrop-text"></i> <span>روبیکا</span>`;
+    }
+  }
+
+  // 2. Counts and parsing
+  let totalCount = null;
+  let successCount = 0;
+  let failCount = 0;
+  let filteredCount = 0;
+  let antiSpamSec = null;
+  let isFinished = logsText.includes('عملیات ارسال به پایان رسید') || logsText.includes('[System] Sending finished');
+  let isFailed = logsText.includes('[System] Sending failed!') || (targetTask && targetTask.status === 'error');
+  let isStopped = targetTask && targetTask.status === 'stopped';
+
+  let recipientsFeed = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+
+    const matchBulk = line.match(/(?:Sending bulk to|ارسال گروهی به)\s*(\d+)\s*(?:numbers|شماره|مخاطب)/i);
+    if (matchBulk) totalCount = parseInt(matchBulk[1]);
+
+    const filterMatch = line.match(/تعداد\s*(\d+)\s*شماره نامعتبر/);
+    if (filterMatch) filteredCount = parseInt(filterMatch[1]);
+
+    if (line.includes('[موفق]')) {
+      successCount++;
+      const ph = line.match(/09\d{9}/);
+      recipientsFeed.push({
+        phone: ph ? ph[0] : 'شماره کاربر',
+        status: 'success',
+        text: 'ارسال با موفقیت انجام شد'
+      });
+    } else if (line.includes('[خطا]')) {
+      failCount++;
+      const ph = line.match(/09\d{9}/) || line.match(/ارسال به (.*?):/);
+      const reasonMatch = line.match(/:\s*(.*)$/);
+      recipientsFeed.push({
+        phone: ph ? (ph[1] || ph[0]) : 'شماره کاربر',
+        status: 'fail',
+        text: reasonMatch ? reasonMatch[1] : 'خطا در ارسال پیام'
+      });
+    }
+
+    const spamMatch = line.match(/صبر برای Anti-Spam:\s*(\d+)\s*ثانیه/);
+    if (spamMatch) {
+      if (i >= lines.length - 3 && !isFinished && !isStopped) {
+        antiSpamSec = parseInt(spamMatch[1]);
+      }
+    }
+  }
+
+  // 3. Anti-Spam Box Update
+  const antiSpamBox = document.getElementById('sender-gui-antispam-box');
+  if (antiSpamBox) {
+    if (antiSpamSec !== null && antiSpamSec > 0) {
+      antiSpamBox.style.background = 'rgba(251, 191, 36, 0.18)';
+      antiSpamBox.style.borderColor = 'rgba(251, 191, 36, 0.5)';
+      antiSpamBox.style.color = '#fbbf24';
+      antiSpamBox.innerHTML = `<i class="ph ph-shield-check" style="font-size: 17px; animation: pulse 1s infinite;"></i> <span>تأخیر امنیتی: ${antiSpamSec} ثانیه تا ارسال بعدی...</span>`;
+    } else if (isFinished) {
+      antiSpamBox.style.background = 'rgba(74, 222, 128, 0.15)';
+      antiSpamBox.style.borderColor = 'rgba(74, 222, 128, 0.35)';
+      antiSpamBox.style.color = '#4ade80';
+      antiSpamBox.innerHTML = `<i class="ph ph-check-circle" style="font-size: 17px;"></i> <span>کمپین با موفقیت به پایان رسید</span>`;
+    } else {
+      antiSpamBox.style.background = 'rgba(0, 240, 255, 0.12)';
+      antiSpamBox.style.borderColor = 'rgba(0, 240, 255, 0.3)';
+      antiSpamBox.style.color = 'var(--accent)';
+      antiSpamBox.innerHTML = `<i class="ph ph-shield-check" style="font-size: 17px;"></i> <span>سیستم ضداسپم: فعال و آماده</span>`;
+    }
+  }
+
+  // 4. Progress bar & status
+  const stepText = document.getElementById('sender-gui-progress-step');
+  const percentEl = document.getElementById('sender-gui-progress-percent');
+  const progressBar = document.getElementById('sender-gui-progress-bar');
+
+  const processed = successCount + failCount;
+  const grandTotal = totalCount || (processed > 0 ? processed : 1);
+  let percent = totalCount ? Math.min(100, Math.round((processed / totalCount) * 100)) : 0;
+
+  if (isFinished) {
+    percent = 100;
+    if (stepText) stepText.innerText = `عملیات ارسال پایان یافت. (${successCount} موفق، ${failCount} ناموفق)`;
+    if (statusBadge) {
+      statusBadge.innerText = 'پایان یافت';
+      statusBadge.style.color = '#4ade80';
+    }
+  } else if (isStopped) {
+    if (stepText) stepText.innerText = 'عملیات ارسال توسط کاربر متوقف شد.';
+    if (statusBadge) {
+      statusBadge.innerText = 'متوقف شد';
+      statusBadge.style.color = '#ff4d4f';
+    }
+  } else if (isFailed) {
+    if (stepText) stepText.innerText = 'توقف عملیات ارسال به دلیل بروز خطا.';
+    if (statusBadge) {
+      statusBadge.innerText = 'خطا در ارسال';
+      statusBadge.style.color = '#ff4d4f';
+    }
+  } else {
+    if (stepText) stepText.innerText = `در حال ارسال پیام‌ها (${processed} از ${grandTotal} پردازش شد)...`;
+    if (statusBadge) {
+      statusBadge.innerText = 'در حال ارسال...';
+      statusBadge.style.color = 'var(--accent)';
+    }
+  }
+
+  if (percentEl) percentEl.innerText = `${percent}%`;
+  if (progressBar) progressBar.style.width = `${percent}%`;
+
+  // 5. Update KPI stats
+  const statTotal = document.getElementById('sender-gui-stat-total-display');
+  const statSuccess = document.getElementById('sender-gui-stat-success-display');
+  const statFail = document.getElementById('sender-gui-stat-fail-display');
+  const statFiltered = document.getElementById('sender-gui-stat-filtered-display');
+
+  if (statTotal) statTotal.innerText = (totalCount !== null ? totalCount : processed).toLocaleString('fa-IR');
+  if (statSuccess) statSuccess.innerText = successCount.toLocaleString('fa-IR');
+  if (statFail) statFail.innerText = failCount.toLocaleString('fa-IR');
+  if (statFiltered) statFiltered.innerText = filteredCount.toLocaleString('fa-IR');
+
+  // Also sync existing hidden IDs for any legacy references
+  const oldTot = document.getElementById('sender-stat-total');
+  const oldSuc = document.getElementById('sender-stat-success');
+  const oldFail = document.getElementById('sender-stat-fail');
+  if (oldTot && totalCount !== null) oldTot.innerText = totalCount;
+  if (oldSuc) oldSuc.innerText = successCount;
+  if (oldFail) oldFail.innerText = failCount;
+
+  // 6. Update Recipient Stream
+  const recipientList = document.getElementById('sender-gui-recipient-list');
+  const deliveryCountEl = document.getElementById('sender-gui-delivery-count');
+
+  if (recipientList) {
+    if (recipientsFeed.length === 0) {
+      if (filteredCount > 0) {
+        recipientList.innerHTML = `
+          <div class="gui-feed-item purple">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="ph ph-funnel" style="font-size: 16px; color: #c084fc;"></i>
+              <div>
+                <div style="font-weight: bold; color: white; font-size: 13px;">پالایش و پاکسازی لیست</div>
+                <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">تعداد ${filteredCount} شماره نامعتبر یا پنهان با موفقیت رد شدند.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        recipientList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال آماده‌سازی و ارسال اولین پیام...</div>`;
+      }
+    } else {
+      const recent = recipientsFeed.slice(-15).reverse();
+      recipientList.innerHTML = recent.map((item) => {
+        const isOk = item.status === 'success';
+        const phoneFormatted = item.phone.length === 11 ? item.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3') : item.phone;
+        return `
+          <div class="gui-feed-item ${isOk ? 'success' : 'danger'}">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="${isOk ? 'ph ph-check-circle' : 'ph ph-x-circle'}" style="font-size: 18px; color: ${isOk ? '#4ade80' : '#ff4d4f'};"></i>
+              <div>
+                <div style="font-weight: bold; color: white; font-size: 14px; font-family: monospace;" dir="ltr">${phoneFormatted}</div>
+                <div style="color: ${isOk ? '#4ade80' : '#ff4d4f'}; font-size: 11px; margin-top: 2px;">${item.text}</div>
+              </div>
+            </div>
+            <span style="font-size: 11px; color: ${isOk ? '#4ade80' : '#ff4d4f'}; background: ${isOk ? 'rgba(74, 222, 128, 0.12)' : 'rgba(255, 77, 79, 0.12)'}; padding: 3px 9px; border-radius: 12px; font-weight: bold;">
+              ${isOk ? 'موفق' : 'خطا'}
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if (deliveryCountEl) {
+      deliveryCountEl.innerText = `${processed} مورد پردازش شد`;
+    }
+  }
+}
 
 // --- Notifications & Toasts ---
 let notifCount = 0;
@@ -902,12 +1456,19 @@ function selectTask(taskId) {
   const isSender = activeTasks[taskId] && activeTasks[taskId].type === 'sender';
   if (!isSender) {
     const nameEl = document.getElementById('current-task-name');
-    if(nameEl) nameEl.innerText = activeTasks[taskId].name;
+    if(nameEl) nameEl.innerText = activeTasks[taskId] ? activeTasks[taskId].name : 'هیچکدام';
   }
   const logsBox = document.getElementById(isSender ? 'sender-logs' : 'crawler-logs');
-  if (logsBox) {
+  if (logsBox && activeTasks[taskId]) {
     logsBox.innerHTML = activeTasks[taskId].logs.join('');
     logsBox.scrollTop = logsBox.scrollHeight;
+  }
+  
+  // Update GUI Monitor
+  if (isSender) {
+    updateSenderGUI(taskId, activeTasks[taskId] ? (activeTasks[taskId].rawLogs || activeTasks[taskId].logs.join('\n')) : '');
+  } else {
+    updateCrawlerGUI(taskId, activeTasks[taskId] ? (activeTasks[taskId].rawLogs || activeTasks[taskId].logs.join('\n')) : '');
   }
 }
 
@@ -921,6 +1482,11 @@ function appendLog(taskId, logHtml) {
       if (logsBox) {
         logsBox.innerHTML += logHtml;
         logsBox.scrollTop = logsBox.scrollHeight;
+      }
+      if (isSender) {
+        updateSenderGUI(taskId, activeTasks[taskId].rawLogs || activeTasks[taskId].logs.join('\n'));
+      } else {
+        updateCrawlerGUI(taskId, activeTasks[taskId].rawLogs || activeTasks[taskId].logs.join('\n'));
       }
     }
   }
@@ -985,11 +1551,13 @@ function stopTask(event, taskId) {
             if (taskType === 'sender') {
                 const logsBox = document.getElementById('sender-logs');
                 if (logsBox) logsBox.innerHTML = '<div style="color: var(--text-muted);">&gt; سیستم ارسال پیام آماده است...</div>';
+                updateSenderGUI(null, '');
             } else {
                 const logsBox = document.getElementById('crawler-logs');
                 if (logsBox) logsBox.innerHTML = '<div style="color: var(--text-muted);">برای مشاهده لاگ‌ها، یک تسک را از لیست انتخاب کنید.</div>';
                 const nameEl = document.getElementById('current-task-name');
                 if (nameEl) nameEl.innerText = 'هیچکدام';
+                updateCrawlerGUI(null, '');
             }
         }
 
@@ -1627,6 +2195,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if(foucFix) foucFix.remove();
     
     loadActiveTasks();
+    initMonitorTabs();
     
     const activeView = localStorage.getItem('activeView');
     if (activeView) {
@@ -2517,7 +3086,8 @@ async function startSending() {
             name: taskName,
             logs: [`<div style="color: #4ade80;">> [System] آغاز ارسال گروهی به ${numbers.length} شماره معتبر در ${platform}...</div>`],
             status: 'running',
-            type: 'sender'
+            type: 'sender',
+            rawLogs: `[System] آغاز ارسال گروهی به ${numbers.length} شماره معتبر در ${platform}...\n[System] Sending bulk to ${numbers.length} numbers on ${platform}...`
         };
         
         showToast("شروع ارسال", `عملیات ارسال گروهی آغاز شد.`, 'success');
@@ -3468,6 +4038,7 @@ async function fetchLogsForTask(taskId) {
                 return `<div>${line}</div>`;
             });
             activeTasks[taskId].logs = formattedLogs;
+            activeTasks[taskId].rawLogs = logData.logs;
             
             const isSender = activeTasks[taskId].type === 'sender';
             const shouldUpdateUI = isSender || (typeof currentSelectedTask !== 'undefined' && currentSelectedTask === taskId);
@@ -3486,6 +4057,9 @@ async function fetchLogsForTask(taskId) {
                     if (elSuccess) elSuccess.innerText = successCount;
                     if (elFail) elFail.innerText = failCount;
                     if (elTotal && totalCount !== null) elTotal.innerText = totalCount;
+                    updateSenderGUI(taskId, logData.logs);
+                } else {
+                    updateCrawlerGUI(taskId, logData.logs);
                 }
             }
             return logData.logs;
@@ -3507,6 +4081,18 @@ function startPollingTask(taskId) {
             clearInterval(interval);
             const taskType = activeTasks[taskId].type;
             
+            if (taskType === 'sender') {
+                const badge = document.getElementById('sender-status-badge');
+                if(badge) {
+                    badge.innerText = 'پایان یافت';
+                    badge.style.color = '#4ade80';
+                }
+                updateSenderGUI(taskId, rawLogs);
+            } else {
+                updateCrawlerGUI(taskId, rawLogs);
+                loadCompletedCrawls();
+            }
+            
             // Remove from sidebar list
             const itemEl = document.getElementById(`item-${taskId}`);
             if (itemEl) itemEl.remove();
@@ -3514,16 +4100,6 @@ function startPollingTask(taskId) {
             // Remove from activeTasks so it disappears from counters
             delete activeTasks[taskId];
             updateTasksSpinner();
-            
-            if (taskType === 'sender') {
-                const badge = document.getElementById('sender-status-badge');
-                if(badge) {
-                    badge.innerText = 'پایان یافت';
-                    badge.style.color = '#4ade80';
-                }
-            } else {
-                loadCompletedCrawls();
-            }
         } else if (rawLogs.includes('[System] Crawling failed!') || rawLogs.includes('[System] Sending failed!')) {
             clearInterval(interval);
             activeTasks[taskId].status = 'error';
@@ -3539,6 +4115,9 @@ function startPollingTask(taskId) {
                     badge.innerText = 'توقف با خطا';
                     badge.style.color = '#ff4d4f';
                 }
+                updateSenderGUI(taskId, rawLogs);
+            } else {
+                updateCrawlerGUI(taskId, rawLogs);
             }
         }
     }, 1000);
