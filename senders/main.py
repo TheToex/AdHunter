@@ -170,10 +170,16 @@ async def whatsapp_reset():
 
 @app.post("/api/whatsapp/proxy/reload")
 async def whatsapp_reload_proxy():
-    from whatsapp_driver_manager import get_shared_whatsapp_driver
+    import whatsapp_driver_manager
     try:
-        get_shared_whatsapp_driver(headless=True, force_restart=True)
-        return {"status": "success", "message": "WhatsApp driver restarted with updated proxy settings"}
+        if whatsapp_driver_manager._wa_driver is not None:
+            try:
+                whatsapp_driver_manager._wa_driver.quit()
+            except Exception:
+                pass
+            whatsapp_driver_manager._wa_driver = None
+        whatsapp_driver_manager._last_proxy_signature = None
+        return {"status": "success", "message": "WhatsApp driver reset with updated proxy settings"}
     except Exception as e:
         return {"status": "error", "message": str(e)}
 

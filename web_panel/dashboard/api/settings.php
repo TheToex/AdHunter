@@ -703,16 +703,33 @@ if ($action === 'save_proxy_settings') {
     ];
 
     $encoded = json_encode($proxyConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
-    @file_put_contents($proxy_settings_file, $encoded);
-    @chmod($proxy_settings_file, 0666);
-    @file_put_contents($proxy_local_settings_file, $encoded);
-    @chmod($proxy_local_settings_file, 0666);
+    $written = false;
+    foreach ([$proxy_settings_file, $proxy_local_settings_file] as $target) {
+        $dir = dirname($target);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0777, true);
+        }
+        if (@file_put_contents($target, $encoded) !== false) {
+            @chmod($target, 0666);
+            $written = true;
+        }
+    }
+
+    if (!$written) {
+        echo json_encode([
+            "status" => "error",
+            "success" => false,
+            "message" => "خطا در نوشتن تنظیمات پروکسی: عدم دسترسی به دایرکتوری sessions",
+            "error" => "Permission denied writing proxy settings to sessions"
+        ]);
+        exit;
+    }
 
     // Notify sender container to reload WhatsApp driver with the new proxy
     $ch = curl_init('http://sender:8000/api/whatsapp/proxy/reload');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 4);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 3);
     @curl_exec($ch);
     curl_close($ch);
 
