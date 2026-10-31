@@ -3115,8 +3115,8 @@ const globalSearchIndex = [
   { title: "تنظیمات - پیکربندی کاوشگرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کاوشگر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
   { title: "تنظیمات - پیکربندی پیام‌رسان‌ها", icon: "ph-chat-circle-dots", keywords: ["تنظیمات", "پیام‌رسان", "پلتفرم", "ارسال", "بله", "روبیکا", "واتساپ"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('platforms'); } },
   { title: "تنظیمات - نشست‌ها (احراز هویت)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "شیپور", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('sessions'); } },
-  { title: "تنظیمات - پشتیبان‌گیری و بازگردانی", icon: "ph-database", keywords: ["بکاپ", "پشتیبان", "ریستور", "بازگردانی", "backup", "restore"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('backup'); } },
   { title: "تنظیمات - مدیریت پروکسی‌ها", icon: "ph-shield-check", keywords: ["پروکسی", "proxy", "socks5", "http", "فیلترشکن", "واتساپ", "تنظیمات"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('proxy'); } },
+  { title: "تنظیمات - پشتیبان‌گیری و بازگردانی", icon: "ph-database", keywords: ["بکاپ", "پشتیبان", "ریستور", "بازگردانی", "backup", "restore"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('backup'); } },
   
   { title: "تغییر رمز عبور", icon: "ph-lock-key", keywords: ["رمز", "عبور", "پسورد", "امنیت", "password"], action: () => openPasswordModal() },
 ];
@@ -4844,7 +4844,7 @@ async function loadProxySettingsUI() {
 
       if (badge) {
         if (p.enabled) {
-          badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (${escapeProxyHtml(p.type.toUpperCase())}://${escapeProxyHtml(p.host)}:${escapeProxyHtml(p.port.toString())})</span>`;
+          badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (<span style="direction: ltr; font-family: Arial, sans-serif !important; display: inline-block;">${escapeProxyHtml(p.type.toUpperCase())}://${escapeProxyHtml(p.host)}:${escapeProxyHtml(p.port.toString())}</span>)</span>`;
         } else {
           badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
         }
@@ -4870,7 +4870,7 @@ function toggleProxyForm(enabled) {
     const host = document.getElementById('proxy-host')?.value || '127.0.0.1';
     const port = document.getElementById('proxy-port')?.value || '1080';
     if (enabled) {
-      badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (${escapeProxyHtml(type.toUpperCase())}://${escapeProxyHtml(host)}:${escapeProxyHtml(port)})</span>`;
+      badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (<span style="direction: ltr; font-family: Arial, sans-serif !important; display: inline-block;">${escapeProxyHtml(type.toUpperCase())}://${escapeProxyHtml(host)}:${escapeProxyHtml(port)}</span>)</span>`;
     } else {
       badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
     }
@@ -4895,7 +4895,7 @@ async function saveProxySettingsUI(btn) {
   }
 
   if (isNaN(portVal) || portVal < 1 || portVal > 65535) {
-    showToast('خطای ورودی', 'پورت پروکسی باید عددی بین ۱ تا ۶۵۵۳۵ باشد.', 'error');
+    showToast('خطای ورودی', 'پورت پروکسی باید عددی بین 1 تا 65535 باشد.', 'error');
     if (portInput) portInput.focus();
     return;
   }
@@ -5002,7 +5002,7 @@ async function testProxyConnectionUI(btn) {
               <i class="ph ph-check-circle-fill" style="font-size: 18px; color: #22c55e;"></i>
               <span>${escapeProxyHtml(data.message || 'اتصال موفق')}</span>
             </div>
-            ${latencyText ? `<span style="direction: ltr; font-family: monospace; background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 6px; font-weight: bold; border: 1px solid rgba(34,197,94,0.3); font-size: 11.5px;">${escapeProxyHtml(latencyText)}</span>` : ''}
+            ${latencyText ? `<span style="direction: ltr; font-family: Arial, sans-serif !important; background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 6px; font-weight: bold; border: 1px solid rgba(34,197,94,0.3); font-size: 11.5px;">${escapeProxyHtml(latencyText)}</span>` : ''}
           </div>`;
         showToast('تست موفق پروکسی', `اتصال برقرار شد${latencyText ? ` (${latencyText})` : ''}`, 'success');
       } else {

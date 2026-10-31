@@ -776,8 +776,8 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کاوشگرها</div>
 <div class="inner-nav-item" id="nav-settings-platforms" onclick="switchSettingsTab('platforms')">پیکربندی پیام‌رسان‌ها</div>
 <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها</div>
-<div class="inner-nav-item" id="nav-settings-backup" onclick="switchSettingsTab('backup')">بکاپ و بازگردانی</div>
 <div class="inner-nav-item" id="nav-settings-proxy" onclick="switchSettingsTab('proxy')">مدیریت پروکسی‌ها</div>
+<div class="inner-nav-item" id="nav-settings-backup" onclick="switchSettingsTab('backup')">بکاپ و بازگردانی</div>
 </div>
 </div>
 <!-- Settings Main Area -->
@@ -1144,6 +1144,126 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 </div>
+<!-- Proxy Settings Tab -->
+<div id="settings-tab-proxy" style="display: none;">
+  <div style="margin-bottom: 20px;">
+    <h3 class="noselect" style="margin: 0 0 6px 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
+      <i class="ph ph-shield-check" style="font-size: 20px; color: var(--accent); transform: translateY(-1px);"></i>
+      مدیریت و پیکربندی پروکسی (Proxy Settings)
+    </h3>
+    <p style="color: var(--text-muted); font-size: 13.5px; margin: 0; line-height: 1.6;">
+      پیکربندی پروکسی برای عبور ترافیک از فیلترینگ و تحریم‌های پلتفرم‌ها. با فعال‌سازی، کلیه تبادلات شبکه واتساپ (ساخت سشن و ارسال پیام) از طریق این پروکسی هدایت می‌شوند.
+    </p>
+  </div>
+
+  <div class="proxy-tab-wrapper" style="display: grid; grid-template-columns: 1fr; max-width: 780px; gap: 20px;">
+    <!-- Main Proxy Card -->
+    <div class="card proxy-settings-card" id="card-proxy-settings" style="padding: 24px; background: rgba(18, 23, 33, 0.65); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);">
+      
+      <!-- Header status bar inside card -->
+      <div class="proxy-card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-wrap: wrap; gap: 12px;">
+        <div class="proxy-card-header-left" style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i class="ph ph-globe-hemisphere-west" style="font-size: 24px; color: var(--accent);"></i>
+          </div>
+          <div>
+            <h4 style="margin: 0; font-size: 15px; color: white;">پروکسی اختصاصی واتساپ و سیستم</h4>
+            <div id="proxy-status-badge" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
+              <span style="color: #94a3b8;"><i class="ph ph-circle"></i> وضعیت: بررسی نشده</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Switch -->
+        <label class="proxy-master-switch" style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: rgba(0,0,0,0.3); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); user-select: none;">
+          <input type="checkbox" id="proxy-enable-switch" onchange="toggleProxyForm(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;">
+          <span style="font-size: 13px; font-weight: bold; color: white;">فعال‌سازی پروکسی</span>
+        </label>
+      </div>
+
+      <!-- Form Fields -->
+      <div id="proxy-form-body">
+        <div class="proxy-grid-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <!-- Proxy Type -->
+          <div>
+            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">نوع پروتکل (Protocol):</label>
+            <div style="position: relative;">
+              <select id="proxy-type" class="custom-input custom-select" style="width: 100%; font-size: 13.5px; padding-left: 12px; padding-right: 40px; cursor: pointer;">
+                <option value="socks5" selected>SOCKS5</option>
+                <option value="http">HTTP</option>
+              </select>
+              <i class="ph ph-brackets-curly" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
+            </div>
+          </div>
+
+          <!-- Port -->
+          <div>
+            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">پورت سرور (Port):</label>
+            <div style="position: relative;">
+              <input type="number" id="proxy-port" class="custom-input" placeholder="1080" value="1080" min="1" max="65535" lang="en" style="width: 100%; direction: ltr; font-family: Arial, sans-serif !important; font-size: 14px; padding-left: 12px; padding-right: 40px;">
+              <i class="ph ph-hash" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Host -->
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">آدرس سرور یا آی‌پی (Host / IP):</label>
+          <div style="position: relative;">
+            <input type="text" id="proxy-host" class="custom-input" placeholder="127.0.0.1" value="127.0.0.1" lang="en" style="width: 100%; direction: ltr; font-family: Arial, sans-serif !important; font-size: 14px; padding-left: 12px; padding-right: 40px;">
+            <i class="ph ph-desktop" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
+          </div>
+          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.6;">
+            <i class="ph ph-info" style="color: var(--accent);"></i> نکته داکر: اگر نرم‌افزار پروکسی (v2ray / clash / warp) روی سیستم شما فعال است، مقدار <code style="direction: ltr; display: inline-block; font-family: Arial, monospace !important;">127.0.0.1</code> به صورت خودکار به <code style="direction: ltr; display: inline-block; font-family: Arial, monospace !important;">172.28.0.1</code> نگاشت می‌شود.
+          </div>
+        </div>
+
+        <!-- Auth: Username & Password (Optional) -->
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
+            <i class="ph ph-lock-key"></i> احراز هویت پروکسی (اختیاری):
+          </div>
+          <div class="proxy-grid-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div>
+              <input type="text" id="proxy-username" class="custom-input" placeholder="نام کاربری (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
+            </div>
+            <div>
+              <input type="password" id="proxy-password" class="custom-input" placeholder="کلمه عبور (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
+            </div>
+          </div>
+        </div>
+
+        <!-- Target platforms -->
+        <div class="proxy-engine-box" style="margin-bottom: 22px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px;">
+            <i class="ph ph-whatsapp-logo" style="color: #25d366; font-size: 24px; flex-shrink: 0;"></i>
+            <div>
+              <div style="font-size: 13px; color: white; font-weight: 500;">پوشش سراسری واتساپ (WhatsApp Engine)</div>
+              <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">سشن‌ها، اتصال، دریافت QR، ارسال پیام تکی و انبوه از این پروکسی هدایت می‌شوند.</div>
+            </div>
+          </div>
+          <span class="proxy-engine-badge" style="font-size: 11px; background: rgba(37, 211, 102, 0.15); color: #25d366; border: 1px solid rgba(37, 211, 102, 0.3); padding: 3px 10px; border-radius: 12px; font-weight: bold; white-space: nowrap;">
+            پوشش کامل فعال
+          </span>
+        </div>
+
+        <!-- Live Test Result Box -->
+        <div id="proxy-test-result" style="display: none; margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; font-size: 12.5px;"></div>
+
+        <!-- Buttons -->
+        <div class="proxy-buttons-row" style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button type="button" class="glow-btn" id="btn-save-proxy" onclick="saveProxySettingsUI(this)" style="flex: 2; min-width: 160px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px;">
+            <i class="ph ph-floppy-disk"></i> ذخیره و اعمال آنی تنظیمات
+          </button>
+          <button type="button" class="glow-btn outline" id="btn-test-proxy" onclick="testProxyConnectionUI(this)" style="flex: 1; min-width: 140px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border-color: rgba(0, 240, 255, 0.4); color: var(--accent);">
+            <i class="ph ph-plugs-connected"></i> تست اتصال پروکسی
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
 <!-- Backup & Restore Tab -->
 <div id="settings-tab-backup" style="display: none;">
   <div style="margin-bottom: 14px;">
@@ -1296,126 +1416,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
           <i class="ph ph-upload-simple" style="font-size: 16px;"></i>
           اجرای بازگردانی بانک اطلاعاتی
         </button>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- Proxy Settings Tab -->
-<div id="settings-tab-proxy" style="display: none;">
-  <div style="margin-bottom: 20px;">
-    <h3 class="noselect" style="margin: 0 0 6px 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-      <i class="ph ph-shield-check" style="font-size: 20px; color: var(--accent); transform: translateY(-1px);"></i>
-      مدیریت و پیکربندی پروکسی (Proxy Settings)
-    </h3>
-    <p style="color: var(--text-muted); font-size: 13.5px; margin: 0; line-height: 1.6;">
-      پیکربندی پروکسی برای عبور ترافیک از فیلترینگ و تحریم‌های پلتفرم‌ها. با فعال‌سازی، کلیه تبادلات شبکه واتساپ (ساخت سشن و ارسال پیام) از طریق این پروکسی هدایت می‌شوند.
-    </p>
-  </div>
-
-  <div style="display: grid; grid-template-columns: 1fr; max-width: 780px; gap: 20px;">
-    <!-- Main Proxy Card -->
-    <div class="card" id="card-proxy-settings" style="padding: 24px; background: rgba(18, 23, 33, 0.65); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);">
-      
-      <!-- Header status bar inside card -->
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-wrap: wrap; gap: 10px;">
-        <div style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center;">
-            <i class="ph ph-globe-hemisphere-west" style="font-size: 24px; color: var(--accent);"></i>
-          </div>
-          <div>
-            <h4 style="margin: 0; font-size: 15px; color: white;">پروکسی اختصاصی واتساپ و سیستم</h4>
-            <div id="proxy-status-badge" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-              <span style="color: #94a3b8;"><i class="ph ph-circle"></i> وضعیت: بررسی نشده</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Master Switch -->
-        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: rgba(0,0,0,0.3); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1);">
-          <input type="checkbox" id="proxy-enable-switch" onchange="toggleProxyForm(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;">
-          <span style="font-size: 13px; font-weight: bold; color: white;">فعال‌سازی پروکسی</span>
-        </label>
-      </div>
-
-      <!-- Form Fields -->
-      <div id="proxy-form-body">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-          <!-- Proxy Type -->
-          <div>
-            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">نوع پروتکل (Protocol):</label>
-            <div style="position: relative;">
-              <select id="proxy-type" class="custom-input custom-select" style="width: 100%; font-size: 13.5px; padding-left: 12px; padding-right: 40px; cursor: pointer;">
-                <option value="socks5" selected>SOCKS5 (پیشنهادی - پشتیبانی کامل UDP/TCP و دور زدن DNS)</option>
-                <option value="http">HTTP / HTTPS</option>
-              </select>
-              <i class="ph ph-brackets-curly" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-            </div>
-          </div>
-
-          <!-- Port -->
-          <div>
-            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">پورت سرور (Port):</label>
-            <div style="position: relative;">
-              <input type="number" id="proxy-port" class="custom-input" placeholder="1080" value="1080" min="1" max="65535" style="width: 100%; direction: ltr; font-family: monospace; font-size: 14px; padding-left: 12px; padding-right: 40px;">
-              <i class="ph ph-hash" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-            </div>
-          </div>
-        </div>
-
-        <!-- Host -->
-        <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">آدرس سرور یا آی‌پی (Host / IP):</label>
-          <div style="position: relative;">
-            <input type="text" id="proxy-host" class="custom-input" placeholder="مثال: 127.0.0.1 یا 172.28.0.1" value="127.0.0.1" style="width: 100%; direction: ltr; font-family: monospace; font-size: 14px; padding-left: 12px; padding-right: 40px;">
-            <i class="ph ph-desktop" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-          </div>
-          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.5;">
-            <i class="ph ph-info" style="color: var(--accent);"></i> نکته داکر: اگر نرم‌افزار پروکسی (v2ray/clash/warp) روی سیستم شما فعال است، مقدار <code>127.0.0.1</code> به صورت خودکار به گیت‌وی کانتینرها (<code>172.28.0.1</code>) نگاشت می‌شود.
-          </div>
-        </div>
-
-        <!-- Auth: Username & Password (Optional) -->
-        <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-            <i class="ph ph-lock-key"></i> احراز هویت پروکسی (اختیاری):
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div>
-              <input type="text" id="proxy-username" class="custom-input" placeholder="نام کاربری (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
-            </div>
-            <div>
-              <input type="password" id="proxy-password" class="custom-input" placeholder="کلمه عبور (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
-            </div>
-          </div>
-        </div>
-
-        <!-- Target platforms -->
-        <div style="margin-bottom: 22px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); display: flex; align-items: center; justify-content: space-between;">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="ph ph-whatsapp-logo" style="color: #25d366; font-size: 24px;"></i>
-            <div>
-              <div style="font-size: 13px; color: white; font-weight: 500;">پوشش سراسری واتساپ (WhatsApp Engine)</div>
-              <div style="font-size: 11px; color: var(--text-muted);">سشن‌ها، اتصال، دریافت QR، ارسال پیام تکی و انبوه از این پروکسی هدایت می‌شوند.</div>
-            </div>
-          </div>
-          <span style="font-size: 11px; background: rgba(37, 211, 102, 0.15); color: #25d366; border: 1px solid rgba(37, 211, 102, 0.3); padding: 3px 10px; border-radius: 12px; font-weight: bold;">
-            پوشش کامل فعال
-          </span>
-        </div>
-
-        <!-- Live Test Result Box -->
-        <div id="proxy-test-result" style="display: none; margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; font-size: 12.5px;"></div>
-
-        <!-- Buttons -->
-        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button type="button" class="glow-btn" id="btn-save-proxy" onclick="saveProxySettingsUI(this)" style="flex: 2; min-width: 160px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px;">
-            <i class="ph ph-floppy-disk"></i> ذخیره و اعمال آنی تنظیمات
-          </button>
-          <button type="button" class="glow-btn outline" id="btn-test-proxy" onclick="testProxyConnectionUI(this)" style="flex: 1; min-width: 140px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border-color: rgba(0, 240, 255, 0.4); color: var(--accent);">
-            <i class="ph ph-plugs-connected"></i> تست اتصال پروکسی
-          </button>
-        </div>
-
       </div>
     </div>
   </div>
