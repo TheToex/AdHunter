@@ -168,6 +168,16 @@ async def whatsapp_check_session():
 async def whatsapp_reset():
     return await whatsapp_auth.reset_whatsapp()
 
+@app.post("/api/whatsapp/proxy/reload")
+async def whatsapp_reload_proxy():
+    from whatsapp_driver_manager import get_shared_whatsapp_driver
+    try:
+        get_shared_whatsapp_driver(headless=True, force_restart=True)
+        return {"status": "success", "message": "WhatsApp driver restarted with updated proxy settings"}
+    except Exception as e:
+        return {"status": "error", "message": str(e)}
+
+
 
 @app.post("/api/send/rubika")
 async def send_rubika(payload: MessagePayload):

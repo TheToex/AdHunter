@@ -27,6 +27,7 @@ $sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.js
 $bale_config_file = '/var/www/sessions/senders/bale/settings.json';
 $rubika_config_file = '/var/www/sessions/senders/rubika/settings.json';
 $whatsapp_config_file = '/var/www/sessions/senders/whatsapp/settings.json';
+$proxy_settings_file = '/var/www/sessions/proxy_settings.json';
 $bale_session_dir = '/var/www/sessions/senders/bale/';
 $rubika_session_dir = '/var/www/sessions/senders/rubika/';
 
@@ -134,6 +135,9 @@ if ($action === 'download_full') {
         }
         if (file_exists($whatsapp_config_file)) {
             $zip->addFile($whatsapp_config_file, 'configs/whatsapp_settings.json');
+        }
+        if (file_exists($proxy_settings_file)) {
+            $zip->addFile($proxy_settings_file, 'configs/proxy_settings.json');
         }
 
         // E. Sender Sessions (Bale & Rubika account session files)
@@ -493,6 +497,15 @@ if ($action === 'restore_full') {
                 $dir = dirname($whatsapp_config_file);
                 if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
                 @file_put_contents($whatsapp_config_file, $whatsappCfg);
+                $configsRestored++;
+            }
+            // Proxy Settings
+            $proxyCfg = $zip->getFromName('configs/proxy_settings.json');
+            if ($proxyCfg !== false) {
+                $dir = dirname($proxy_settings_file);
+                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
+                @file_put_contents($proxy_settings_file, $proxyCfg);
+                @chmod($proxy_settings_file, 0666);
                 $configsRestored++;
             }
 

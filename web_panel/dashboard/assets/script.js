@@ -2348,11 +2348,13 @@ function switchSettingsTab(tabName, fromPopState = false) {
   const tabCrawler = document.getElementById('settings-tab-crawler');
   const tabPlatforms = document.getElementById('settings-tab-platforms');
   const tabBackup = document.getElementById('settings-tab-backup');
+  const tabProxy = document.getElementById('settings-tab-proxy');
   
   if(tabSessions) tabSessions.style.display = 'none';
   if(tabCrawler) tabCrawler.style.display = 'none';
   if(tabPlatforms) tabPlatforms.style.display = 'none';
   if(tabBackup) tabBackup.style.display = 'none';
+  if(tabProxy) tabProxy.style.display = 'none';
   
   // Update inner nav
   const viewSettings = document.getElementById('view-settings');
@@ -2381,6 +2383,8 @@ function switchSettingsTab(tabName, fromPopState = false) {
     checkBaleSessionUI();
     checkRubikaSessionUI();
     checkWhatsappSessionUI();
+  } else if (tabName === 'proxy') {
+    loadProxySettingsUI();
   }
 }
 
@@ -3111,6 +3115,8 @@ const globalSearchIndex = [
   { title: "تنظیمات - پیکربندی کاوشگرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کاوشگر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
   { title: "تنظیمات - پیکربندی پیام‌رسان‌ها", icon: "ph-chat-circle-dots", keywords: ["تنظیمات", "پیام‌رسان", "پلتفرم", "ارسال", "بله", "روبیکا", "واتساپ"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('platforms'); } },
   { title: "تنظیمات - نشست‌ها (احراز هویت)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "شیپور", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('sessions'); } },
+  { title: "تنظیمات - پشتیبان‌گیری و بازگردانی", icon: "ph-database", keywords: ["بکاپ", "پشتیبان", "ریستور", "بازگردانی", "backup", "restore"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('backup'); } },
+  { title: "تنظیمات - مدیریت پروکسی‌ها", icon: "ph-shield-check", keywords: ["پروکسی", "proxy", "socks5", "http", "فیلترشکن", "واتساپ", "تنظیمات"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('proxy'); } },
   
   { title: "تغییر رمز عبور", icon: "ph-lock-key", keywords: ["رمز", "عبور", "پسورد", "امنیت", "password"], action: () => openPasswordModal() },
 ];
@@ -4793,4 +4799,245 @@ function initBackupDropzones() {
       }
     }, false);
   });
+}
+
+// ==========================================
+// --- Proxy Settings Management ---
+// ==========================================
+
+function escapeProxyHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+async function loadProxySettingsUI() {
+  const badge = document.getElementById('proxy-status-badge');
+  const enableSwitch = document.getElementById('proxy-enable-switch');
+  const typeSelect = document.getElementById('proxy-type');
+  const hostInput = document.getElementById('proxy-host');
+  const portInput = document.getElementById('proxy-port');
+  const userInput = document.getElementById('proxy-username');
+  const passInput = document.getElementById('proxy-password');
+  const resBox = document.getElementById('proxy-test-result');
+
+  if (resBox) resBox.style.display = 'none';
+
+  try {
+    const res = await fetch('api/settings.php?action=get_proxy_settings');
+    const data = await res.json();
+    const isSuccess = data.success === true || data.status === 'success';
+    const p = data.proxy || data.data;
+    if (isSuccess && p) {
+      if (enableSwitch) enableSwitch.checked = !!p.enabled;
+      if (typeSelect) typeSelect.value = p.type || 'socks5';
+      if (hostInput) hostInput.value = p.host || '127.0.0.1';
+      if (portInput) portInput.value = p.port || 1080;
+      if (userInput) userInput.value = p.username || '';
+      if (passInput) passInput.value = p.password || '';
+
+      toggleProxyForm(!!p.enabled);
+
+      if (badge) {
+        if (p.enabled) {
+          badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (${escapeProxyHtml(p.type.toUpperCase())}://${escapeProxyHtml(p.host)}:${escapeProxyHtml(p.port.toString())})</span>`;
+        } else {
+          badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
+        }
+      }
+    }
+  } catch (err) {
+    console.error('Error loading proxy settings:', err);
+    if (badge) {
+      badge.innerHTML = `<span style="color: #ef4444;"><i class="ph ph-warning-circle"></i> خطا در دریافت تنظیمات پروکسی</span>`;
+    }
+  }
+}
+
+function toggleProxyForm(enabled) {
+  const formBody = document.getElementById('proxy-form-body');
+  if (formBody) {
+    formBody.style.transition = 'opacity 0.25s ease';
+    formBody.style.opacity = enabled ? '1' : '0.7';
+  }
+  const badge = document.getElementById('proxy-status-badge');
+  if (badge) {
+    const type = document.getElementById('proxy-type')?.value || 'socks5';
+    const host = document.getElementById('proxy-host')?.value || '127.0.0.1';
+    const port = document.getElementById('proxy-port')?.value || '1080';
+    if (enabled) {
+      badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (${escapeProxyHtml(type.toUpperCase())}://${escapeProxyHtml(host)}:${escapeProxyHtml(port)})</span>`;
+    } else {
+      badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
+    }
+  }
+}
+
+async function saveProxySettingsUI(btn) {
+  const enableSwitch = document.getElementById('proxy-enable-switch');
+  const typeSelect = document.getElementById('proxy-type');
+  const hostInput = document.getElementById('proxy-host');
+  const portInput = document.getElementById('proxy-port');
+  const userInput = document.getElementById('proxy-username');
+  const passInput = document.getElementById('proxy-password');
+
+  const hostVal = hostInput ? hostInput.value.trim() : '127.0.0.1';
+  const portVal = portInput ? parseInt(portInput.value, 10) : 1080;
+
+  if (!hostVal) {
+    showToast('خطای ورودی', 'لطفاً آدرس یا آی‌پی سرور پروکسی را وارد نمایید.', 'error');
+    if (hostInput) hostInput.focus();
+    return;
+  }
+
+  if (isNaN(portVal) || portVal < 1 || portVal > 65535) {
+    showToast('خطای ورودی', 'پورت پروکسی باید عددی بین ۱ تا ۶۵۵۳۵ باشد.', 'error');
+    if (portInput) portInput.focus();
+    return;
+  }
+
+  const payload = {
+    enabled: enableSwitch ? !!enableSwitch.checked : false,
+    type: typeSelect ? typeSelect.value : 'socks5',
+    host: hostVal,
+    port: portVal,
+    username: userInput ? userInput.value.trim() : '',
+    password: passInput ? passInput.value : '',
+    remote_dns: true
+  };
+
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap spin"></i> در حال ذخیره و اعمال...';
+  }
+
+  try {
+    const res = await fetch('api/settings.php?action=save_proxy_settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const isSuccess = data.success === true || data.status === 'success';
+
+    if (isSuccess) {
+      showToast('ذخیره موفق', data.message || 'تنظیمات پروکسی با موفقیت ذخیره و روی واتساپ اعمال شد.', 'success');
+      await loadProxySettingsUI();
+    } else {
+      showToast('خطا در ذخیره', data.error || data.message || 'ذخیره تنظیمات با شکست مواجه شد.', 'error');
+    }
+  } catch (err) {
+    console.error('Error saving proxy settings:', err);
+    showToast('خطای ارتباط', 'عدم برقراری ارتباط با سرور: ' + err.message, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }
+}
+
+async function testProxyConnectionUI(btn) {
+  const typeSelect = document.getElementById('proxy-type');
+  const hostInput = document.getElementById('proxy-host');
+  const portInput = document.getElementById('proxy-port');
+  const userInput = document.getElementById('proxy-username');
+  const passInput = document.getElementById('proxy-password');
+  const resBox = document.getElementById('proxy-test-result');
+
+  const hostVal = hostInput ? hostInput.value.trim() : '127.0.0.1';
+  const portVal = portInput ? parseInt(portInput.value, 10) : 1080;
+
+  if (!hostVal) {
+    showToast('خطای ورودی', 'لطفاً آدرس یا آی‌پی سرور پروکسی را وارد نمایید.', 'error');
+    return;
+  }
+
+  const payload = {
+    type: typeSelect ? typeSelect.value : 'socks5',
+    host: hostVal,
+    port: portVal,
+    username: userInput ? userInput.value.trim() : '',
+    password: passInput ? passInput.value : ''
+  };
+
+  if (resBox) {
+    resBox.style.display = 'block';
+    resBox.style.background = 'rgba(0, 240, 255, 0.08)';
+    resBox.style.border = '1px solid rgba(0, 240, 255, 0.25)';
+    resBox.style.color = '#00f0ff';
+    resBox.innerHTML = '<div style="display: flex; align-items: center; gap: 8px;"><i class="ph ph-spinner-gap spin" style="font-size: 16px;"></i> در حال تست اتصال به سرور واتساپ (web.whatsapp.com) از طریق پروکسی...</div>';
+  }
+
+  const originalContent = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ph ph-spinner-gap spin"></i> در حال تست...';
+  }
+
+  try {
+    const res = await fetch('api/settings.php?action=test_proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    const isSuccess = data.success === true || data.status === 'success';
+
+    if (resBox) {
+      if (isSuccess) {
+        resBox.style.background = 'rgba(34, 197, 94, 0.12)';
+        resBox.style.border = '1px solid rgba(34, 197, 94, 0.35)';
+        resBox.style.color = '#4ade80';
+        const lat = data.latency_ms !== undefined ? data.latency_ms : data.latency;
+        const latencyText = lat !== undefined ? `${lat} ms` : '';
+        resBox.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <i class="ph ph-check-circle-fill" style="font-size: 18px; color: #22c55e;"></i>
+              <span>${escapeProxyHtml(data.message || 'اتصال موفق')}</span>
+            </div>
+            ${latencyText ? `<span style="direction: ltr; font-family: monospace; background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 6px; font-weight: bold; border: 1px solid rgba(34,197,94,0.3); font-size: 11.5px;">${escapeProxyHtml(latencyText)}</span>` : ''}
+          </div>`;
+        showToast('تست موفق پروکسی', `اتصال برقرار شد${latencyText ? ` (${latencyText})` : ''}`, 'success');
+      } else {
+        resBox.style.background = 'rgba(239, 68, 68, 0.12)';
+        resBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+        resBox.style.color = '#f87171';
+        const errDetail = data.error || data.message || 'پروکسی پاسخگو نیست. لطفاً آدرس و پورت را بررسی کنید.';
+        resBox.innerHTML = `
+          <div style="display: flex; align-items: flex-start; gap: 8px;">
+            <i class="ph ph-warning-circle-fill" style="font-size: 18px; color: #ef4444; flex-shrink: 0; margin-top: 1px;"></i>
+            <div>
+              <strong>خطا در برقراری ارتباط با پروکسی:</strong>
+              <div style="margin-top: 4px; font-size: 12px; line-height: 1.5; opacity: 0.9;">${escapeProxyHtml(errDetail)}</div>
+            </div>
+          </div>`;
+        showToast('خطای تست پروکسی', errDetail, 'error');
+      }
+    }
+  } catch (err) {
+    console.error('Error testing proxy:', err);
+    if (resBox) {
+      resBox.style.background = 'rgba(239, 68, 68, 0.12)';
+      resBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
+      resBox.style.color = '#f87171';
+      resBox.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <i class="ph ph-warning-circle-fill" style="font-size: 18px; color: #ef4444;"></i>
+          <span>خطای شبکه در فراخوانی ای‌پی‌آی سرور: ${escapeProxyHtml(err.message)}</span>
+        </div>`;
+    }
+    showToast('خطای ارتباط', err.message, 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = originalContent;
+    }
+  }
 }

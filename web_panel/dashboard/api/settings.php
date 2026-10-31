@@ -19,6 +19,8 @@ $cookie_file = '/var/www/sessions/crawlers/divar/divar_cookies.json';
 $sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.json';
 $sheypoor_local_cookie_file = __DIR__ . '/../../../sessions/crawlers/sheypoor/sheypoor_cookies.json';
 $sheypoor_crawler_cookie_file = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/sheypoor_cookies.json';
+$proxy_settings_file = '/var/www/sessions/proxy_settings.json';
+$proxy_local_settings_file = __DIR__ . '/../../../sessions/proxy_settings.json';
 
 function save_sheypoor_session_data(array $data): bool {
     global $sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file;
@@ -643,5 +645,165 @@ if ($action === 'reset_whatsapp_auth') {
     exit;
 }
 
+if ($action === 'get_proxy_settings') {
+    $default = [
+        "enabled" => false,
+        "type" => "socks5",
+        "host" => "127.0.0.1",
+        "port" => 1080,
+        "username" => "",
+        "password" => "",
+        "apply_whatsapp" => true,
+        "updated_at" => null
+    ];
+
+    $candidates = [$proxy_settings_file, $proxy_local_settings_file];
+    foreach ($candidates as $f) {
+        if (file_exists($f)) {
+            $data = json_decode(file_get_contents($f), true);
+            if (is_array($data)) {
+                $merged = array_merge($default, $data);
+                echo json_encode([
+                    "status" => "success",
+                    "success" => true,
+                    "data" => $merged,
+                    "proxy" => $merged
+                ]);
+                exit;
+            }
+        }
+    }
+
+    echo json_encode([
+        "status" => "success",
+        "success" => true,
+        "data" => $default,
+        "proxy" => $default
+    ]);
+    exit;
+}
+
+if ($action === 'save_proxy_settings') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    if (!is_array($data)) {
+        echo json_encode(["status" => "error", "success" => false, "message" => "داده‌های ارسالی نامعتبر است", "error" => "داده‌های ارسالی نامعتبر است"]);
+        exit;
+    }
+
+    $proxyConfig = [
+        "enabled" => !empty($data['enabled']),
+        "type" => in_array(strtolower($data['type'] ?? ''), ['http', 'socks5']) ? strtolower($data['type']) : 'socks5',
+        "host" => trim($data['host'] ?? '127.0.0.1'),
+        "port" => intval($data['port'] ?? 1080),
+        "username" => trim($data['username'] ?? ''),
+        "password" => trim($data['password'] ?? ''),
+        "apply_whatsapp" => true,
+        "updated_at" => date("Y-m-d H:i:s")
+    ];
+
+    $encoded = json_encode($proxyConfig, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+    @file_put_contents($proxy_settings_file, $encoded);
+    @chmod($proxy_settings_file, 0666);
+    @file_put_contents($proxy_local_settings_file, $encoded);
+    @chmod($proxy_local_settings_file, 0666);
+
+    // Notify sender container to reload WhatsApp driver with the new proxy
+    $ch = curl_init('http://sender:8000/api/whatsapp/proxy/reload');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 4);
+    @curl_exec($ch);
+    curl_close($ch);
+
+    echo json_encode([
+        "status" => "success",
+        "success" => true,
+        "message" => "تنظیمات پروکسی با موفقیت ذخیره شد و روی درایور واتساپ اعمال گردید.",
+        "data" => $proxyConfig,
+        "proxy" => $proxyConfig
+    ]);
+    exit;
+}
+
+if ($action === 'test_proxy') {
+    $input = file_get_contents('php://input');
+    $data = json_decode($input, true);
+    if (!is_array($data)) {
+        echo json_encode(["status" => "error", "success" => false, "message" => "داده‌های ارسالی نامعتبر است", "error" => "داده‌های ارسالی نامعتبر است"]);
+        exit;
+    }
+
+    $type = strtolower($data['type'] ?? 'socks5');
+    $host = trim($data['host'] ?? '127.0.0.1');
+    $port = intval($data['port'] ?? 1080);
+    $user = trim($data['username'] ?? '');
+    $pass = trim($data['password'] ?? '');
+
+    if (empty($host) || $port <= 0) {
+        echo json_encode(["status" => "error", "success" => false, "message" => "آدرس هاست و پورت الزامی است", "error" => "آدرس هاست و پورت الزامی است"]);
+        exit;
+    }
+
+    // Inside docker, if host is 127.0.0.1 or localhost, resolve to docker gateway
+    if ($host === '127.0.0.1' || $host === 'localhost') {
+        $host = '172.28.0.1';
+    }
+
+    $startTime = microtime(true);
+    // Test WhatsApp Web connection
+    $ch = curl_init('https://web.whatsapp.com/');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 12);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
+    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+    curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+
+    $proxyHostPort = $host . ':' . $port;
+    curl_setopt($ch, CURLOPT_PROXY, $proxyHostPort);
+    if ($type === 'socks5') {
+        curl_setopt($ch, CURLOPT_PROXYTYPE, CURLPROXY_SOCKS5_HOSTNAME);
+    } else {
+        curl_setopt($ch, CURLOPT_PROXYTYPE, CURLPROXY_HTTP);
+    }
+
+    if (!empty($user)) {
+        curl_setopt($ch, CURLOPT_PROXYUSERPWD, $user . ':' . $pass);
+    }
+
+    $response = curl_exec($ch);
+    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $curlErr = curl_error($ch);
+    $curlErrNo = curl_errno($ch);
+    $endTime = microtime(true);
+    curl_close($ch);
+
+    $latencyMs = round(($endTime - $startTime) * 1000);
+
+    if ($curlErr) {
+        echo json_encode([
+            "status" => "error",
+            "success" => false,
+            "message" => "خطا در برقراری ارتباط با پروکسی: " . $curlErr,
+            "error" => "خطا در برقراری ارتباط با پروکسی: " . $curlErr,
+            "latency" => $latencyMs,
+            "latency_ms" => $latencyMs
+        ]);
+        exit;
+    }
+
+    echo json_encode([
+        "status" => "success",
+        "success" => true,
+        "message" => "اتصال به وب‌سایت واتساپ از طریق پروکسی موفقیت‌آمیز بود! (پینگ: {$latencyMs}ms - کد وضعیت: {$httpCode})",
+        "latency" => $latencyMs,
+        "latency_ms" => $latencyMs,
+        "http_code" => $httpCode
+    ]);
+    exit;
+}
 
 echo json_encode(["status" => "error", "message" => "Invalid action"]);
+
