@@ -762,6 +762,8 @@ async function startSheypoorCrawler() {
   
   // Start backend process
   try {
+    const delayEl = document.getElementById('config-sheypoor-delay');
+    const delayVal = delayEl ? parseFloat(delayEl.value) : null;
     const res = await fetch(`api/crawler.php?action=start`, { 
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -771,7 +773,8 @@ async function startSheypoorCrawler() {
             max_pages: parseInt(max_pages),
             task_id: taskId,
             city_id: city_id,
-            city_name: city_name
+            city_name: city_name,
+            delay: !isNaN(delayVal) && delayVal > 0 ? delayVal : undefined
         })
     });
     const data = await res.json();
@@ -849,6 +852,8 @@ async function startDivarCrawler() {
   
   // Simulate backend process
   try {
+    const delayEl = document.getElementById('config-divar-delay');
+    const delayVal = delayEl ? parseFloat(delayEl.value) : null;
     const res = await fetch(`api/crawler.php?action=start`, { 
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -858,7 +863,8 @@ async function startDivarCrawler() {
             max_pages: parseInt(max_pages),
             task_id: taskId,
             city_id: city_id,
-            city_name: city_name
+            city_name: city_name,
+            delay: !isNaN(delayVal) && delayVal > 0 ? delayVal : undefined
         })
     });
     const data = await res.json();
@@ -1647,6 +1653,10 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDashboardData();
     checkDashboardSession();
 
+    // Eagerly load crawler configurations
+    loadCrawlerConfig('divar');
+    loadCrawlerConfig('sheypoor');
+
 });
 
 // --- Custom Number Input ---
@@ -2071,31 +2081,6 @@ async function deleteBaleSession() {
 
 
 
-// --- Password Change Logic ---
-async function loadCrawlerConfig(platform) {
-  try {
-    const res = await fetch(`api/crawler_config.php?action=get&platform=${platform}`);
-    const data = await res.json();
-    if (platform === 'divar') {
-      const el = document.getElementById('config-divar-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
-    } else if (platform === 'sheypoor') {
-      const el = document.getElementById('config-sheypoor-delay');
-      if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
-    } else if (platform === 'bale') {
-      const el = document.getElementById('config-bale-delay');
-      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
-    } else if (platform === 'rubika') {
-      const el = document.getElementById('config-rubika-delay');
-      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
-    } else if (platform === 'whatsapp') {
-      const el = document.getElementById('config-whatsapp-delay');
-      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
-    }
-  } catch(e) {
-    console.error(e);
-  }
-}
 
 
 // --- Completed Crawls ---
@@ -2290,6 +2275,49 @@ document.addEventListener('click', function(event) {
 });
 
 
+function normalizeIranianPhone(rawPhone) {
+    if (!rawPhone) return null;
+    let s = String(rawPhone).trim();
+    if (!s) return null;
+
+    // Convert Persian & Arabic digits to ASCII digits
+    const faArMap = {
+        '۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9',
+        '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9'
+    };
+    s = s.replace(/[۰-۹٠-٩]/g, d => faArMap[d] || d);
+
+    const lower = s.toLowerCase();
+    const invalidKeywords = ['hidden', 'hidden/none', 'none', 'null', 'undefined', 'ندارد', 'error', 'expired', 'false', 'nan', 'پنهان', 'ناشناس'];
+    if (invalidKeywords.includes(lower) || lower.includes('hidden') || lower.includes('none') || lower.includes('xxx') || lower.includes('***') || lower.includes('پنهان') || lower.includes('ندارد')) {
+        return null;
+    }
+
+    // Keep only digits
+    const digits = s.replace(/[^0-9]/g, '');
+    if (!digits) return null;
+
+    // 00989xxxxxxxxx (14 digits) -> 09xxxxxxxxx
+    if (digits.startsWith("00989") && digits.length === 14) {
+        return "0" + digits.slice(4);
+    }
+    // 989xxxxxxxxx (12 digits) -> 09xxxxxxxxx
+    if (digits.startsWith("989") && digits.length === 12) {
+        return "0" + digits.slice(2);
+    }
+    // 09xxxxxxxxx (11 digits)
+    if (digits.startsWith("09") && digits.length === 11) {
+        return digits;
+    }
+    // 9xxxxxxxxx (10 digits) -> 09xxxxxxxxx
+    if (digits.startsWith("9") && digits.length === 10) {
+        return "0" + digits;
+    }
+
+    // Discard landlines (021, etc.) and short/malformed strings
+    return null;
+}
+
 function toggleSenderSource() {
     const type = document.getElementById('sender-source-type').value;
     document.getElementById('sender-source-crawl').style.display = type === 'crawl' ? 'block' : 'none';
@@ -2386,32 +2414,63 @@ async function startSending() {
 
     if (type === 'manual') {
         const rawText = document.getElementById('sender-manual-numbers').value;
-        numbers = rawText.split('\n').map(n => n.trim()).filter(n => n.length > 5);
+        const rawLines = rawText.split('\n');
+        const seen = new Set();
+        let totalInput = 0;
+        for (let line of rawLines) {
+            const trimmed = line.trim();
+            if (!trimmed) continue;
+            totalInput++;
+            const norm = normalizeIranianPhone(trimmed);
+            if (norm && !seen.has(norm)) {
+                seen.add(norm);
+                numbers.push(norm);
+            }
+        }
         if (numbers.length === 0) {
-            alert("لطفاً حداقل یک شماره معتبر وارد کنید.");
+            alert("لطفاً حداقل یک شماره موبایل معتبر (با پیش‌شماره 09...) وارد کنید.");
             return;
+        }
+        const skipped = totalInput - numbers.length;
+        if (skipped > 0) {
+            showToast("پالایش شماره‌ها", `از مجموع ${totalInput} خط ورودی، ${numbers.length} شماره معتبر استخراج شد (${skipped} مورد نامعتبر یا تکراری حذف شدند).`, 'info');
         }
     } else {
         const crawlId = document.getElementById('sender-crawl-list').value;
         if (!crawlId) {
-            alert("لطفاً یک کاوش را انتخاب کنید.");
+            alert("لطفاً یک بانک اطلاعاتی را انتخاب کنید.");
             return;
         }
         
-        statusBadge.innerText = 'در حال دریافت شماره‌ها...';
+        statusBadge.innerText = 'در حال دریافت و پالایش شماره‌ها...';
         statusBadge.style.color = '#fbbf24';
         
         try {
             const res = await fetch(`api/crawls.php?action=download&format=json&id=${crawlId}`);
             const data = await res.json();
             
-            // Extract phones, ignoring "ندارد" or empty
-            numbers = data.map(item => item.phone).filter(p => p && p !== "ندارد" && p.length > 5);
+            const seen = new Set();
+            let totalRecords = Array.isArray(data) ? data.length : 0;
+            
+            if (Array.isArray(data)) {
+                for (let item of data) {
+                    const norm = normalizeIranianPhone(item.phone);
+                    if (norm && !seen.has(norm)) {
+                        seen.add(norm);
+                        numbers.push(norm);
+                    }
+                }
+            }
             
             if (numbers.length === 0) {
-                alert("این کاوش هیچ شماره معتبری ندارد.");
+                alert(`در این بانک اطلاعاتی (${totalRecords} رکورد)، هیچ شماره همراه معتبری جهت ارسال پیام یافت نشد (تمامی شماره‌ها پنهان/Hidden، تلفن ثابت یا نامعتبر بودند).`);
                 statusBadge.innerText = 'توقف';
                 return;
+            }
+            
+            const skipped = totalRecords - numbers.length;
+            if (skipped > 0) {
+                showToast("پالایش بانک اطلاعاتی", `از ${totalRecords} رکورد، ${numbers.length} شماره همراه معتبر استخراج شد (${skipped} مورد پنهان/نامعتبر/تکراری از لیست ارسال حذف شدند).`, 'info');
             }
         } catch (e) {
             alert("خطا در دریافت لیست کاوش.");

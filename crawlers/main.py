@@ -14,12 +14,13 @@ class CrawlRequest(BaseModel):
     keyword: str
     max_pages: int = 5
     task_id: str = None
+    delay: float = None
 
 @app.get("/")
 def read_root():
     return {"status": "Crawler API is running"}
 
-def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str, city_id: int = 1, city_name: str = "تهران"):
+def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: str, city_id: int = 1, city_name: str = "تهران", delay: float = None):
     crawler_dirs = {
         "divar": "Divar_Crawler",
         "sheypoor": "Sheypoor_Crawler"
@@ -39,7 +40,7 @@ def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: 
     crawler_path = os.path.join(os.path.dirname(__file__), crawler_folder)
     code = (
         f"import main\n"
-        f"main.run({json.dumps(keyword)}, {int(max_pages)}, {json.dumps(task_id)}, {int(city_id)}, {json.dumps(city_name)})\n"
+        f"main.run({json.dumps(keyword)}, {int(max_pages)}, {json.dumps(task_id)}, {int(city_id)}, {json.dumps(city_name)}, {repr(delay)})\n"
     )
 
     try:
@@ -64,5 +65,5 @@ def background_crawl_task(platform: str, keyword: str, max_pages: int, task_id: 
 def start_crawler(req: CrawlRequest, background_tasks: BackgroundTasks):
     import uuid
     tid = req.task_id or str(uuid.uuid4())
-    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages, tid, req.city_id, req.city_name)
+    background_tasks.add_task(background_crawl_task, req.platform, req.keyword, req.max_pages, tid, req.city_id, req.city_name, req.delay)
     return {"message": "Started", "task_id": tid}

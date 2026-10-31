@@ -30,7 +30,7 @@ services:
       - 8.8.8.8
       - 1.1.1.1
     entrypoint: >
-      sh -c "mkdir -p /var/www/sessions/adhunter /var/www/sessions/crawlers/divar /var/www/sessions/crawlers/sheypoor /var/www/sessions/senders/rubika /var/www/sessions/senders/bale /var/www/sessions/senders/whatsapp && chmod -R 777 /var/www/sessions 2>/dev/null || true; exec docker-php-entrypoint php-fpm"
+      sh -c "mkdir -p /var/www/sessions/adhunter /var/www/sessions/crawlers/divar /var/www/sessions/crawlers/sheypoor /var/www/sessions/senders/rubika /var/www/sessions/senders/bale /var/www/sessions/senders/whatsapp && chmod -R 777 /var/www/sessions 2>/dev/null || true; chmod -R 777 /var/www/crawlers 2>/dev/null || true; exec docker-php-entrypoint php-fpm"
     volumes:
       - ./web_panel:/var/www/html
       - ./crawlers:/var/www/crawlers

@@ -3,6 +3,8 @@ crawlers/tasks/*.log
 # Configs & Cookies
 crawlers/Divar_Crawler/divar_cookies.json
 crawlers/Divar_Crawler/crawler_settings.json
+crawlers/Sheypoor_Crawler/sheypoor_cookies.json
+crawlers/Sheypoor_Crawler/crawler_settings.json
 __pycache__/
 *.pyc
 

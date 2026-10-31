@@ -31,54 +31,31 @@ async def main():
         return
 
     # ۳. پردازش فایل JSON حجیم و استخراج شماره‌های معتبر
+    import sys
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from phone_utils import normalize_iranian_mobile, format_phone_for_platform
+
     valid_phones = []
-    # مقادیری که باید نادیده گرفته شوند
-    invalid_keywords = {"hidden", "none", "", "null", "undefined"}
+    seen = set()
+    skipped_count = 0
     
     print(f"⏳ Processing file {json_path} ...")
     try:
         with open(json_path, "r", encoding="utf-8") as f:
-            # اگر فایل واقعاً خیلی حجیم است (چند گیگابایت)، می‌توان از کتابخانه‌هایی مثل ijson استفاده کرد
-            # اما برای فایل‌های در حد چند صد مگابایت، json.load با حافظه امروزی مشکلی ندارد.
             data = json.load(f)
             
-            # بررسی می‌کنیم که حتماً ساختار آرایه‌ای (لیست) باشد
             if isinstance(data, list):
                 for item in data:
                     if not isinstance(item, dict):
                         continue
                         
-                    phone = item.get("phone")
-                    
-                    if phone is not None:
-                        # تبدیل به استرینگ، حذف فاصله‌های اضافی و کوچک کردن حروف برای مقایسه بهتر
-                        phone_str = str(phone).strip().lower()
-                        
-                        if phone_str in invalid_keywords:
-                            continue
-                            
-                        # استخراج فقط اعداد (حذف + و خط تیره و غیره)
-                        import re
-                        phone_digits = re.sub(r'\D', '', phone_str)
-                        
-                        if not phone_digits:
-                            continue
-                            
-                        # بررسی و اصلاح شماره‌های موبایل ایران
-                        if phone_digits.startswith("09") and len(phone_digits) == 11:
-                            # تبدیل 09... به +989...
-                            phone_formatted = "+98" + phone_digits[1:]
-                        elif phone_digits.startswith("989") and len(phone_digits) == 12:
-                            # اضافه کردن + به 989...
-                            phone_formatted = "+" + phone_digits
-                        elif phone_digits.startswith("9") and len(phone_digits) == 10:
-                            # تبدیل 912... به +98912...
-                            phone_formatted = "+98" + phone_digits
-                        else:
-                            # رد کردن شماره‌های ثابت (مثل 021) یا شماره‌های غیرمعتبر
-                            continue
-                            
-                        valid_phones.append(phone_formatted)
+                    raw_phone = item.get("phone")
+                    norm = normalize_iranian_mobile(raw_phone)
+                    if norm and norm not in seen:
+                        seen.add(norm)
+                        valid_phones.append(format_phone_for_platform(norm, 'rubika'))
+                    else:
+                        skipped_count += 1
             else:
                 print("❌ Error: Invalid JSON structure. Expected an array of objects.")
                 return

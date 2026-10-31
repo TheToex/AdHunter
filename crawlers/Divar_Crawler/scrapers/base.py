@@ -29,16 +29,29 @@ class BaseScraper(ABC):
 
 
     def _get_dynamic_delay(self):
+        if hasattr(self, 'custom_delay') and self.custom_delay is not None:
+            try:
+                return float(self.custom_delay)
+            except (ValueError, TypeError):
+                pass
         import json
         import os
         delay = REQUEST_DELAY_SECONDS
-        settings_file = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'crawler_settings.json')
-        if os.path.exists(settings_file):
+        candidates = [
+            os.path.join(os.path.dirname(os.path.dirname(__file__)), 'crawler_settings.json'),
+            "/sessions/crawlers/divar/crawler_settings.json",
+            "/var/www/sessions/crawlers/divar/crawler_settings.json",
+        ]
+        existing = [p for p in candidates if os.path.exists(p)]
+        existing.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+        for settings_file in existing:
             try:
                 with open(settings_file, 'r', encoding='utf-8') as sf:
                     conf = json.load(sf)
-                    if "REQUEST_DELAY_SECONDS" in conf:
-                        delay = float(conf["REQUEST_DELAY_SECONDS"])
+                    if isinstance(conf, dict):
+                        for k in ("REQUEST_DELAY_SECONDS", "delay", "request_delay_seconds"):
+                            if k in conf and conf[k] is not None:
+                                return float(conf[k])
             except:
                 pass
         return delay

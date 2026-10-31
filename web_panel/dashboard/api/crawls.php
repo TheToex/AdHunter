@@ -208,7 +208,7 @@ if ($action === 'merge') {
                     $phone = isset($item['phone']) ? trim($item['phone']) : '';
                     $url = isset($item['url']) ? trim($item['url']) : (isset($item['post_id']) ? trim($item['post_id']) : '');
 
-                    $hasValidPhone = (!empty($phone) && $phone !== 'ندارد' && $phone !== 'Hidden/None' && strlen($phone) > 5);
+                    $hasValidPhone = (!empty($phone) && !preg_match('/(hidden|none|ندارد|error|expired|xxx|\*\*\*)/i', $phone) && strlen($phone) > 5);
                     $hasValidUrl = (!empty($url));
 
                     $isPhoneDup = ($hasValidPhone && isset($seenPhones[$phone]));

@@ -167,7 +167,13 @@ def main():
         return
 
     valid_phones = []
-    invalid_keywords = {"hidden", "none", "", "null", "undefined"}
+    import sys
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from phone_utils import normalize_iranian_mobile, format_phone_for_platform
+
+    valid_phones = []
+    seen = set()
+    skipped_count = 0
     
     try:
         with open(json_path, "r", encoding="utf-8") as f:
@@ -175,23 +181,13 @@ def main():
             if isinstance(data, list):
                 for item in data:
                     if not isinstance(item, dict): continue
-                    phone = item.get("phone")
-                    if phone is not None:
-                        phone_str = str(phone).strip().lower()
-                        if phone_str in invalid_keywords: continue
-                        import re
-                        phone_digits = re.sub(r'\D', '', phone_str)
-                        if not phone_digits: continue
-                        
-                        if phone_digits.startswith("09") and len(phone_digits) == 11:
-                            phone_formatted = "+98" + phone_digits[1:]
-                        elif phone_digits.startswith("989") and len(phone_digits) == 12:
-                            phone_formatted = "+" + phone_digits
-                        elif phone_digits.startswith("9") and len(phone_digits) == 10:
-                            phone_formatted = "+98" + phone_digits
-                        else:
-                            continue
-                        valid_phones.append(phone_formatted)
+                    raw_phone = item.get("phone")
+                    norm = normalize_iranian_mobile(raw_phone)
+                    if norm and norm not in seen:
+                        seen.add(norm)
+                        valid_phones.append(format_phone_for_platform(norm, 'whatsapp'))
+                    else:
+                        skipped_count += 1
             else:
                 print("❌ Error: Invalid JSON structure.")
                 return

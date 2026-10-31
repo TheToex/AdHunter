@@ -39,17 +39,13 @@ async def get_rubika_client():
 async def send_message(phone_number: str, message_text: str):
     client = await get_rubika_client()
     
-    phone_str = str(phone_number).strip().lower()
-    phone_digits = re.sub(r'\D', '', phone_str)
+    from phone_utils import normalize_iranian_mobile, format_phone_for_platform
     
-    if phone_digits.startswith("09") and len(phone_digits) == 11:
-        phone_formatted = "+98" + phone_digits[1:]
-    elif phone_digits.startswith("989") and len(phone_digits) == 12:
-        phone_formatted = "+" + phone_digits
-    elif phone_digits.startswith("9") and len(phone_digits) == 10:
-        phone_formatted = "+98" + phone_digits
-    else:
-        raise HTTPException(status_code=400, detail="فرمت شماره نامعتبر است.")
+    normalized = normalize_iranian_mobile(phone_number)
+    if not normalized:
+        raise HTTPException(status_code=400, detail="شماره نامعتبر، پنهان (Hidden) یا غیرموبایل است.")
+        
+    phone_formatted = format_phone_for_platform(normalized, 'rubika')
         
     try:
         contact = await client.add_address_book(first_name="User", last_name="", phone=phone_formatted)

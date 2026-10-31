@@ -23,19 +23,28 @@ class BaseScraper(ABC):
         self.session.headers.update(DEFAULT_HEADERS)
 
     def _get_dynamic_delay(self) -> float:
+        if hasattr(self, 'custom_delay') and self.custom_delay is not None:
+            try:
+                return float(self.custom_delay)
+            except (ValueError, TypeError):
+                pass
+
         import json
         import os
-        delay = REQUEST_DELAY_SECONDS
-        settings_file = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'crawler_settings.json')
-        if os.path.exists(settings_file):
+        from config import REQUEST_DELAY_SECONDS, SETTINGS_FILE_CANDIDATES
+        existing_files = [p for p in SETTINGS_FILE_CANDIDATES if os.path.exists(p)]
+        existing_files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+        for sf_path in existing_files:
             try:
-                with open(settings_file, 'r', encoding='utf-8') as sf:
+                with open(sf_path, 'r', encoding='utf-8') as sf:
                     conf = json.load(sf)
-                    if "REQUEST_DELAY_SECONDS" in conf:
-                        delay = float(conf["REQUEST_DELAY_SECONDS"])
+                    if isinstance(conf, dict):
+                        for k in ("REQUEST_DELAY_SECONDS", "delay", "request_delay_seconds"):
+                            if k in conf and conf[k] is not None:
+                                return float(conf[k])
             except Exception:
                 pass
-        return delay
+        return float(REQUEST_DELAY_SECONDS)
 
     def _request(self, method: str, url: str, **kwargs) -> requests.Response:
         """درخواست HTTP با retry و backoff."""

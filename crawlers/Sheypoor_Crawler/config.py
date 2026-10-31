@@ -2,18 +2,55 @@ import os
 import json
 
 SETTINGS_FILE = os.path.join(os.path.dirname(__file__), 'crawler_settings.json')
-custom_settings = {}
-if os.path.exists(SETTINGS_FILE):
-    try:
-        with open(SETTINGS_FILE, 'r', encoding='utf-8') as f:
-            custom_settings = json.load(f)
-    except Exception:
-        pass
+SETTINGS_FILE_CANDIDATES = [
+    SETTINGS_FILE,
+    "/sessions/crawlers/sheypoor/crawler_settings.json",
+    "/sessions/crawlers/sheypoor/settings.json",
+    "/var/www/sessions/crawlers/sheypoor/crawler_settings.json",
+    "/var/www/sessions/crawlers/sheypoor/settings.json",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "sessions", "crawlers", "sheypoor", "crawler_settings.json"),
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "sessions", "crawlers", "sheypoor", "settings.json"),
+]
+
+def load_custom_settings():
+    settings = {}
+    existing_files = [p for p in SETTINGS_FILE_CANDIDATES if os.path.exists(p)]
+    existing_files.sort(key=lambda p: os.path.getmtime(p), reverse=True)
+    for sf_path in existing_files:
+        try:
+            with open(sf_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    settings.update(data)
+                    break
+        except Exception:
+            pass
+    return settings
+
+custom_settings = load_custom_settings()
 
 def get_setting(key, default, cast_type=str):
-    if key in custom_settings:
-        return cast_type(custom_settings[key])
-    return cast_type(os.getenv(key, default))
+    latest = load_custom_settings()
+    val = None
+    if key in latest and latest[key] is not None:
+        val = latest[key]
+    elif key.lower() in latest and latest[key.lower()] is not None:
+        val = latest[key.lower()]
+    elif key == "REQUEST_DELAY_SECONDS" and "delay" in latest and latest["delay"] is not None:
+        val = latest["delay"]
+    elif key in custom_settings and custom_settings[key] is not None:
+        val = custom_settings[key]
+    elif key.lower() in custom_settings and custom_settings[key.lower()] is not None:
+        val = custom_settings[key.lower()]
+    elif key == "REQUEST_DELAY_SECONDS" and "delay" in custom_settings and custom_settings["delay"] is not None:
+        val = custom_settings["delay"]
+    else:
+        val = os.getenv(key, default)
+
+    try:
+        return cast_type(val)
+    except Exception:
+        return cast_type(default)
 
 DEFAULT_HEADERS = {
     "User-Agent": (

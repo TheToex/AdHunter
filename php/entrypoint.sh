@@ -10,6 +10,7 @@ mkdir -p /var/www/sessions/adhunter \
          /var/www/sessions/senders/whatsapp 2>/dev/null || true
 
 chmod -R 777 /var/www/sessions 2>/dev/null || true
+chmod -R 777 /var/www/crawlers 2>/dev/null || true
 chown -R www-data:www-data /var/www/sessions 2>/dev/null || true
 
 exec docker-php-entrypoint "$@"
