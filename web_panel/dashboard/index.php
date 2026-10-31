@@ -582,7 +582,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
     <i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
   </button>
   <button id="btn-stop-sending" class="glow-btn outline red" onclick="stopCurrentSending()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 9px 20px; border-radius: 10px;">
-    <i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف عملیات ارسال
+    <i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف ارسال پیام
   </button>
   <button id="btn-clear-sender" class="glow-btn outline" onclick="clearSenderLogsAndGUI()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 8px 18px; border-radius: 10px; color: var(--text-muted); border-color: rgba(255,255,255,0.15);">
     <i class="ph ph-trash" style="font-size: 16px;"></i> پاکسازی کنسول و مانیتور
@@ -600,9 +600,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <span id="sender-status-badge" style="font-size: 12px; background: rgba(255,255,255,0.08); padding: 4px 12px; border-radius: 20px; color: var(--text-muted); border: 1px solid rgba(255,255,255,0.06);">
         آماده کار
       </span>
-      <button id="btn-header-stop-sender" type="button" class="glow-btn outline red" onclick="stopCurrentSending()" style="display: none; padding: 4px 12px; font-size: 12px; border-radius: 20px; align-items: center; gap: 6px;">
-        <i class="ph ph-stop-circle"></i> توقف ارسال
-      </button>
       <button id="btn-header-clear-sender" type="button" class="log-tab-btn" onclick="clearSenderLogsAndGUI()" title="پاکسازی مانیتور و لاگ‌ها" style="display: none; padding: 3px 10px; font-size: 11px; border-radius: 16px; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted);">
         <i class="ph ph-trash"></i> پاکسازی
       </button>

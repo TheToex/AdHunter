@@ -117,6 +117,16 @@ class ProtoBuf:
         force_raw: bool = True,
         type_def: Optional[Dict[str, Any]] = None,
     ) -> Union[bytes, str]:
+        def _strip_none(obj: Any) -> Any:
+            if isinstance(obj, dict):
+                return {k: _strip_none(v) for k, v in obj.items() if v is not None}
+            elif isinstance(obj, list):
+                return [_strip_none(v) for v in obj if v is not None]
+            return obj
+
+        if isinstance(data, dict):
+            data = _strip_none(data)
+
         typedef = self.infer_typedef(data)
         if type_def:
             typedef.update(type_def)
@@ -187,6 +197,8 @@ class ProtoBuf:
     def infer_typedef(self, message_dict: Dict[str, Any]) -> Dict[str, Any]:
         typedef: Dict[str, Any] = {}
         for field_num, value in message_dict.items():
+            if value is None:
+                continue
             if isinstance(value, list):
                 if not value:
                     typedef[field_num] = {

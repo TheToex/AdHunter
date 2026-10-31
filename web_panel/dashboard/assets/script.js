@@ -3417,7 +3417,7 @@ async function stopCurrentSending() {
         if (stopBtn) {
             stopBtn.style.display = 'none';
             stopBtn.disabled = false;
-            stopBtn.innerHTML = '<i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف عملیات ارسال';
+            stopBtn.innerHTML = '<i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف ارسال پیام';
         }
         if (headerStopBtn) {
             headerStopBtn.style.display = 'none';
