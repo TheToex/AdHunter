@@ -407,10 +407,13 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <span id="crawler-live-status-pill" style="display: none; font-size: 11px; background: rgba(0, 240, 255, 0.12); color: var(--accent); border: 1px solid rgba(0, 240, 255, 0.3); padding: 3px 10px; border-radius: 20px;">
         <span class="gui-pulse-indicator"></span> در حال اجرا
       </span>
+      <button id="btn-header-clear-crawler" type="button" class="log-tab-btn" onclick="clearCrawlerLogsAndGUI()" title="پاکسازی مانیتور و لاگ‌ها" style="display: none; padding: 3px 10px; font-size: 11px; border-radius: 16px; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted);">
+        <i class="ph ph-trash"></i> پاکسازی
+      </button>
     </div>
     <div class="log-tab-pill-box">
       <button type="button" class="log-tab-btn active" id="tab-btn-crawler-gui" onclick="switchMonitorTab('crawler', 'gui')">
-        <i class="ph ph-chart-polar"></i> نمای بصری (GUI)
+        <i class="ph ph-chart-polar"></i> نمای بصری
       </button>
       <button type="button" class="log-tab-btn" id="tab-btn-crawler-terminal" onclick="switchMonitorTab('crawler', 'terminal')">
         <i class="ph ph-terminal-window"></i> کنسول لاگ
@@ -578,8 +581,11 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
   <button id="btn-start-sending" class="glow-btn" onclick="startSending()" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
     <i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
   </button>
-  <button id="btn-stop-sending" class="glow-btn outline red" onclick="stopCurrentSending()" style="width: 100%; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
-    <i class="ph ph-stop-circle" style="font-size: 20px;"></i> توقف عملیات ارسال
+  <button id="btn-stop-sending" class="glow-btn outline red" onclick="stopCurrentSending()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 9px 20px; border-radius: 10px;">
+    <i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف عملیات ارسال
+  </button>
+  <button id="btn-clear-sender" class="glow-btn outline" onclick="clearSenderLogsAndGUI()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 8px 18px; border-radius: 10px; color: var(--text-muted); border-color: rgba(255,255,255,0.15);">
+    <i class="ph ph-trash" style="font-size: 16px;"></i> پاکسازی کنسول و مانیتور
   </button>
 </div>
 </div>
@@ -597,10 +603,13 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       <button id="btn-header-stop-sender" type="button" class="glow-btn outline red" onclick="stopCurrentSending()" style="display: none; padding: 4px 12px; font-size: 12px; border-radius: 20px; align-items: center; gap: 6px;">
         <i class="ph ph-stop-circle"></i> توقف ارسال
       </button>
+      <button id="btn-header-clear-sender" type="button" class="log-tab-btn" onclick="clearSenderLogsAndGUI()" title="پاکسازی مانیتور و لاگ‌ها" style="display: none; padding: 3px 10px; font-size: 11px; border-radius: 16px; align-items: center; gap: 5px; border: 1px solid rgba(255,255,255,0.12); color: var(--text-muted);">
+        <i class="ph ph-trash"></i> پاکسازی
+      </button>
     </div>
     <div class="log-tab-pill-box">
       <button type="button" class="log-tab-btn active" id="tab-btn-sender-gui" onclick="switchMonitorTab('sender', 'gui')">
-        <i class="ph ph-chart-polar"></i> نمای بصری (GUI)
+        <i class="ph ph-chart-polar"></i> نمای بصری
       </button>
       <button type="button" class="log-tab-btn" id="tab-btn-sender-terminal" onclick="switchMonitorTab('sender', 'terminal')">
         <i class="ph ph-terminal"></i> کنسول لاگ

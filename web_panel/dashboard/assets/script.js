@@ -527,6 +527,11 @@ function switchCrawlerTab(tabId, element, fromPopState = false) {
 // ==========================================
 // --- Dual-Tab Monitor Controller (GUI & Terminal) ---
 // ==========================================
+let lastSenderLogsText = '';
+let lastSenderTaskId = null;
+let lastCrawlerLogsText = '';
+let lastCrawlerTaskId = null;
+
 function switchMonitorTab(section, tabType) {
   const guiBtn = document.getElementById(`tab-btn-${section}-gui`);
   const termBtn = document.getElementById(`tab-btn-${section}-terminal`);
@@ -539,15 +544,20 @@ function switchMonitorTab(section, tabType) {
     if (guiBox) guiBox.style.display = 'flex';
     if (termBox) termBox.style.display = 'none';
     
-    // Refresh GUI contents immediately
+    // Refresh GUI contents immediately without losing data
     if (section === 'crawler') {
-      if (typeof currentSelectedTask !== 'undefined' && currentSelectedTask) {
-        updateCrawlerGUI(currentSelectedTask, activeTasks[currentSelectedTask] ? (activeTasks[currentSelectedTask].rawLogs || '') : '');
-      } else {
-        updateCrawlerGUI(null, '');
-      }
+      const termLogs = document.getElementById('crawler-logs')?.innerText || '';
+      const effectiveLogs = (lastCrawlerLogsText && lastCrawlerLogsText.length > 20)
+        ? lastCrawlerLogsText 
+        : (termLogs.includes('>') && !termLogs.includes('سامانه کاوش آماده') ? termLogs : '');
+      const tid = (typeof currentSelectedTask !== 'undefined' && currentSelectedTask) ? currentSelectedTask : lastCrawlerTaskId;
+      updateCrawlerGUI(tid, effectiveLogs);
     } else if (section === 'sender') {
-      updateSenderGUI(null, '');
+      const termLogs = document.getElementById('sender-logs')?.innerText || '';
+      const effectiveLogs = (lastSenderLogsText && lastSenderLogsText.length > 20) 
+        ? lastSenderLogsText 
+        : (termLogs.includes('>') && !termLogs.includes('سیستم ارسال پیام آماده است') ? termLogs : '');
+      updateSenderGUI(lastSenderTaskId, effectiveLogs);
     }
   } else {
     if (guiBtn) guiBtn.classList.remove('active');
@@ -576,15 +586,43 @@ function updateCrawlerGUI(taskId, rawLogs) {
   const emptyEl = document.getElementById('crawler-gui-empty');
   const contentEl = document.getElementById('crawler-gui-content');
   const livePill = document.getElementById('crawler-live-status-pill');
+  const clearBtn = document.getElementById('btn-header-clear-crawler');
   if (!emptyEl || !contentEl) return;
 
-  const task = (taskId && activeTasks[taskId]) ? activeTasks[taskId] : null;
-  if (!taskId || !task) {
+  if (taskId) lastCrawlerTaskId = taskId;
+  if (rawLogs && rawLogs.length > 10) lastCrawlerLogsText = rawLogs;
+
+  let task = (taskId && activeTasks[taskId]) ? activeTasks[taskId] : null;
+  let logsText = rawLogs || (task ? task.rawLogs : '') || lastCrawlerLogsText;
+  if (!logsText && document.getElementById('crawler-logs')) {
+    const term = document.getElementById('crawler-logs').innerText;
+    if (term && term.length > 20 && !term.includes('سامانه کاوش آماده به کار است')) {
+      logsText = term;
+    }
+  }
+
+  if (!task && logsText) {
+    task = {
+      name: taskId ? (taskId.includes('divar') ? 'کاوش دیوار' : taskId.includes('sheypoor') ? 'کاوش شیپور' : 'کاوش آگهی‌ها') : 'کاوش آگهی‌ها',
+      status: logsText.includes('[System] Crawling finished') ? 'finished' : (logsText.includes('failed') ? 'error' : 'idle')
+    };
+  }
+
+  if (clearBtn) {
+    if (logsText && (logsText.includes('finished') || logsText.includes('failed') || logsText.includes('stopped') || (task && task.status !== 'running'))) {
+      clearBtn.style.display = 'inline-flex';
+    } else {
+      clearBtn.style.display = 'none';
+    }
+  }
+
+  if (!logsText && (!task || !taskId)) {
     emptyEl.style.display = 'flex';
     contentEl.style.display = 'none';
     if (livePill) livePill.style.display = 'none';
     const nameEl = document.getElementById('current-task-name');
     if (nameEl) nameEl.innerText = 'هیچکدام';
+    if (clearBtn) clearBtn.style.display = 'none';
     return;
   }
 
@@ -592,7 +630,6 @@ function updateCrawlerGUI(taskId, rawLogs) {
   contentEl.style.display = 'flex';
   if (livePill) livePill.style.display = 'inline-flex';
 
-  const logsText = rawLogs || (task.rawLogs || '');
   const lines = logsText ? logsText.trim().split('\n') : [];
 
   // 1. Detect platform, keyword, city, maxPages, delay
@@ -816,20 +853,27 @@ function updateCrawlerGUI(taskId, rawLogs) {
     }
 
     if (feedItems.length === 0) {
-      feedList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال انتظار برای ثبت رویدادها...</div>`;
+      if (feedList.dataset.feedSig !== 'empty') {
+        feedList.dataset.feedSig = 'empty';
+        feedList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال انتظار برای ثبت رویدادها...</div>`;
+      }
     } else {
       const recent = feedItems.slice(-12).reverse();
-      feedList.innerHTML = recent.map(item => `
-        <div class="gui-feed-item ${item.type}">
-          <div style="display: flex; align-items: center; gap: 10px;">
-            <i class="${item.icon}" style="font-size: 16px; color: ${item.type === 'success' ? '#4ade80' : item.type === 'danger' ? '#ff4d4f' : item.type === 'warning' ? '#fbbf24' : item.type === 'purple' ? '#c084fc' : 'var(--accent)'};"></i>
-            <div>
-              <div style="font-weight: bold; color: white; font-size: 13px;">${item.title}</div>
-              <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${item.desc}</div>
+      const sig = recent.map(r => `${r.type}:${r.title}:${r.desc}`).join('|');
+      if (feedList.dataset.feedSig !== sig) {
+        feedList.dataset.feedSig = sig;
+        feedList.innerHTML = recent.map(item => `
+          <div class="gui-feed-item ${item.type}">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i class="${item.icon}" style="font-size: 16px; color: ${item.type === 'success' ? '#4ade80' : item.type === 'danger' ? '#ff4d4f' : item.type === 'warning' ? '#fbbf24' : item.type === 'purple' ? '#c084fc' : 'var(--accent)'};"></i>
+              <div>
+                <div style="font-weight: bold; color: white; font-size: 13px;">${item.title}</div>
+                <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">${item.desc}</div>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
 
     if (eventCountEl) {
@@ -842,7 +886,12 @@ function updateSenderGUI(taskId, rawLogs) {
   const emptyEl = document.getElementById('sender-gui-empty');
   const contentEl = document.getElementById('sender-gui-content');
   const statusBadge = document.getElementById('sender-status-badge');
+  const clearBtn = document.getElementById('btn-clear-sender');
+  const headerClearBtn = document.getElementById('btn-header-clear-sender');
   if (!emptyEl || !contentEl) return;
+
+  if (taskId) lastSenderTaskId = taskId;
+  if (rawLogs && rawLogs.length > 10) lastSenderLogsText = rawLogs;
 
   const task = (taskId && activeTasks[taskId]) ? activeTasks[taskId] : null;
   let targetTask = task;
@@ -851,12 +900,31 @@ function updateSenderGUI(taskId, rawLogs) {
       if (activeTasks[id] && activeTasks[id].type === 'sender') {
         targetTask = activeTasks[id];
         taskId = id;
+        lastSenderTaskId = id;
         break;
       }
     }
   }
 
-  const logsText = rawLogs || (targetTask ? (targetTask.rawLogs || (targetTask.logs ? targetTask.logs.join('\n') : '')) : '');
+  let logsText = rawLogs || (targetTask ? (targetTask.rawLogs || (targetTask.logs ? targetTask.logs.join('\n') : '')) : '') || lastSenderLogsText;
+  if (!logsText && document.getElementById('sender-logs')) {
+    const term = document.getElementById('sender-logs').innerText;
+    if (term && term.length > 20 && !term.includes('سیستم ارسال پیام آماده است')) {
+      logsText = term;
+    }
+  }
+
+  if (!targetTask && logsText) {
+    const isFin = logsText.includes('عملیات ارسال به پایان رسید') || logsText.includes('[System] Sending finished');
+    const isStp = logsText.includes('متوقف شد') || logsText.includes('توسط کاربر متوقف');
+    const isErr = logsText.includes('[System] Sending failed');
+    targetTask = {
+      name: 'ارسال گروهی پیام',
+      type: 'sender',
+      status: isFin ? 'finished' : (isStp ? 'stopped' : (isErr ? 'error' : 'idle')),
+      rawLogs: logsText
+    };
+  }
 
   if (!targetTask && !logsText) {
     emptyEl.style.display = 'flex';
@@ -865,6 +933,8 @@ function updateSenderGUI(taskId, rawLogs) {
       statusBadge.innerText = 'آماده کار';
       statusBadge.style.color = 'var(--text-muted)';
     }
+    if (clearBtn) clearBtn.style.display = 'none';
+    if (headerClearBtn) headerClearBtn.style.display = 'none';
     return;
   }
 
@@ -911,7 +981,15 @@ function updateSenderGUI(taskId, rawLogs) {
   let antiSpamSec = null;
   let isFinished = logsText.includes('عملیات ارسال به پایان رسید') || logsText.includes('[System] Sending finished');
   let isFailed = logsText.includes('[System] Sending failed!') || (targetTask && targetTask.status === 'error');
-  let isStopped = targetTask && targetTask.status === 'stopped';
+  let isStopped = (targetTask && targetTask.status === 'stopped') || logsText.includes('متوقف شد') || logsText.includes('توسط کاربر متوقف');
+
+  // Toggle clear buttons when task is stopped or finished
+  if (clearBtn) {
+    clearBtn.style.display = (isFinished || isStopped || isFailed) ? 'flex' : 'none';
+  }
+  if (headerClearBtn) {
+    headerClearBtn.style.display = (isFinished || isStopped || isFailed) ? 'inline-flex' : 'none';
+  }
 
   let recipientsFeed = [];
 
@@ -964,6 +1042,11 @@ function updateSenderGUI(taskId, rawLogs) {
       antiSpamBox.style.borderColor = 'rgba(74, 222, 128, 0.35)';
       antiSpamBox.style.color = '#4ade80';
       antiSpamBox.innerHTML = `<i class="ph ph-check-circle" style="font-size: 17px;"></i> <span>کمپین با موفقیت به پایان رسید</span>`;
+    } else if (isStopped) {
+      antiSpamBox.style.background = 'rgba(255, 77, 79, 0.15)';
+      antiSpamBox.style.borderColor = 'rgba(255, 77, 79, 0.35)';
+      antiSpamBox.style.color = '#ff4d4f';
+      antiSpamBox.innerHTML = `<i class="ph ph-stop-circle" style="font-size: 17px;"></i> <span>عملیات توسط کاربر متوقف شد</span>`;
     } else {
       antiSpamBox.style.background = 'rgba(0, 240, 255, 0.12)';
       antiSpamBox.style.borderColor = 'rgba(0, 240, 255, 0.3)';
@@ -1030,53 +1113,178 @@ function updateSenderGUI(taskId, rawLogs) {
   if (oldSuc) oldSuc.innerText = successCount;
   if (oldFail) oldFail.innerText = failCount;
 
-  // 6. Update Recipient Stream
+  // 6. Update Recipient Stream with signature check to eliminate reload flicker
   const recipientList = document.getElementById('sender-gui-recipient-list');
   const deliveryCountEl = document.getElementById('sender-gui-delivery-count');
 
   if (recipientList) {
     if (recipientsFeed.length === 0) {
       if (filteredCount > 0) {
-        recipientList.innerHTML = `
-          <div class="gui-feed-item purple">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <i class="ph ph-funnel" style="font-size: 16px; color: #c084fc;"></i>
-              <div>
-                <div style="font-weight: bold; color: white; font-size: 13px;">پالایش و پاکسازی لیست</div>
-                <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">تعداد ${filteredCount} شماره نامعتبر یا پنهان با موفقیت رد شدند.</div>
+        const filterSig = `filtered:${filteredCount}`;
+        if (recipientList.dataset.feedSig !== filterSig) {
+          recipientList.dataset.feedSig = filterSig;
+          recipientList.innerHTML = `
+            <div class="gui-feed-item purple">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="ph ph-funnel" style="font-size: 16px; color: #c084fc;"></i>
+                <div>
+                  <div style="font-weight: bold; color: white; font-size: 13px;">پالایش و پاکسازی لیست</div>
+                  <div style="color: var(--text-muted); font-size: 11px; margin-top: 2px;">تعداد ${filteredCount} شماره نامعتبر یا پنهان با موفقیت رد شدند.</div>
+                </div>
               </div>
             </div>
-          </div>
-        `;
+          `;
+        }
       } else {
-        recipientList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال آماده‌سازی و ارسال اولین پیام...</div>`;
+        if (recipientList.dataset.feedSig !== 'empty') {
+          recipientList.dataset.feedSig = 'empty';
+          recipientList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال آماده‌سازی و ارسال اولین پیام...</div>`;
+        }
       }
     } else {
       const recent = recipientsFeed.slice(-15).reverse();
-      recipientList.innerHTML = recent.map((item) => {
-        const isOk = item.status === 'success';
-        const phoneFormatted = item.phone.length === 11 ? item.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3') : item.phone;
-        return `
-          <div class="gui-feed-item ${isOk ? 'success' : 'danger'}">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              <i class="${isOk ? 'ph ph-check-circle' : 'ph ph-x-circle'}" style="font-size: 18px; color: ${isOk ? '#4ade80' : '#ff4d4f'};"></i>
-              <div>
-                <div style="font-weight: bold; color: white; font-size: 14px; font-family: monospace;" dir="ltr">${phoneFormatted}</div>
-                <div style="color: ${isOk ? '#4ade80' : '#ff4d4f'}; font-size: 11px; margin-top: 2px;">${item.text}</div>
+      const sig = recent.map(r => `${r.phone}:${r.status}:${r.text}`).join('|');
+      if (recipientList.dataset.feedSig !== sig) {
+        recipientList.dataset.feedSig = sig;
+        recipientList.innerHTML = recent.map((item) => {
+          const isOk = item.status === 'success';
+          const phoneFormatted = item.phone.length === 11 ? item.phone.replace(/(\d{4})(\d{3})(\d{4})/, '$1 $2 $3') : item.phone;
+          return `
+            <div class="gui-feed-item ${isOk ? 'success' : 'danger'}">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="${isOk ? 'ph ph-check-circle' : 'ph ph-x-circle'}" style="font-size: 18px; color: ${isOk ? '#4ade80' : '#ff4d4f'};"></i>
+                <div>
+                  <div style="font-weight: bold; color: white; font-size: 14px; font-family: monospace;" dir="ltr">${phoneFormatted}</div>
+                  <div style="color: ${isOk ? '#4ade80' : '#ff4d4f'}; font-size: 11px; margin-top: 2px;">${item.text}</div>
+                </div>
               </div>
+              <span style="font-size: 11px; color: ${isOk ? '#4ade80' : '#ff4d4f'}; background: ${isOk ? 'rgba(74, 222, 128, 0.12)' : 'rgba(255, 77, 79, 0.12)'}; padding: 3px 9px; border-radius: 12px; font-weight: bold;">
+                ${isOk ? 'موفق' : 'خطا'}
+              </span>
             </div>
-            <span style="font-size: 11px; color: ${isOk ? '#4ade80' : '#ff4d4f'}; background: ${isOk ? 'rgba(74, 222, 128, 0.12)' : 'rgba(255, 77, 79, 0.12)'}; padding: 3px 9px; border-radius: 12px; font-weight: bold;">
-              ${isOk ? 'موفق' : 'خطا'}
-            </span>
-          </div>
-        `;
-      }).join('');
+          `;
+        }).join('');
+      }
     }
 
     if (deliveryCountEl) {
       deliveryCountEl.innerText = `${processed} مورد پردازش شد`;
     }
   }
+}
+
+function clearSenderLogsAndGUI() {
+  lastSenderLogsText = '';
+  lastSenderTaskId = null;
+
+  // 1. Reset terminal console logs
+  const logsBox = document.getElementById('sender-logs');
+  if (logsBox) {
+    logsBox.innerHTML = '<span style="color: var(--accent);">> سیستم ارسال پیام آماده است...</span>\n';
+  }
+
+  // 2. Reset GUI containers (show empty state)
+  const emptyEl = document.getElementById('sender-gui-empty');
+  const contentEl = document.getElementById('sender-gui-content');
+  if (emptyEl) emptyEl.style.display = 'flex';
+  if (contentEl) contentEl.style.display = 'none';
+
+  // 3. Reset status badge
+  const badge = document.getElementById('sender-status-badge');
+  if (badge) {
+    badge.innerText = 'آماده کار';
+    badge.style.color = 'var(--text-muted)';
+  }
+
+  // 4. Reset progress & metrics
+  const stepText = document.getElementById('sender-gui-progress-step');
+  const percentEl = document.getElementById('sender-gui-progress-percent');
+  const progressBar = document.getElementById('sender-gui-progress-bar');
+  if (stepText) stepText.innerText = 'در انتظار شروع ارسال...';
+  if (percentEl) percentEl.innerText = '0%';
+  if (progressBar) progressBar.style.width = '0%';
+
+  const statTotal = document.getElementById('sender-gui-stat-total-display');
+  const statSuccess = document.getElementById('sender-gui-stat-success-display');
+  const statFail = document.getElementById('sender-gui-stat-fail-display');
+  const statFiltered = document.getElementById('sender-gui-stat-filtered-display');
+  if (statTotal) statTotal.innerText = '0';
+  if (statSuccess) statSuccess.innerText = '0';
+  if (statFail) statFail.innerText = '0';
+  if (statFiltered) statFiltered.innerText = '0';
+
+  const oldTot = document.getElementById('sender-stat-total');
+  const oldSuc = document.getElementById('sender-stat-success');
+  const oldFail = document.getElementById('sender-stat-fail');
+  if (oldTot) oldTot.innerText = '0';
+  if (oldSuc) oldSuc.innerText = '0';
+  if (oldFail) oldFail.innerText = '0';
+
+  // 5. Reset recipient stream
+  const recipientList = document.getElementById('sender-gui-recipient-list');
+  if (recipientList) {
+    recipientList.dataset.feedSig = '';
+    recipientList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال آماده‌سازی و ارسال اولین پیام...</div>`;
+  }
+  const deliveryCountEl = document.getElementById('sender-gui-delivery-count');
+  if (deliveryCountEl) deliveryCountEl.innerText = '0 مورد پردازش شد';
+
+  // 6. Reset Anti-Spam box
+  const antiSpamBox = document.getElementById('sender-gui-antispam-box');
+  if (antiSpamBox) {
+    antiSpamBox.style.background = 'rgba(0, 240, 255, 0.12)';
+    antiSpamBox.style.borderColor = 'rgba(0, 240, 255, 0.3)';
+    antiSpamBox.style.color = 'var(--accent)';
+    antiSpamBox.innerHTML = `<i class="ph ph-shield-check" style="font-size: 17px;"></i> <span>سیستم ضداسپم: فعال و آماده</span>`;
+  }
+
+  // 7. Hide stop and clear buttons
+  const stopBtn = document.getElementById('btn-stop-sending');
+  const headerStopBtn = document.getElementById('btn-header-stop-sender');
+  const clearBtn = document.getElementById('btn-clear-sender');
+  const headerClearBtn = document.getElementById('btn-header-clear-sender');
+  const startBtn = document.getElementById('btn-start-sending');
+  if (stopBtn) stopBtn.style.display = 'none';
+  if (headerStopBtn) headerStopBtn.style.display = 'none';
+  if (clearBtn) clearBtn.style.display = 'none';
+  if (headerClearBtn) headerClearBtn.style.display = 'none';
+  if (startBtn) {
+    startBtn.disabled = false;
+    startBtn.style.display = 'flex';
+  }
+
+  showToast("پاکسازی", "کنسول لاگ و مانیتورینگ ارسال با موفقیت پاکسازی شدند.", "info");
+}
+
+function clearCrawlerLogsAndGUI() {
+  lastCrawlerLogsText = '';
+  lastCrawlerTaskId = null;
+  if (typeof currentSelectedTask !== 'undefined') currentSelectedTask = null;
+
+  const logsBox = document.getElementById('crawler-logs');
+  if (logsBox) {
+    logsBox.innerHTML = '<span style="color: var(--accent);">> سامانه کاوش آماده به کار است.</span>\n';
+  }
+
+  const emptyEl = document.getElementById('crawler-gui-empty');
+  const contentEl = document.getElementById('crawler-gui-content');
+  const livePill = document.getElementById('crawler-live-status-pill');
+  const nameEl = document.getElementById('current-task-name');
+  const clearBtn = document.getElementById('btn-header-clear-crawler');
+
+  if (emptyEl) emptyEl.style.display = 'flex';
+  if (contentEl) contentEl.style.display = 'none';
+  if (livePill) livePill.style.display = 'none';
+  if (nameEl) nameEl.innerText = 'هیچکدام';
+  if (clearBtn) clearBtn.style.display = 'none';
+
+  const feedList = document.getElementById('crawler-gui-feed-list');
+  if (feedList) {
+    feedList.dataset.feedSig = '';
+    feedList.innerHTML = `<div style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">در حال انتظار برای ثبت رویدادها...</div>`;
+  }
+
+  showToast("پاکسازی", "کنسول و مانیتورینگ کاوش پاکسازی شدند.", "info");
 }
 
 // --- Notifications & Toasts ---
@@ -3119,8 +3327,12 @@ async function startSending() {
         
         const stopBtn = document.getElementById('btn-stop-sending');
         const headerStopBtn = document.getElementById('btn-header-stop-sender');
+        const clearBtn = document.getElementById('btn-clear-sender');
+        const headerClearBtn = document.getElementById('btn-header-clear-sender');
         if (stopBtn) stopBtn.style.display = 'flex';
         if (headerStopBtn) headerStopBtn.style.display = 'inline-flex';
+        if (clearBtn) clearBtn.style.display = 'none';
+        if (headerClearBtn) headerClearBtn.style.display = 'none';
         
     } catch(e) {
         alert("خطا در شروع عملیات ارسال");
@@ -3139,6 +3351,8 @@ async function stopCurrentSending() {
     
     const stopBtn = document.getElementById('btn-stop-sending');
     const headerStopBtn = document.getElementById('btn-header-stop-sender');
+    const clearBtn = document.getElementById('btn-clear-sender');
+    const headerClearBtn = document.getElementById('btn-header-clear-sender');
     const startBtn = document.getElementById('btn-start-sending');
     
     if (stopBtn) {
@@ -3185,11 +3399,16 @@ async function stopCurrentSending() {
             badge.innerText = 'متوقف شد';
             badge.style.color = '#ff4d4f';
         }
+
+        if (clearBtn) clearBtn.style.display = 'flex';
+        if (headerClearBtn) headerClearBtn.style.display = 'inline-flex';
         
         if (runningSenderTaskId && activeTasks[runningSenderTaskId]) {
             updateSenderGUI(runningSenderTaskId, activeTasks[runningSenderTaskId].rawLogs || '');
         } else {
-            updateSenderGUI(null, '');
+            const currentTermLogs = document.getElementById('sender-logs')?.innerText || '';
+            const logsToUse = (lastSenderLogsText && lastSenderLogsText.length > 20) ? lastSenderLogsText : currentTermLogs;
+            updateSenderGUI(runningSenderTaskId || lastSenderTaskId, logsToUse);
         }
     } catch (e) {
         console.error(e);
@@ -3198,7 +3417,7 @@ async function stopCurrentSending() {
         if (stopBtn) {
             stopBtn.style.display = 'none';
             stopBtn.disabled = false;
-            stopBtn.innerHTML = '<i class="ph ph-stop-circle" style="font-size: 20px;"></i> توقف عملیات ارسال';
+            stopBtn.innerHTML = '<i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف عملیات ارسال';
         }
         if (headerStopBtn) {
             headerStopBtn.style.display = 'none';
@@ -4184,10 +4403,16 @@ function startPollingTask(taskId) {
                 }
                 const stopBtn = document.getElementById('btn-stop-sending');
                 const headerStopBtn = document.getElementById('btn-header-stop-sender');
+                const clearBtn = document.getElementById('btn-clear-sender');
+                const headerClearBtn = document.getElementById('btn-header-clear-sender');
                 if (stopBtn) stopBtn.style.display = 'none';
                 if (headerStopBtn) headerStopBtn.style.display = 'none';
+                if (clearBtn) clearBtn.style.display = 'flex';
+                if (headerClearBtn) headerClearBtn.style.display = 'inline-flex';
                 updateSenderGUI(taskId, rawLogs);
             } else {
+                const clearCrawlerBtn = document.getElementById('btn-header-clear-crawler');
+                if (clearCrawlerBtn) clearCrawlerBtn.style.display = 'inline-flex';
                 updateCrawlerGUI(taskId, rawLogs);
                 loadCompletedCrawls();
             }
@@ -4216,10 +4441,16 @@ function startPollingTask(taskId) {
                 }
                 const stopBtn = document.getElementById('btn-stop-sending');
                 const headerStopBtn = document.getElementById('btn-header-stop-sender');
+                const clearBtn = document.getElementById('btn-clear-sender');
+                const headerClearBtn = document.getElementById('btn-header-clear-sender');
                 if (stopBtn) stopBtn.style.display = 'none';
                 if (headerStopBtn) headerStopBtn.style.display = 'none';
+                if (clearBtn) clearBtn.style.display = 'flex';
+                if (headerClearBtn) headerClearBtn.style.display = 'inline-flex';
                 updateSenderGUI(taskId, rawLogs);
             } else {
+                const clearCrawlerBtn = document.getElementById('btn-header-clear-crawler');
+                if (clearCrawlerBtn) clearCrawlerBtn.style.display = 'inline-flex';
                 updateCrawlerGUI(taskId, rawLogs);
             }
         }
