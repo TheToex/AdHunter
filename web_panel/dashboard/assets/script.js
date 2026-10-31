@@ -2297,21 +2297,27 @@ function normalizeIranianPhone(rawPhone) {
     const digits = s.replace(/[^0-9]/g, '');
     if (!digits) return null;
 
+    let res = null;
     // 00989xxxxxxxxx (14 digits) -> 09xxxxxxxxx
     if (digits.startsWith("00989") && digits.length === 14) {
-        return "0" + digits.slice(4);
+        res = "0" + digits.slice(4);
     }
     // 989xxxxxxxxx (12 digits) -> 09xxxxxxxxx
-    if (digits.startsWith("989") && digits.length === 12) {
-        return "0" + digits.slice(2);
+    else if (digits.startsWith("989") && digits.length === 12) {
+        res = "0" + digits.slice(2);
     }
     // 09xxxxxxxxx (11 digits)
-    if (digits.startsWith("09") && digits.length === 11) {
-        return digits;
+    else if (digits.startsWith("09") && digits.length === 11) {
+        res = digits;
     }
     // 9xxxxxxxxx (10 digits) -> 09xxxxxxxxx
-    if (digits.startsWith("9") && digits.length === 10) {
-        return "0" + digits;
+    else if (digits.startsWith("9") && digits.length === 10) {
+        res = "0" + digits;
+    }
+
+    // Strictly guarantee it is exactly an 11-digit Iranian mobile number: 09xxxxxxxxx
+    if (res && /^09\d{9}$/.test(res)) {
+        return res;
     }
 
     // Discard landlines (021, etc.) and short/malformed strings
@@ -2509,7 +2515,7 @@ async function startSending() {
         
         activeTasks[taskId] = {
             name: taskName,
-            logs: [`<div style="color: #4ade80;">> [System] Sending bulk to ${numbers.length} numbers on ${platform}...</div>`],
+            logs: [`<div style="color: #4ade80;">> [System] آغاز ارسال گروهی به ${numbers.length} شماره معتبر در ${platform}...</div>`],
             status: 'running',
             type: 'sender'
         };

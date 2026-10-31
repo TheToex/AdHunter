@@ -51,23 +51,27 @@ def normalize_iranian_mobile(raw_phone: Any) -> Optional[str]:
     if not digits:
         return None
 
+    res = None
     # 1) International format with 00: 00989xxxxxxxxx (14 digits)
     if digits.startswith("00989") and len(digits) == 14:
-        return "0" + digits[4:]
+        res = "0" + digits[4:]
 
     # 2) International format with 98: 989xxxxxxxxx (12 digits)
-    if digits.startswith("989") and len(digits) == 12:
-        return "0" + digits[2:]
+    elif digits.startswith("989") and len(digits) == 12:
+        res = "0" + digits[2:]
 
     # 3) Domestic format: 09xxxxxxxxx (11 digits)
-    if digits.startswith("09") and len(digits) == 11:
-        return digits
+    elif digits.startswith("09") and len(digits) == 11:
+        res = digits
 
     # 4) Without leading zero: 9xxxxxxxxx (10 digits)
-    if digits.startswith("9") and len(digits) == 10:
-        return "0" + digits
+    elif digits.startswith("9") and len(digits) == 10:
+        res = "0" + digits
 
-    # All other patterns (e.g., landlines 021, 026, 031, short codes, incomplete numbers) are invalid
+    # Strictly guarantee it is exactly an 11-digit Iranian mobile number: 09xxxxxxxxx
+    if res and re.fullmatch(r'09\d{9}', res):
+        return res
+
     return None
 
 def format_phone_for_platform(mobile_09: str, platform: str) -> str:
