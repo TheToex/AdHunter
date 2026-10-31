@@ -1452,19 +1452,19 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 <!-- Custom Confirm Modal -->
 <div id="custom-confirm-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5, 5, 16, 0.85); backdrop-filter: blur(10px); z-index: 10000; align-items: center; justify-content: center;">
-<div style="background: linear-gradient(145deg, rgba(30, 20, 20, 0.9), rgba(15, 10, 15, 0.9)); border: 1px solid rgba(255, 77, 79, 0.2); border-radius: 20px; width: 90%; max-width: 380px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 77, 79, 0.1); overflow: hidden; animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
+<div id="custom-confirm-card" style="background: linear-gradient(145deg, rgba(30, 20, 20, 0.95), rgba(15, 10, 15, 0.95)); border: 1px solid rgba(255, 77, 79, 0.3); border-radius: 20px; width: 90%; max-width: 380px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 77, 79, 0.15); overflow: hidden; animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); transition: 0.3s;">
 <div style="direction: ltr; background: rgba(0, 0, 0, 0.3); padding: 12px 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; align-items: center; gap: 10px;">
-<i class="ph ph-warning" style="color: #ff4d4f; font-size: 18px;"></i>
-<h3 class="noselect" style="margin: 0; color: #fff; font-size: 13px; font-family: 'Courier New', Courier, monospace; letter-spacing: 1px; font-weight: bold;">SYSTEM WARNING</h3>
+<i id="custom-confirm-header-icon" class="ph ph-warning" style="color: #ff4d4f; font-size: 18px;"></i>
+<h3 id="custom-confirm-header-title" class="noselect" style="margin: 0; color: #fff; font-size: 13px; font-family: 'Courier New', Courier, monospace; letter-spacing: 1px; font-weight: bold;">SYSTEM WARNING</h3>
 </div>
 <div style="padding: 25px 20px; text-align: center;">
-<div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 77, 79, 0.1); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
-<i class="ph ph-trash" style="color: #ff4d4f; font-size: 30px;"></i>
+<div id="custom-confirm-icon-wrapper" style="width: 60px; height: 60px; border-radius: 50%; background: rgba(255, 77, 79, 0.1); border: 1px solid rgba(255, 77, 79, 0.25); display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; transition: 0.3s;">
+<i id="custom-confirm-icon" class="ph ph-trash" style="color: #ff4d4f; font-size: 30px; transition: 0.3s;"></i>
 </div>
-<p id="custom-confirm-msg" style="color: rgba(255, 255, 255, 0.9); font-size: 15px; font-weight: 500; line-height: 1.6; margin: 0 0 25px 0;">پیام تایید</p>
+<p id="custom-confirm-msg" style="color: rgba(255, 255, 255, 0.9); font-size: 14.5px; font-weight: 500; line-height: 1.6; margin: 0 0 25px 0;">پیام تایید</p>
 <div style="display: flex; gap: 10px;">
-<button class="glow-btn outline" onclick="closeCustomConfirm(false)" style="flex: 1; border-color: rgba(255,255,255,0.2); color: white;">انصراف</button>
-<button class="glow-btn" onclick="closeCustomConfirm(true)" style="flex: 1; background: rgba(255, 77, 79, 0.1); border-color: rgba(255, 77, 79, 0.4); color: #ff4d4f; box-shadow: none;">حذف کن</button>
+<button id="custom-confirm-btn-cancel" class="glow-btn outline" onclick="closeCustomConfirm(false)" style="flex: 1; border-color: rgba(255,255,255,0.2); color: white;">انصراف</button>
+<button id="custom-confirm-btn-ok" class="glow-btn" onclick="closeCustomConfirm(true)" style="flex: 1;">حذف کن</button>
 </div>
 </div>
 </div>

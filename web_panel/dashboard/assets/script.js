@@ -344,17 +344,110 @@ window.alert = function(msg, fromPopState = false) {
 
 let confirmResolve = null;
 
-function customConfirm(msg, fromPopState = false) {
+function customConfirm(msg, options = {}) {
+  let fromPopState = false;
+  let opts = {};
+  if (typeof options === 'boolean') {
+    fromPopState = options;
+  } else if (typeof options === 'object' && options !== null) {
+    opts = options;
+    fromPopState = !!options.fromPopState;
+  }
+
   return new Promise(resolve => {
     confirmResolve = resolve;
     const modal = document.getElementById('custom-confirm-modal');
     const msgBox = document.getElementById('custom-confirm-msg');
-    if(modal && msgBox) {
+    const card = document.getElementById('custom-confirm-card');
+    const headerTitle = document.getElementById('custom-confirm-header-title');
+    const headerIcon = document.getElementById('custom-confirm-header-icon');
+    const iconWrapper = document.getElementById('custom-confirm-icon-wrapper');
+    const iconEl = document.getElementById('custom-confirm-icon');
+    const btnOk = document.getElementById('custom-confirm-btn-ok');
+    const btnCancel = document.getElementById('custom-confirm-btn-cancel');
+
+    if (modal && msgBox) {
       msgBox.innerText = msg;
+
+      // Smart detection based on message if type is not explicitly set
+      const isDelete = opts.type === 'delete' || (!opts.type && (msg.includes('حذف') || msg.includes('Delete')));
+      const isRestore = opts.type === 'restore' || (!opts.type && (msg.includes('بازگردانی') || msg.includes('Restore')));
+      const isBackup = opts.type === 'backup' || (!opts.type && (msg.includes('پشتیبان') || msg.includes('بکاپ') || msg.includes('Backup')));
+
+      let defaultTitle = 'SYSTEM CONFIRMATION';
+      let defaultHeaderIcon = 'ph-info';
+      let defaultIcon = 'ph-question';
+      let defaultColor = '#00f0ff';
+      let defaultOkText = 'تایید';
+      let defaultOkClass = 'glow-btn';
+
+      if (isDelete) {
+        defaultTitle = 'SYSTEM WARNING';
+        defaultHeaderIcon = 'ph-warning';
+        defaultIcon = 'ph-trash';
+        defaultColor = '#ff4d4f';
+        defaultOkText = 'حذف کن';
+        defaultOkClass = 'glow-btn red';
+      } else if (isRestore) {
+        defaultTitle = 'BACKUP RESTORE';
+        defaultHeaderIcon = 'ph-arrows-clockwise';
+        defaultIcon = 'ph-arrows-clockwise';
+        defaultColor = 'var(--accent)';
+        defaultOkText = 'تایید و بازگردانی';
+        defaultOkClass = 'glow-btn';
+      } else if (isBackup) {
+        defaultTitle = 'BACKUP EXPORT';
+        defaultHeaderIcon = 'ph-hard-drives';
+        defaultIcon = 'ph-archive-box';
+        defaultColor = 'var(--accent)';
+        defaultOkText = 'دانلود پشتیبان';
+        defaultOkClass = 'glow-btn';
+      }
+
+      const title = opts.title || defaultTitle;
+      const hIcon = opts.headerIcon || defaultHeaderIcon;
+      const icon = opts.icon || defaultIcon;
+      const color = opts.iconColor || defaultColor;
+      const okText = opts.confirmText || defaultOkText;
+      const cancelText = opts.cancelText || 'انصراف';
+      const okClass = opts.confirmClass || defaultOkClass;
+
+      if (headerTitle) headerTitle.innerText = title;
+      if (headerIcon) {
+        headerIcon.className = `ph ${hIcon}`;
+        headerIcon.style.color = color;
+      }
+      if (iconEl) {
+        iconEl.className = `ph ${icon}`;
+        iconEl.style.color = color;
+      }
+      if (iconWrapper) {
+        iconWrapper.style.background = isDelete ? 'rgba(255, 77, 79, 0.12)' : 'rgba(0, 240, 255, 0.12)';
+        iconWrapper.style.borderColor = isDelete ? 'rgba(255, 77, 79, 0.3)' : 'rgba(0, 240, 255, 0.3)';
+      }
+      if (card) {
+        if (isDelete) {
+          card.style.background = 'linear-gradient(145deg, rgba(30, 20, 20, 0.95), rgba(15, 10, 15, 0.95))';
+          card.style.borderColor = 'rgba(255, 77, 79, 0.3)';
+          card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(255, 77, 79, 0.15)';
+        } else {
+          card.style.background = 'linear-gradient(145deg, rgba(15, 23, 42, 0.95), rgba(10, 15, 25, 0.95))';
+          card.style.borderColor = 'rgba(0, 240, 255, 0.3)';
+          card.style.boxShadow = '0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(0, 240, 255, 0.15)';
+        }
+      }
+      if (btnOk) {
+        btnOk.innerText = okText;
+        btnOk.className = okClass;
+      }
+      if (btnCancel) {
+        btnCancel.innerText = cancelText;
+      }
+
       modal.style.display = 'flex';
       modal.classList.add('show');
       if (!fromPopState) {
-          history.pushState({ customConfirmOpen: true }, "");
+        history.pushState({ customConfirmOpen: true }, "");
       }
     } else {
       resolve(confirm(msg));
@@ -4478,7 +4571,22 @@ function startPollingTask(taskId) {
 // --- Backup & Restore Functions ---
 // ==========================================
 
-function downloadBackup(type, btn) {
+async function downloadBackup(type, btn) {
+  const isFull = (type === 'full');
+  const confirmMsg = isFull
+    ? "آیا مایل به تهیه و دانلود نسخه پشتیبان کامل از سیستم (شامل دیتابیس، تنظیمات و نشست‌ها) هستید؟"
+    : "آیا مایل به دریافت فایل پشتیبان از کلیه آگهی‌ها و داده‌های استخراج‌شده هستید؟";
+
+  const confirmed = await customConfirm(confirmMsg, {
+    title: "BACKUP EXPORT",
+    type: "backup",
+    icon: isFull ? "ph-archive-box" : "ph-database",
+    iconColor: isFull ? "var(--accent)" : "#4ade80",
+    confirmText: "دانلود فایل پشتیبان",
+    confirmClass: isFull ? "glow-btn" : "glow-btn outline green"
+  });
+  if (!confirmed) return;
+
   const originalContent = btn ? btn.innerHTML : '';
   if (btn) {
     btn.disabled = true;
@@ -4567,7 +4675,14 @@ async function restoreBackup(type, btn) {
     ? "آیا از بازگردانی بکاپ کامل اطمینان دارید؟ اطلاعات سیستم و بانک‌های اطلاعاتی بازگردانی خواهند شد."
     : "آیا از بازگردانی این فایل به بانک اطلاعاتی اطمینان دارید؟";
 
-  const confirmed = await customConfirm(confirmMsg);
+  const confirmed = await customConfirm(confirmMsg, {
+    title: "BACKUP RESTORE",
+    type: "restore",
+    icon: isFull ? "ph-arrows-clockwise" : "ph-cloud-arrow-up",
+    iconColor: isFull ? "var(--accent)" : "#4ade80",
+    confirmText: "تایید و بازگردانی",
+    confirmClass: isFull ? "glow-btn" : "glow-btn outline green"
+  });
   if (!confirmed) return;
 
   const originalContent = btn ? btn.innerHTML : '';
