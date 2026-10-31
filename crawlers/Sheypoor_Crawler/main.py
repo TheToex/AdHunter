@@ -50,12 +50,10 @@ def run(topic: str, max_pages: int, task_id: str = None, city_id: int = 0, city_
     logging.info(f"Starting Sheypoor crawler for keyword: {topic} | City: {city_name} (Pages: {max_pages}) | Delay: {current_delay}s")
     
     status = get_token_status()
-    if status["valid"]:
+    if status.get("token"):
         scraper.update_token(status["token"])
         phone_msg = f" for phone: {status['phone']}" if status.get("phone") else ""
-        logging.info("Active Sheypoor session token loaded successfully%s.", phone_msg)
-    elif status["token"] and status["expired"]:
-        logging.warning("Saved Sheypoor session token is EXPIRED! Please re-login via Web Panel Settings. Falling back to extracting phone numbers from ad texts/descriptions.")
+        logging.info("Sheypoor session token loaded successfully%s.", phone_msg)
     else:
         logging.info("No saved Sheypoor token found. Running in public mode (phone numbers will be extracted from ad descriptions).")
 

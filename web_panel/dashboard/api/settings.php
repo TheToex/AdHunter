@@ -18,16 +18,25 @@ $action = $_GET['action'] ?? '';
 $cookie_file = '/var/www/sessions/crawlers/divar/divar_cookies.json';
 $sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.json';
 $sheypoor_local_cookie_file = __DIR__ . '/../../../sessions/crawlers/sheypoor/sheypoor_cookies.json';
+$sheypoor_alt_cookie_file = '/var/www/sessions/sheypoor/sheypoor_cookies.json';
+$sheypoor_alt_local_cookie_file = __DIR__ . '/../../../sessions/sheypoor/sheypoor_cookies.json';
 $sheypoor_crawler_cookie_file = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/sheypoor_cookies.json';
 $proxy_settings_file = '/var/www/sessions/proxy_settings.json';
 $proxy_local_settings_file = __DIR__ . '/../../../sessions/proxy_settings.json';
 
 function save_sheypoor_session_data(array $data): bool {
-    global $sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file;
+    global $sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_alt_cookie_file, $sheypoor_alt_local_cookie_file, $sheypoor_crawler_cookie_file;
     $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-    $paths = [$sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file];
+    $paths = [
+        $sheypoor_cookie_file,
+        $sheypoor_local_cookie_file,
+        $sheypoor_alt_cookie_file,
+        $sheypoor_alt_local_cookie_file,
+        $sheypoor_crawler_cookie_file
+    ];
     $saved = false;
     foreach ($paths as $path) {
+        if (!$path) continue;
         $dir = dirname($path);
         if (!is_dir($dir)) {
             @mkdir($dir, 0777, true);
@@ -55,18 +64,83 @@ if ($action === 'get_divar_token') {
     exit;
 }
 
+function refresh_sheypoor_token_data(array &$sessionData): bool {
+    $refreshToken = $sessionData['refresh_token'] ?? '';
+    if (empty($refreshToken)) {
+        return false;
+    }
+
+    $ch = curl_init('https://www.sheypoor.com/api/v10.0.0/auth/refresh');
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+    curl_setopt($ch, CURLOPT_POST, true);
+    curl_setopt($ch, CURLOPT_HEADER, true);
+    curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["refresh_token" => $refreshToken]));
+    curl_setopt($ch, CURLOPT_HTTPHEADER, [
+        'User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+        'Accept: application/vnd.api+json, application/json',
+        'Content-Type: application/vnd.api+json',
+        'Cookie: refresh_token=' . $refreshToken,
+        'X-Refresh-Token: ' . $refreshToken
+    ]);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 15);
+    $raw_response = curl_exec($ch);
+    $httpcode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $header_size = curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+    curl_close($ch);
+
+    if ($httpcode >= 200 && $httpcode < 300 && $raw_response) {
+        $response_headers = substr($raw_response, 0, $header_size);
+        $response_body = substr($raw_response, $header_size);
+        $resData = json_decode($response_body, true);
+
+        $newToken = null;
+        if (is_array($resData)) {
+            $newToken = $resData['data']['token'] ?? $resData['data']['access_token'] ?? $resData['token'] ?? $resData['access_token'] ?? null;
+            $newRefresh = $resData['data']['refresh_token'] ?? $resData['data']['refreshToken'] ?? $resData['refresh_token'] ?? null;
+            if (!empty($newRefresh)) {
+                $sessionData['refresh_token'] = $newRefresh;
+            }
+        }
+        if (!$newToken && preg_match('/Set-Cookie:\s*(?:access_token|token)=(?:Bearer\+?|Bearer%20)?([^;\r\n]+)/i', $response_headers, $m)) {
+            $newToken = urldecode(trim($m[1]));
+        }
+        if (preg_match('/Set-Cookie:\s*refresh_token=([^;\r\n]+)/i', $response_headers, $rm)) {
+            $sessionData['refresh_token'] = urldecode(trim($rm[1]));
+        }
+
+        if ($newToken) {
+            if (stripos($newToken, 'Bearer ') === 0) {
+                $newToken = trim(substr($newToken, 7));
+            }
+            $sessionData['token'] = $newToken;
+            $sessionData['updated_at'] = date("Y-m-d H:i:s");
+            save_sheypoor_session_data($sessionData);
+            return true;
+        }
+    }
+    return false;
+}
+
 if ($action === 'get_sheypoor_token') {
     $token = null;
     $phone = null;
     $updated_at = null;
-    $candidates = [$sheypoor_cookie_file, $sheypoor_local_cookie_file, $sheypoor_crawler_cookie_file];
+    $sessionData = [];
+    $candidates = [
+        $sheypoor_cookie_file,
+        $sheypoor_local_cookie_file,
+        $sheypoor_alt_cookie_file,
+        $sheypoor_alt_local_cookie_file,
+        $sheypoor_crawler_cookie_file
+    ];
     foreach ($candidates as $filePath) {
-        if (file_exists($filePath)) {
+        if ($filePath && file_exists($filePath)) {
             $raw = file_get_contents($filePath);
             $data = json_decode($raw, true);
             if (is_array($data)) {
                 $candToken = $data['token'] ?? $data['access_token'] ?? null;
                 if (!empty($candToken)) {
+                    $sessionData = $data;
                     $token = $candToken;
                     $phone = $data['phone'] ?? null;
                     $updated_at = $data['updated_at'] ?? null;
@@ -74,34 +148,29 @@ if ($action === 'get_sheypoor_token') {
                 }
             } elseif (is_string($raw) && strlen(trim($raw)) > 15) {
                 $token = trim($raw);
+                $sessionData = ["token" => $token];
                 break;
             }
         }
     }
     if ($token) {
-        $is_expired = false;
-        $parts = explode('.', $token);
-        if (count($parts) === 3) {
-            $payloadJson = base64_decode(str_pad(strtr($parts[1], '-_', '+/'), strlen($parts[1]) % 4, '=', STR_PAD_RIGHT));
-            $payload = json_decode($payloadJson, true);
-            if (is_array($payload) && !empty($payload['exp']) && time() >= $payload['exp']) {
-                $is_expired = true;
+        // Optional background refresh attempt if refresh token is available and token is expired
+        if (!empty($sessionData['refresh_token'])) {
+            $parts = explode('.', $token);
+            if (count($parts) === 3) {
+                $payloadJson = base64_decode(str_pad(strtr($parts[1], '-_', '+/'), strlen($parts[1]) % 4, '=', STR_PAD_RIGHT));
+                $payload = json_decode($payloadJson, true);
+                if (is_array($payload) && !empty($payload['exp']) && time() >= $payload['exp']) {
+                    refresh_sheypoor_token_data($sessionData);
+                    if (!empty($sessionData['token'])) {
+                        $token = $sessionData['token'];
+                        $updated_at = $sessionData['updated_at'] ?? $updated_at;
+                    }
+                }
             }
         }
 
         $masked = strlen($token) > 20 ? substr($token, 0, 10) . '••••••••••' . substr($token, -5) : '••••••••••••';
-
-        if ($is_expired) {
-            echo json_encode([
-                "status" => "expired",
-                "is_expired" => true,
-                "message" => "نشست شیپور منقضی شده است (ورود مجدد الزامی است)",
-                "token" => $masked,
-                "phone" => $phone,
-                "updated_at" => $updated_at
-            ]);
-            exit;
-        }
 
         echo json_encode([
             "status" => "success",
@@ -254,7 +323,8 @@ if ($action === 'verify_sheypoor_code') {
     $resData = json_decode($response_body, true);
 
     $token = null;
-    // Extract token from response JSON data
+    $refresh_token = null;
+    // Extract token and refresh_token from response JSON data
     if (is_array($resData)) {
         if (!empty($resData['data']['token'])) {
             $token = $resData['data']['token'];
@@ -265,11 +335,28 @@ if ($action === 'verify_sheypoor_code') {
         } elseif (!empty($resData['access_token'])) {
             $token = $resData['access_token'];
         }
+
+        $refresh_token = $resData['data']['refresh_token'] ?? $resData['data']['refreshToken'] ?? $resData['refresh_token'] ?? $resData['refreshToken'] ?? null;
     }
 
-    // Extract token from Set-Cookie header if not in JSON body
-    if (!$token && preg_match('/Set-Cookie:\s*(?:access_token|token)=(?:Bearer\+?|Bearer%20)?([^;\r\n]+)/i', $response_headers, $m)) {
-        $token = urldecode(trim($m[1]));
+    // Extract cookies and tokens from Set-Cookie headers
+    preg_match_all('/Set-Cookie:\s*([^;\r\n]+)/i', $response_headers, $cookieMatches);
+    $allCookies = [];
+    if (!empty($cookieMatches[1])) {
+        foreach ($cookieMatches[1] as $c) {
+            $cParts = explode('=', $c, 2);
+            if (count($cParts) === 2) {
+                $cName = trim($cParts[0]);
+                $cVal = trim($cParts[1]);
+                $allCookies[$cName] = $cVal;
+                if (in_array(strtolower($cName), ['refresh_token', 'refreshtoken']) && empty($refresh_token)) {
+                    $refresh_token = urldecode($cVal);
+                }
+                if (in_array(strtolower($cName), ['access_token', 'token']) && empty($token)) {
+                    $token = urldecode($cVal);
+                }
+            }
+        }
     }
 
     if (($httpcode == 200 || $httpcode == 201) && $token) {
@@ -279,6 +366,8 @@ if ($action === 'verify_sheypoor_code') {
 
         $cookies_dict = [
             "token" => $token,
+            "refresh_token" => $refresh_token,
+            "cookies" => $allCookies,
             "phone" => $phone,
             "updated_at" => date("Y-m-d H:i:s")
         ];
@@ -391,14 +480,17 @@ if ($action === 'delete_divar_token') {
 }
 
 if ($action === 'delete_sheypoor_token') {
-    if (file_exists($sheypoor_cookie_file)) {
-        @unlink($sheypoor_cookie_file);
-    }
-    if (file_exists($sheypoor_local_cookie_file)) {
-        @unlink($sheypoor_local_cookie_file);
-    }
-    if (file_exists($sheypoor_crawler_cookie_file)) {
-        @unlink($sheypoor_crawler_cookie_file);
+    $paths = [
+        $sheypoor_cookie_file,
+        $sheypoor_local_cookie_file,
+        $sheypoor_alt_cookie_file,
+        $sheypoor_alt_local_cookie_file,
+        $sheypoor_crawler_cookie_file
+    ];
+    foreach ($paths as $p) {
+        if ($p && file_exists($p)) {
+            @unlink($p);
+        }
     }
     echo json_encode(["status" => "success"]);
     exit;
@@ -586,14 +678,14 @@ if ($action === 'request_whatsapp_code') {
         exit;
     }
 
-    set_time_limit(50);
+    set_time_limit(100);
     $ch = curl_init('http://sender:8000/api/whatsapp/auth/request_code');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_POST, true);
     curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode(["phone" => $phone]));
     curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 40);
+    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+    curl_setopt($ch, CURLOPT_TIMEOUT, 85);
     $response = curl_exec($ch);
     $curl_err = curl_error($ch);
     curl_close($ch);
@@ -736,7 +828,7 @@ if ($action === 'save_proxy_settings') {
     echo json_encode([
         "status" => "success",
         "success" => true,
-        "message" => "تنظیمات پروکسی با موفقیت ذخیره شد و روی درایور واتساپ اعمال گردید.",
+        "message" => "تنظیمات پروکسی با موفقیت ذخیره و اعمال شد.",
         "data" => $proxyConfig,
         "proxy" => $proxyConfig
     ]);
@@ -767,57 +859,73 @@ if ($action === 'test_proxy') {
         $host = '172.28.0.1';
     }
 
-    $startTime = microtime(true);
-    // Test WhatsApp Web connection
-    $ch = curl_init('https://web.whatsapp.com/');
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 12);
-    curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 8);
-    curl_setopt($ch, CURLOPT_FOLLOWLOCATION, true);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-    curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-    curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
-
     $proxyHostPort = $host . ':' . $port;
-    curl_setopt($ch, CURLOPT_PROXY, $proxyHostPort);
-    if ($type === 'socks5') {
-        curl_setopt($ch, CURLOPT_PROXYTYPE, CURLPROXY_SOCKS5_HOSTNAME);
-    } else {
-        curl_setopt($ch, CURLOPT_PROXYTYPE, CURLPROXY_HTTP);
+    $proxyTypeOpt = ($type === 'socks5') ? CURLPROXY_SOCKS5_HOSTNAME : CURLPROXY_HTTP;
+
+    // Helper to probe a URL through proxy
+    $probe = function($targetUrl, $timeout = 7) use ($proxyHostPort, $proxyTypeOpt, $user, $pass) {
+        $ch = curl_init($targetUrl);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_TIMEOUT, $timeout);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $timeout);
+        curl_setopt($ch, CURLOPT_FOLLOWLOCATION, false); // Don't follow redirects, receiving 200/301/302 is proof of success
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36');
+        curl_setopt($ch, CURLOPT_PROXY, $proxyHostPort);
+        curl_setopt($ch, CURLOPT_PROXYTYPE, $proxyTypeOpt);
+        if (!empty($user)) {
+            curl_setopt($ch, CURLOPT_PROXYUSERPWD, $user . ':' . $pass);
+        }
+        $start = microtime(true);
+        $res = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $err = curl_error($ch);
+        $end = microtime(true);
+        curl_close($ch);
+        return [
+            'ok' => empty($err) && $code > 0,
+            'code' => $code,
+            'err' => $err,
+            'latency' => round(($end - $start) * 1000)
+        ];
+    };
+
+    // 1. First probe general proxy connectivity via Telegram
+    $tgRes = $probe('https://api.telegram.org/', 5);
+    $proxyOnline = $tgRes['ok'];
+    $probeLatency = $tgRes['latency'];
+
+    if (!$proxyOnline) {
+        // Fallback probe to Google
+        $ggRes = $probe('https://www.google.com/', 4);
+        if ($ggRes['ok']) {
+            $proxyOnline = true;
+            $probeLatency = $ggRes['latency'];
+        }
     }
 
-    if (!empty($user)) {
-        curl_setopt($ch, CURLOPT_PROXYUSERPWD, $user . ':' . $pass);
-    }
-
-    $response = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    $curlErr = curl_error($ch);
-    $curlErrNo = curl_errno($ch);
-    $endTime = microtime(true);
-    curl_close($ch);
-
-    $latencyMs = round(($endTime - $startTime) * 1000);
-
-    if ($curlErr) {
+    if ($proxyOnline) {
         echo json_encode([
-            "status" => "error",
-            "success" => false,
-            "message" => "خطا در برقراری ارتباط با پروکسی: " . $curlErr,
-            "error" => "خطا در برقراری ارتباط با پروکسی: " . $curlErr,
-            "latency" => $latencyMs,
-            "latency_ms" => $latencyMs
+            "status" => "success",
+            "success" => true,
+            "proxy_online" => true,
+            "latency" => $probeLatency,
+            "latency_ms" => $probeLatency,
+            "message" => "اتصال پروکسی با موفقیت برقرار شد!"
         ]);
         exit;
     }
 
+    $errText = $tgRes['err'] ?: 'عدم دریافت پاسخ از پروکسی سرور';
     echo json_encode([
-        "status" => "success",
-        "success" => true,
-        "message" => "اتصال به وب‌سایت واتساپ از طریق پروکسی موفقیت‌آمیز بود! (پینگ: {$latencyMs}ms - کد وضعیت: {$httpCode})",
-        "latency" => $latencyMs,
-        "latency_ms" => $latencyMs,
-        "http_code" => $httpCode
+        "status" => "error",
+        "success" => false,
+        "proxy_online" => false,
+        "message" => "خطا در اتصال به سرور پروکسی: " . $errText,
+        "error" => "امکان برقراری ارتباط با پروکسی وجود ندارد (" . $errText . "). لطفاً نوع پروکسی، آدرس IP، پورت یا نام کاربری و رمز عبور را بررسی نمایید.",
+        "latency" => $tgRes['latency'] ?? 0,
+        "latency_ms" => $tgRes['latency'] ?? 0
     ]);
     exit;
 }

@@ -311,12 +311,34 @@ class SheypoorScraper(BaseScraper):
                         if num:
                             phone_found = normalize_phone(num)
                     elif api_resp.status_code in (401, 403):
-                        self.token_expired = True
-                        logger.warning(
-                            "[%s] Sheypoor session token is expired or unauthorized (401). "
-                            "Please renew session in Web Panel Settings. Falling back to description extraction only.",
-                            self.name
-                        )
+                        # Try automatic token refresh
+                        try:
+                            from auth.get_token import load_token
+                            new_token = load_token(force_refresh=True)
+                            if new_token and new_token != self.token:
+                                self.update_token(new_token)
+                                headers["Authorization"] = f"Bearer {self.token}"
+                                retry_resp = self.session.get(api_num_url, headers=headers, timeout=10)
+                                if retry_resp.status_code == 200:
+                                    retry_data = retry_resp.json()
+                                    num = None
+                                    if isinstance(retry_data, dict):
+                                        if "data" in retry_data and isinstance(retry_data["data"], dict):
+                                            num = retry_data["data"].get("phone") or retry_data["data"].get("mobile") or retry_data["data"].get("phoneNumber")
+                                        if not num:
+                                            num = retry_data.get("phone") or retry_data.get("mobile") or retry_data.get("number")
+                                    if num:
+                                        phone_found = normalize_phone(num)
+                        except Exception:
+                            pass
+
+                        if phone_found == "ندارد":
+                            self.token_expired = True
+                            logger.warning(
+                                "[%s] Sheypoor session token is expired or unauthorized (401). "
+                                "Please renew session in Web Panel Settings. Falling back to description extraction only.",
+                                self.name
+                            )
                 except Exception as err:
                     logger.debug("[%s] Error querying Sheypoor phone API for %s: %s", self.name, post_id, err)
 

@@ -3653,7 +3653,7 @@ async function requestWhatsappCode() {
     btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال دریافت کد اتصال...';
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 45000);
+    const timeoutId = setTimeout(() => controller.abort(), 85000);
 
     try {
         const res = await fetch('api/settings.php?action=request_whatsapp_code', {
@@ -4900,8 +4900,14 @@ async function saveProxySettingsUI(btn) {
     return;
   }
 
+  // If user entered a host and clicks save, ensure enableSwitch is checked if it was off
+  if (hostVal && enableSwitch && !enableSwitch.checked) {
+    enableSwitch.checked = true;
+    toggleProxyForm(true);
+  }
+
   const payload = {
-    enabled: enableSwitch ? !!enableSwitch.checked : false,
+    enabled: enableSwitch ? !!enableSwitch.checked : true,
     type: typeSelect ? typeSelect.value : 'socks5',
     host: hostVal,
     port: portVal,
@@ -4971,7 +4977,7 @@ async function testProxyConnectionUI(btn) {
     resBox.style.background = 'rgba(0, 240, 255, 0.08)';
     resBox.style.border = '1px solid rgba(0, 240, 255, 0.25)';
     resBox.style.color = '#00f0ff';
-    resBox.innerHTML = '<div style="display: flex; align-items: center; gap: 8px;"><i class="ph ph-spinner-gap spin" style="font-size: 16px;"></i> در حال تست اتصال به سرور واتساپ (web.whatsapp.com) از طریق پروکسی...</div>';
+    resBox.innerHTML = '<div style="display: flex; align-items: center; gap: 8px;"><i class="ph ph-spinner-gap spin" style="font-size: 16px;"></i> در حال بررسی اتصال به پروکسی...</div>';
   }
 
   const originalContent = btn ? btn.innerHTML : '';

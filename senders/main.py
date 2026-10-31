@@ -121,9 +121,32 @@ async def send_bulk(platform: str, payload: BulkMessagePayload, background_tasks
     return {"message": "Started bulk sending", "task_id": payload.task_id}
 
 @app.get("/")
-
 def read_root():
     return {"status": "Sender API is running"}
+
+@app.get("/debug_wa_screenshot")
+def debug_wa_screenshot():
+    from whatsapp_driver_manager import _wa_driver
+    if _wa_driver:
+        _wa_driver.save_screenshot("/app/wa_live.png")
+        return {"url": _wa_driver.current_url, "title": _wa_driver.title, "saved": True}
+    return {"status": "no driver"}
+
+@app.get("/debug_wa_eval")
+def debug_wa_eval(js: str = ""):
+    from whatsapp_driver_manager import _wa_driver
+    if not _wa_driver:
+        return {"error": "no driver"}
+    try:
+        res = _wa_driver.execute_script(js)
+        return {"result": res}
+    except Exception as e:
+        return {"error": str(e)}
+
+@app.get("/debug_threads")
+def debug_threads():
+    import sys, traceback
+    return {str(t): traceback.format_stack(f) for t, f in sys._current_frames().items()}
 
 import whatsapp_sender_api
 import whatsapp_auth
@@ -132,10 +155,10 @@ import asyncio
 
 @app.on_event("startup")
 async def startup_event():
-    # Initialize driver in the background to speed up first session check
-    asyncio.create_task(init_wa_driver())
+    # Initialize driver in background thread so it does not block the asyncio event loop
+    asyncio.create_task(asyncio.to_thread(init_wa_driver))
 
-async def init_wa_driver():
+def init_wa_driver():
     try:
         # Pre-warm the browser and navigate
         driver = get_shared_whatsapp_driver(headless=True)

@@ -43,7 +43,7 @@ def get_shared_whatsapp_driver(headless=True, force_restart=False):
     global _wa_driver, _last_proxy_signature
     
     proxy_cfg = get_proxy_settings()
-    current_sig = f"{proxy_cfg.get('enabled')}_{proxy_cfg.get('type')}_{proxy_cfg.get('host')}_{proxy_cfg.get('port')}_{proxy_cfg.get('apply_whatsapp')}"
+    current_sig = f"{proxy_cfg.get('enabled')}_{proxy_cfg.get('type')}_{proxy_cfg.get('host')}_{proxy_cfg.get('port')}_{proxy_cfg.get('username')}_{proxy_cfg.get('password')}_{proxy_cfg.get('apply_whatsapp')}"
     
     # If proxy settings changed since last driver creation, force restart the driver
     if _wa_driver is not None and _last_proxy_signature is not None and _last_proxy_signature != current_sig:
@@ -86,7 +86,17 @@ def get_shared_whatsapp_driver(headless=True, force_restart=False):
     options.set_preference('useAutomationExtension', False)
     options.set_preference("browser.cache.disk.enable", True)
     options.set_preference("browser.cache.memory.enable", True)
-    # Disable DNS over HTTPS (DoH) which often fails in restricted networks
+    # Disable DNS prefetching and speculative connections to prevent local DNS poisoning
+    options.set_preference("network.dns.disablePrefetch", True)
+    options.set_preference("network.dns.disablePrefetchFromHTTPS", True)
+    options.set_preference("network.http.speculative-parallel-limit", 0)
+    options.set_preference("network.prefetch-next", False)
+    # Prevent WebRTC STUN leaks (which bypass proxy by default)
+    options.set_preference("media.peerconnection.enabled", False)
+    options.set_preference("media.peerconnection.ice.proxy_only", True)
+    options.set_preference("media.peerconnection.ice.no_host", True)
+    options.set_preference("media.peerconnection.ice.default_address_only", True)
+    # Disable DNS over HTTPS (DoH) so Firefox relies strictly on SOCKS remote DNS
     options.set_preference("network.trr.mode", 5)
 
     # --- Proxy Configuration for WhatsApp ---
@@ -97,44 +107,69 @@ def get_shared_whatsapp_driver(headless=True, force_restart=False):
             port = int(proxy_cfg.get("port", 1080))
         except (ValueError, TypeError):
             port = 1080
+        username = str(proxy_cfg.get("username", "")).strip()
+        password = str(proxy_cfg.get("password", "")).strip()
 
         # In docker environment, resolve localhost / 127.0.0.1 to docker gateway
         if host in ("127.0.0.1", "localhost") and (os.path.exists("/.dockerenv") or os.path.exists("/sessions")):
             host = "172.28.0.1"
 
-        options.set_preference("network.proxy.type", 1)
-        if ptype == "socks5":
-            options.set_preference("network.proxy.socks", host)
-            options.set_preference("network.proxy.socks_port", port)
-            options.set_preference("network.proxy.socks_version", 5)
-            # Route all DNS through SOCKS5 to prevent local DNS filtering
-            options.set_preference("network.proxy.socks_remote_dns", True)
-        else: # http / https
-            options.set_preference("network.proxy.http", host)
-            options.set_preference("network.proxy.http_port", port)
-            options.set_preference("network.proxy.ssl", host)
-            options.set_preference("network.proxy.ssl_port", port)
-            options.set_preference("network.proxy.share_proxy_settings", True)
+        try:
+            from proxy_bridge import start_proxy_bridge
+            bridge_port = start_proxy_bridge(ptype, host, port, username, password)
 
-        options.set_preference("network.proxy.no_proxies_on", "localhost, 127.0.0.1")
-        logger.info(f"WhatsApp Firefox driver configured with {ptype.upper()} proxy: {host}:{port}")
+            options.set_preference("network.proxy.type", 1)
+            options.set_preference("network.proxy.share_proxy_settings", False)
+            options.set_preference("network.proxy.http", "")
+            options.set_preference("network.proxy.http_port", 0)
+            options.set_preference("network.proxy.ssl", "")
+            options.set_preference("network.proxy.ssl_port", 0)
+            options.set_preference("network.proxy.socks", "127.0.0.1")
+            options.set_preference("network.proxy.socks_port", bridge_port)
+            options.set_preference("network.proxy.socks_version", 5)
+            options.set_preference("network.proxy.socks_remote_dns", True)
+            options.set_preference("network.proxy.no_proxies_on", "")
+            logger.info(f"WhatsApp Firefox driver configured via Local Bridge 127.0.0.1:{bridge_port} -> {ptype.upper()} {host}:{port}")
+        except Exception as bridge_err:
+            logger.error(f"Failed to start local proxy bridge: {bridge_err}")
+            # Fallback to direct socks settings
+            options.set_preference("network.proxy.type", 1)
+            if ptype == "socks5":
+                options.set_preference("network.proxy.socks", host)
+                options.set_preference("network.proxy.socks_port", port)
+                options.set_preference("network.proxy.socks_version", 5)
+                options.set_preference("network.proxy.socks_remote_dns", True)
+            else:
+                options.set_preference("network.proxy.http", host)
+                options.set_preference("network.proxy.http_port", port)
+                options.set_preference("network.proxy.ssl", host)
+                options.set_preference("network.proxy.ssl_port", port)
+                options.set_preference("network.proxy.share_proxy_settings", True)
     else:
+        try:
+            from proxy_bridge import stop_proxy_bridge
+            stop_proxy_bridge()
+        except Exception:
+            pass
         options.set_preference("network.proxy.type", 0)
         logger.info("WhatsApp Firefox driver configured with Direct connection (No proxy)")
     
+    # Proactively clean stale locks if driver is being created
+    lock_file = os.path.join(profile_dir, ".parentlock")
+    lock_file2 = os.path.join(profile_dir, "lock")
+    for lf in (lock_file, lock_file2):
+        if os.path.exists(lf) or os.path.islink(lf):
+            try: os.remove(lf)
+            except: pass
+
     try:
         _wa_driver = webdriver.Firefox(options=options)
     except Exception as e:
-        # If it fails (e.g., profile locked by zombie process), delete lock files
-        lock_file = os.path.join(profile_dir, ".parentlock")
-        lock_file2 = os.path.join(profile_dir, "lock")
-        if os.path.exists(lock_file):
-            try: os.remove(lock_file)
-            except: pass
-        if os.path.exists(lock_file2):
-            try: os.remove(lock_file2)
-            except: pass
-        
+        logger.warning(f"Initial Firefox start failed ({e}), re-cleaning locks and retrying...")
+        for lf in (lock_file, lock_file2):
+            if os.path.exists(lf) or os.path.islink(lf):
+                try: os.remove(lf)
+                except: pass
         _wa_driver = webdriver.Firefox(options=options)
         
     return _wa_driver

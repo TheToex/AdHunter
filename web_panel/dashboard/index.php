@@ -1152,7 +1152,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
       مدیریت و پیکربندی پروکسی (Proxy Settings)
     </h3>
     <p style="color: var(--text-muted); font-size: 13.5px; margin: 0; line-height: 1.6;">
-      پیکربندی پروکسی برای عبور ترافیک از فیلترینگ و تحریم‌های پلتفرم‌ها. با فعال‌سازی، کلیه تبادلات شبکه واتساپ (ساخت سشن و ارسال پیام) از طریق این پروکسی هدایت می‌شوند.
+      پیکربندی پروکسی برای عبور ترافیک سیستم و پلتفرم‌ها از فیلترینگ و تحریم‌ها. با فعال‌سازی، کلیه تبادلات شبکه از طریق این پروکسی هدایت می‌شوند.
     </p>
   </div>
 
@@ -1167,7 +1167,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
             <i class="ph ph-globe-hemisphere-west" style="font-size: 24px; color: var(--accent);"></i>
           </div>
           <div>
-            <h4 style="margin: 0; font-size: 15px; color: white;">پروکسی اختصاصی واتساپ و سیستم</h4>
+            <h4 style="margin: 0; font-size: 15px; color: white;">پروکسی سراسری سیستم</h4>
             <div id="proxy-status-badge" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
               <span style="color: #94a3b8;"><i class="ph ph-circle"></i> وضعیت: بررسی نشده</span>
             </div>
@@ -1231,20 +1231,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
               <input type="password" id="proxy-password" class="custom-input" placeholder="کلمه عبور (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
             </div>
           </div>
-        </div>
-
-        <!-- Target platforms -->
-        <div class="proxy-engine-box" style="margin-bottom: 22px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-          <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 220px;">
-            <i class="ph ph-whatsapp-logo" style="color: #25d366; font-size: 24px; flex-shrink: 0;"></i>
-            <div>
-              <div style="font-size: 13px; color: white; font-weight: 500;">پوشش سراسری واتساپ (WhatsApp Engine)</div>
-              <div style="font-size: 11px; color: var(--text-muted); line-height: 1.5;">سشن‌ها، اتصال، دریافت QR، ارسال پیام تکی و انبوه از این پروکسی هدایت می‌شوند.</div>
-            </div>
-          </div>
-          <span class="proxy-engine-badge" style="font-size: 11px; background: rgba(37, 211, 102, 0.15); color: #25d366; border: 1px solid rgba(37, 211, 102, 0.3); padding: 3px 10px; border-radius: 12px; font-weight: bold; white-space: nowrap;">
-            پوشش کامل فعال
-          </span>
         </div>
 
         <!-- Live Test Result Box -->
