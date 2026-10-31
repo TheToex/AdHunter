@@ -1050,6 +1050,18 @@ input[type=number] {
   box-shadow: 0 0 15px rgba(255, 77, 79, 0.5) !important;
 }
 
+.glow-btn.red {
+  background: rgba(255, 77, 79, 0.12) !important;
+  border: 1px solid #ff4d4f !important;
+  color: #ff4d4f !important;
+  box-shadow: 0 0 15px rgba(255, 77, 79, 0.35) !important;
+}
+.glow-btn.red:hover {
+  background: #ff4d4f !important;
+  color: #fff !important;
+  box-shadow: 0 0 25px rgba(255, 77, 79, 0.7) !important;
+}
+
 @keyframes highlightGlow {
   0% {
     border-color: rgba(74, 222, 128, 1);

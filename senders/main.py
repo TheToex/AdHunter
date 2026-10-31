@@ -48,8 +48,15 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
     success = 0
     fail = 0
     
+    stop_file = os.path.join(task_dir, f"{payload.task_id}.stop")
+    
     for i, phone in enumerate(valid_numbers):
         # Check if stopped by user
+        if os.path.exists(stop_file):
+            log("<div style='color: #fbbf24;'>> [System] عملیات ارسال توسط کاربر متوقف شد.</div>")
+            log("> [System] Sending finished (Stopped by user!)")
+            return
+
         try:
             if os.path.exists(log_file):
                 with open(log_file, "r", encoding="utf-8") as f:
@@ -83,6 +90,10 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
             log(f"<div style='color: var(--text-muted); font-size: 12px;'>> صبر برای Anti-Spam ({delay} ثانیه)...</div>")
             for s in range(delay, 0, -1):
                 try:
+                    if os.path.exists(stop_file):
+                        log("<div style='color: #fbbf24;'>> [System] عملیات ارسال توسط کاربر متوقف شد.</div>")
+                        log("> [System] Sending finished (Stopped by user!)")
+                        return
                     if os.path.exists(log_file):
                         with open(log_file, "r", encoding="utf-8") as f:
                             content = f.read()
@@ -91,8 +102,10 @@ async def background_send_task(platform: str, payload: BulkMessagePayload):
                                 log("> [System] Sending finished (Stopped by user!)")
                                 return
                             lines = content.splitlines(True)
-                            if lines:
+                            if lines and "Anti-Spam" in lines[-1]:
                                 lines[-1] = f"<div style='color: #00f0ff; font-size: 13px;'>> صبر برای Anti-Spam: {s} ثانیه تا ارسال بعدی...</div>\n"
+                            else:
+                                lines.append(f"<div style='color: #00f0ff; font-size: 13px;'>> صبر برای Anti-Spam: {s} ثانیه تا ارسال بعدی...</div>\n")
                         with open(log_file, "w", encoding="utf-8") as f:
                             f.writelines(lines)
                 except:

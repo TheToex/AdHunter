@@ -1238,7 +1238,24 @@ function clearSenderLogsAndGUI() {
     antiSpamBox.innerHTML = `<i class="ph ph-shield-check" style="font-size: 17px;"></i> <span>سیستم ضداسپم: فعال و آماده</span>`;
   }
 
-  // 7. Hide stop and clear buttons
+  // 7. Remove any sender tasks from memory and sidebar
+  for (let tId in activeTasks) {
+    if (activeTasks[tId].type === 'sender') {
+      const itemEl = document.getElementById(`item-${tId}`);
+      if (itemEl) itemEl.remove();
+      delete activeTasks[tId];
+    }
+  }
+  updateTasksSpinner();
+
+  // 8. Tell backend to mark sender tasks as cleared
+  fetch('api/stop_task.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ type: 'sender', clear: true })
+  }).catch(e => console.error("Error clearing backend sender tasks:", e));
+
+  // 9. Hide stop and clear buttons
   const stopBtn = document.getElementById('btn-stop-sending');
   const headerStopBtn = document.getElementById('btn-header-stop-sender');
   const clearBtn = document.getElementById('btn-clear-sender');
@@ -4272,7 +4289,7 @@ async function loadActiveTasks() {
             const taskList = document.getElementById('active-tasks-list');
             for (const taskId in data.tasks) {
                 const t = data.tasks[taskId];
-                if (t.status === 'finished') continue;
+                if (t.status !== 'running') continue;
                 
                 if (!activeTasks[taskId]) {
                     activeTasks[taskId] = {
@@ -4286,8 +4303,8 @@ async function loadActiveTasks() {
                     taskItem.id = `item-${taskId}`;
                     taskItem.className = 'task-list-item';
                     
-                    let statusColor = t.status === 'running' ? 'var(--accent)' : (t.status === 'finished' ? '#4ade80' : '#ff4d4f');
-                    let statusText = t.status === 'running' ? 'در حال اجرا...' : (t.status === 'finished' ? 'پایان یافته' : 'خطا');
+                    let statusColor = 'var(--accent)';
+                    let statusText = 'در حال اجرا...';
                     
                     taskItem.innerHTML = `
                       <div style="display: flex; justify-content: space-between; align-items: flex-start;">
@@ -4320,9 +4337,9 @@ async function loadActiveTasks() {
             updateTasksSpinner();
             const hasRunningSender = Object.values(activeTasks).some(t => t.type === 'sender' && t.status === 'running');
             const stopBtn = document.getElementById('btn-stop-sending');
-            const headerStopBtn = document.getElementById('btn-header-stop-sender');
+            const clearBtn = document.getElementById('btn-clear-sender');
             if (stopBtn) stopBtn.style.display = hasRunningSender ? 'flex' : 'none';
-            if (headerStopBtn) headerStopBtn.style.display = hasRunningSender ? 'inline-flex' : 'none';
+            if (clearBtn && hasRunningSender) clearBtn.style.display = 'none';
         }
     } catch(e) {}
 }

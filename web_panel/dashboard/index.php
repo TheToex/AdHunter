@@ -581,7 +581,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
   <button id="btn-start-sending" class="glow-btn" onclick="startSending()" style="width: 100%; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
     <i class="ph ph-paper-plane-right" style="font-size: 18px;"></i> شروع ارسال پیام
   </button>
-  <button id="btn-stop-sending" class="glow-btn outline red" onclick="stopCurrentSending()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 9px 20px; border-radius: 10px;">
+  <button id="btn-stop-sending" class="glow-btn red" onclick="stopCurrentSending()" style="width: 100%; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 15px; padding: 12px;">
     <i class="ph ph-stop-circle" style="font-size: 18px;"></i> توقف ارسال پیام
   </button>
   <button id="btn-clear-sender" class="glow-btn outline" onclick="clearSenderLogsAndGUI()" style="width: fit-content; min-width: 170px; max-width: 220px; margin: 0 auto; display: none; justify-content: center; align-items: center; gap: 8px; font-size: 13px; padding: 8px 18px; border-radius: 10px; color: var(--text-muted); border-color: rgba(255,255,255,0.15);">

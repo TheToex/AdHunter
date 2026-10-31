@@ -13,11 +13,14 @@ function getTasksFromDir($dir, $type) {
         $content = file_get_contents($file);
         
         $status = 'running';
+        $stopFile = $dir . '/' . $taskId . '.stop';
         if (
+            file_exists($stopFile) ||
             strpos($content, '[System] Crawling finished') !== false || 
             strpos($content, '[System] Sending finished') !== false ||
             strpos($content, 'عملیات ارسال به پایان رسید') !== false ||
-            strpos($content, 'Stopped by user') !== false
+            strpos($content, 'Stopped by user') !== false ||
+            strpos($content, 'cleared by user') !== false
         ) {
             $status = 'finished';
         } elseif (strpos($content, 'failed!') !== false || strpos($content, '[Error]') !== false) {
@@ -27,6 +30,11 @@ function getTasksFromDir($dir, $type) {
                     $status = 'error';
                 }
             }
+        }
+
+        // If file is older than 30 minutes and hasn't finished, it's stale
+        if ($status === 'running' && filemtime($file) < (time() - 1800)) {
+            $status = 'finished';
         }
         
         // Extract task name from the first line or known pattern
