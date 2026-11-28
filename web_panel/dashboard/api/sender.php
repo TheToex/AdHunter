@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 // Get the raw POST data from JS
 $input = file_get_contents('php://input');
-$platform = $_GET['platform'] ?? 'rubika'; // default platform
+$platform = $_GET['platform'] ?? 'bale'; // default platform
 
 // Internal Docker URL
 $internal_api_url = "http://sender:8000/api/send/" . $platform;

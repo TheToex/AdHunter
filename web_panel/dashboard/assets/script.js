@@ -202,12 +202,10 @@ async function loadDashboardData() {
 
 async function checkDashboardSession() {
     try {
-        const [divarRes, sheypoorRes, baleRes, rubikaRes, whatsappRes] = await Promise.all([
+        const [divarRes, sheypoorRes, baleRes] = await Promise.all([
             fetch('api/settings.php?action=get_divar_token').catch(e => null),
             fetch('api/settings.php?action=get_sheypoor_token').catch(e => null),
-            fetch('api/settings.php?action=get_bale_token').catch(e => null),
-            fetch('api/settings.php?action=get_rubika_token').catch(e => null),
-            fetch('api/settings.php?action=get_whatsapp_token').catch(e => null)
+            fetch('api/settings.php?action=get_bale_token').catch(e => null)
         ]);
         
         const parseJson = async (res) => {
@@ -218,16 +216,12 @@ async function checkDashboardSession() {
         const divarData = await parseJson(divarRes);
         const sheypoorData = await parseJson(sheypoorRes);
         const baleData = await parseJson(baleRes);
-        const rubikaData = await parseJson(rubikaRes);
-        const whatsappData = await parseJson(whatsappRes);
         
         let activeCount = 0;
-        let totalCount = 5;
+        let totalCount = 3;
         if (divarData && divarData.status === 'success') activeCount++;
         if (sheypoorData && sheypoorData.status === 'success') activeCount++;
         if (baleData && baleData.status === 'success') activeCount++;
-        if (rubikaData && rubikaData.status === 'success') activeCount++;
-        if (whatsappData && whatsappData.status === 'success') activeCount++;
         
         const text = document.getElementById('stat-token-text');
         const iconBg = document.getElementById('stat-token-icon-bg');
@@ -577,7 +571,7 @@ async function startSender() {
   const statusEl = document.getElementById('status-msg');
   statusEl.innerText = 'در حال ارتباط با ارسال‌کننده...';
   try {
-    const res = await fetch('api/sender.php?platform=rubika', {
+    const res = await fetch('api/sender.php?platform=bale', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ phone_number: "09120000000", message: "Test message" })
@@ -1037,33 +1031,16 @@ function updateSenderGUI(taskId, rawLogs) {
   const lines = logsText.trim().split('\n');
 
   // 1. Detect platform
-  let platform = 'روبیکا';
-  if (logsText.includes('on bale') || logsText.includes('بله') || (targetTask && targetTask.name.includes('بله'))) {
-    platform = 'بله';
-  } else if (logsText.includes('on whatsapp') || logsText.includes('واتساپ') || (targetTask && targetTask.name.includes('واتساپ'))) {
-    platform = 'واتساپ';
-  }
+  let platform = 'بله';
 
   const pBadge = document.getElementById('sender-gui-platform-badge');
   const pText = document.getElementById('sender-gui-platform-text');
   if (pText) pText.innerText = platform;
   if (pBadge) {
-    if (platform === 'بله') {
-      pBadge.style.color = '#38bdf8';
-      pBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-      pBadge.style.background = 'rgba(56, 189, 248, 0.12)';
-      pBadge.innerHTML = `<i class="ph ph-chat-circle-dots"></i> <span>بله</span>`;
-    } else if (platform === 'واتساپ') {
-      pBadge.style.color = '#22c55e';
-      pBadge.style.borderColor = 'rgba(34, 197, 94, 0.4)';
-      pBadge.style.background = 'rgba(34, 197, 94, 0.12)';
-      pBadge.innerHTML = `<i class="ph ph-whatsapp-logo"></i> <span>واتساپ</span>`;
-    } else {
-      pBadge.style.color = '#a855f7';
-      pBadge.style.borderColor = 'rgba(168, 85, 247, 0.4)';
-      pBadge.style.background = 'rgba(168, 85, 247, 0.12)';
-      pBadge.innerHTML = `<i class="ph ph-chat-teardrop-text"></i> <span>روبیکا</span>`;
-    }
+    pBadge.style.color = '#38bdf8';
+    pBadge.style.borderColor = 'rgba(56, 189, 248, 0.4)';
+    pBadge.style.background = 'rgba(56, 189, 248, 0.12)';
+    pBadge.innerHTML = `<i class="ph ph-chat-circle-dots"></i> <span>بله</span>`;
   }
 
   // 2. Counts and parsing
@@ -2348,13 +2325,11 @@ function switchSettingsTab(tabName, fromPopState = false) {
   const tabCrawler = document.getElementById('settings-tab-crawler');
   const tabPlatforms = document.getElementById('settings-tab-platforms');
   const tabBackup = document.getElementById('settings-tab-backup');
-  const tabProxy = document.getElementById('settings-tab-proxy');
   
   if(tabSessions) tabSessions.style.display = 'none';
   if(tabCrawler) tabCrawler.style.display = 'none';
   if(tabPlatforms) tabPlatforms.style.display = 'none';
   if(tabBackup) tabBackup.style.display = 'none';
-  if(tabProxy) tabProxy.style.display = 'none';
   
   // Update inner nav
   const viewSettings = document.getElementById('view-settings');
@@ -2372,19 +2347,13 @@ function switchSettingsTab(tabName, fromPopState = false) {
     loadCrawlerConfig('divar');
     loadCrawlerConfig('sheypoor');
   } else if (tabName === 'platforms') {
-    loadCrawlerConfig('rubika');
     loadCrawlerConfig('bale');
-    loadCrawlerConfig('whatsapp');
   } else if (tabName === 'backup') {
     initBackupDropzones();
   } else if (tabName === 'sessions') {
     checkDivarSessionUI();
     checkSheypoorSessionUI();
     checkBaleSessionUI();
-    checkRubikaSessionUI();
-    checkWhatsappSessionUI();
-  } else if (tabName === 'proxy') {
-    loadProxySettingsUI();
   }
 }
 
@@ -2400,12 +2369,6 @@ async function loadCrawlerConfig(platform) {
       if(el) el.value = data.REQUEST_DELAY_SECONDS !== undefined ? data.REQUEST_DELAY_SECONDS : 1.5;
     } else if (platform === 'bale') {
       const el = document.getElementById('config-bale-delay');
-      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
-    } else if (platform === 'rubika') {
-      const el = document.getElementById('config-rubika-delay');
-      if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
-    } else if (platform === 'whatsapp') {
-      const el = document.getElementById('config-whatsapp-delay');
       if(el) el.value = data.DELAY_BETWEEN_MESSAGES !== undefined ? data.DELAY_BETWEEN_MESSAGES : 15;
     }
   } catch(e) {
@@ -2645,174 +2608,7 @@ async function deleteSheypoorSession() {
   }
 }
 
-let rubikaTransactionHash = '';
-
-async function checkRubikaSessionUI() {
-  const btn = document.querySelector('#rubika-session-action button');
-  const badge = document.getElementById('badge-rubika');
-  const form = document.getElementById('rubika-session-form');
-  const actionDiv = document.getElementById('rubika-session-action');
-  
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال بررسی...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=get_rubika_token');
-    const data = await res.json();
-    
-    if (data.status === 'success') {
-      badge.innerHTML = '<span style="color: #4ade80; font-weight: bold; display: inline-flex; align-items: center; gap: 5px;"><i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color: #ff4d4f; cursor: pointer; margin-right: 10px; font-size: 14px; background: rgba(255,77,79,0.1); border-radius: 50%; padding: 2px;" onclick="deleteRubikaSession()" title="حذف نشست"></i></span>';
-      btn.innerHTML = 'بررسی مجدد وضعیت';
-      
-      form.style.display = 'none';
-      
-      // Update card border to green
-      document.getElementById('card-rubika').style.borderColor = 'rgba(74, 222, 128, 0.4)';
-      document.getElementById('card-rubika').style.boxShadow = '0 0 20px rgba(74, 222, 128, 0.1)';
-      
-    } else {
-      badge.innerHTML = '<span style="color: #ff4d4f; font-weight: bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>';
-      
-      // Hide action button, show form
-      actionDiv.style.display = 'none';
-      form.style.display = 'block';
-      
-      // Update card border to red
-      document.getElementById('card-rubika').style.borderColor = 'rgba(255, 77, 79, 0.4)';
-    }
-  } catch(e) {
-    alert("خطا در ارتباط با سرور");
-    btn.innerHTML = 'بررسی وضعیت نشست روبیکا';
-  }
-}
-
-async function saveRubikaTokenUI() {
-  const token = document.getElementById('input-rubika-token').value;
-  if (!token || token.length < 20) {
-    alert("لطفاً یک توکن معتبر وارد کنید.");
-    return;
-  }
-  
-  const btn = document.querySelector('#rubika-session-form button');
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left: 5px;"></i> در حال ذخیره...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=save_rubika_token', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: token })
-    });
-    const data = await res.json();
-    
-    if (data.status === 'success') {
-      alert("توکن با موفقیت در هسته سرور ذخیره شد!");
-      
-      // Reset UI to success state
-      document.getElementById('rubika-session-form').style.display = 'none';
-      document.getElementById('rubika-session-action').style.display = 'block';
-      checkRubikaSessionUI(); // Recheck to show success badge
-      
-    } else {
-      alert("خطا در ذخیره توکن: " + data.message);
-      btn.innerHTML = 'ثبت و فعال‌سازی نشست';
-    }
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد.");
-    btn.innerHTML = 'ثبت و فعال‌سازی نشست';
-  }
-}
-
-async function requestRubikaCode() {
-  const phone = document.getElementById('input-rubika-phone').value;
-  if (!phone || phone.length < 10) {
-    alert("لطفاً یک شماره موبایل معتبر وارد کنید.");
-    return;
-  }
-  
-  const btn = document.querySelector('#rubika-phone-step button');
-  const originalText = btn.innerHTML;
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال ارسال...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=request_rubika_code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: phone })
-    });
-    const data = await res.json();
-    
-    if (data.status === 'success') {
-      rubikaTransactionHash = data.transaction_hash;
-      document.getElementById('rubika-phone-step').style.display = 'none';
-      document.getElementById('rubika-code-step').style.display = 'block';
-    } else {
-      alert(data.message);
-      btn.innerHTML = originalText;
-    }
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد.");
-    btn.innerHTML = originalText;
-  }
-}
-
-async function verifyRubikaCode() {
-  const phone = document.getElementById('input-rubika-phone').value;
-  const code = document.getElementById('input-rubika-code').value;
-  
-  if (!code || code.length < 4) {
-    alert("لطفاً کد تایید را وارد کنید.");
-    return;
-  }
-  
-  const btn = document.querySelector('#rubika-code-step button.glow-btn');
-  const originalText = btn.innerHTML;
-  btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=verify_rubika_code', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone: phone, code: code, transaction_hash: rubikaTransactionHash })
-    });
-    const data = await res.json();
-    
-    if (data.status === 'success') {
-      alert("احراز هویت با موفقیت انجام شد و نشست متصل گردید!");
-      document.getElementById('rubika-session-form').style.display = 'none';
-      document.getElementById('rubika-session-action').style.display = 'block';
-      checkRubikaSessionUI();
-    } else {
-      alert(data.message);
-      btn.innerHTML = originalText;
-    }
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد.");
-    btn.innerHTML = originalText;
-  }
-}
-
-function resetRubikaAuth() {
-  document.getElementById('rubika-code-step').style.display = 'none';
-  document.getElementById('rubika-phone-step').style.display = 'block';
-  document.getElementById('input-rubika-code').value = '';
-  document.querySelector('#rubika-phone-step button').innerHTML = 'ارسال کد تایید پیامکی';
-}
-
-async function deleteRubikaSession() {
-  const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
-  if (!isConfirmed) return;
-  
-  const badge = document.getElementById('badge-rubika');
-  badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال حذف...';
-  
-  try {
-    const res = await fetch('api/settings.php?action=delete_rubika_token');
-    await res.json();
-    checkRubikaSessionUI();
-    checkDashboardSession();
-  } catch(e) {
-    alert("ارتباط با سرور برقرار نشد");
-  }
-}
+// --- Bale Auth Logic ---
 
 let baleTransactionHash = '';
 
@@ -3115,7 +2911,6 @@ const globalSearchIndex = [
   { title: "تنظیمات - پیکربندی کاوشگرها", icon: "ph-gear", keywords: ["تنظیمات", "پیکربندی", "تاخیر", "settings", "config", "تایم اوت", "کاوشگر"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('crawler'); } },
   { title: "تنظیمات - پیکربندی پیام‌رسان‌ها", icon: "ph-chat-circle-dots", keywords: ["تنظیمات", "پیام‌رسان", "پلتفرم", "ارسال", "بله", "روبیکا", "واتساپ"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('platforms'); } },
   { title: "تنظیمات - نشست‌ها (احراز هویت)", icon: "ph-key", keywords: ["نشست", "اکانت", "توکن", "احراز هویت", "دیوار", "شیپور", "لاگین", "session", "auth", "ورود"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('sessions'); } },
-  { title: "تنظیمات - مدیریت پروکسی‌ها", icon: "ph-shield-check", keywords: ["پروکسی", "proxy", "socks5", "http", "فیلترشکن", "واتساپ", "تنظیمات"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('proxy'); } },
   { title: "تنظیمات - پشتیبان‌گیری و بازگردانی", icon: "ph-database", keywords: ["بکاپ", "پشتیبان", "ریستور", "بازگردانی", "backup", "restore"], action: () => { switchView('view-settings', document.querySelectorAll('.sidebar .nav-item')[4]); switchSettingsTab('backup'); } },
   
   { title: "تغییر رمز عبور", icon: "ph-lock-key", keywords: ["رمز", "عبور", "پسورد", "امنیت", "password"], action: () => openPasswordModal() },
@@ -3260,9 +3055,9 @@ async function startSending() {
     }
 
 
-    if (platform === 'bale' || platform === 'rubika') {
+    if (platform === 'bale') {
         try {
-            const authRes = await fetch(`api/settings.php?action=get_${platform}_token`);
+            const authRes = await fetch(`api/settings.php?action=get_bale_token`);
             const authData = await authRes.json();
             if (authData.status !== 'success') {
                 const overlay = document.createElement('div');
@@ -3279,15 +3074,15 @@ async function startSending() {
                 overlay.style.alignItems = 'center';
                 overlay.style.justifyContent = 'center';
                 
-                const pName = platform === 'rubika' ? 'روبیکا' : 'بله';
+                const pName = 'بله';
                 
                 overlay.innerHTML = `
                     <div style="background: linear-gradient(145deg, rgba(20, 25, 40, 0.9), rgba(10, 15, 25, 0.9)); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 20px; width: 90%; max-width: 400px; padding: 30px; text-align: center; direction: rtl; box-shadow: 0 20px 50px rgba(0,0,0,0.5); animation: alertPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);">
                         <i class="ph ph-warning-circle" style="font-size: 55px; color: #fbbf24; margin-bottom: 15px; display: inline-block;"></i>
                         <h3 style="color: white; margin-top: 0; font-size: 18px;">نشست منقضی شده</h3>
-                        <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان ${pName} شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب ${pName} شوید.</p>
+                        <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 25px;">نشست پیام‌رسان بله شما منقضی شده یا هنوز ایجاد نشده است. برای ارسال پیام، ابتدا باید وارد حساب بله شوید.</p>
                         <div style="display: flex; gap: 10px;">
-                            <button id="auth-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست ${pName}</button>
+                            <button id="auth-redirect-btn" class="glow-btn" style="flex: 1; width: auto; padding: 12px; font-size: 14px; justify-content: center; margin: 0;">ساخت نشست بله</button>
                             <button id="auth-cancel-btn" style="flex: 1; width: auto; padding: 12px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 30px; font-weight: bold; font-family: inherit; cursor: pointer; transition: 0.3s; font-size: 14px; margin: 0;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background=\'transparent\'">انصراف</button>
                         </div>
                     </div>
@@ -3417,7 +3212,7 @@ async function startSending() {
         });
         const out = await res.json();
         
-        const taskName = `ارسال گروهی ${platform === 'rubika' ? 'روبیکا' : platform === 'bale' ? 'بله' : 'واتساپ'}`;
+        const taskName = `ارسال گروهی بله`;
         
         activeTasks[taskId] = {
             name: taskName,
@@ -3577,10 +3372,6 @@ async function saveCrawlerConfig(platform, btn) {
     payload.delay = document.getElementById('config-sheypoor-delay').value;
   } else if (platform === 'bale') {
     payload.delay = document.getElementById('config-bale-delay').value;
-  } else if (platform === 'rubika') {
-    payload.delay = document.getElementById('config-rubika-delay').value;
-  } else if (platform === 'whatsapp') {
-    payload.delay = document.getElementById('config-whatsapp-delay').value;
   }
   
   try {
@@ -3600,146 +3391,6 @@ async function saveCrawlerConfig(platform, btn) {
   }
   
   btn.innerHTML = original;
-}
-
-
-// -----------------------------------------------------------------------------
-// WhatsApp Auth Logic
-// -----------------------------------------------------------------------------
-
-async function checkWhatsappSessionUI() {
-    const btn   = document.querySelector('#whatsapp-session-action button');
-    const badge = document.getElementById('badge-whatsapp');
-    const form  = document.getElementById('whatsapp-session-form');
-    const actionDiv = document.getElementById('whatsapp-session-action');
-
-    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite; margin-left:5px;"></i> در حال بررسی...';
-
-    try {
-        const res = await fetch('api/settings.php?action=get_whatsapp_token');
-        const data = await res.json();
-
-        if (data.status === 'success') {
-            badge.innerHTML = `<span style="color:#4ade80;font-weight:bold;">
-                <i class="ph ph-check-circle"></i> متصل و فعال <i class="ph ph-x" style="color:#ff4d4f;cursor:pointer;margin-right:10px;" onclick="deleteWhatsappSession()" title="حذف نشست"></i>
-            </span>`;
-            btn.innerHTML = 'بررسی مجدد وضعیت';
-            form.style.display = 'none';
-            document.getElementById('card-whatsapp').style.borderColor = 'rgba(74,222,128,0.4)';
-            document.getElementById('card-whatsapp').style.boxShadow = '0 0 20px rgba(74,222,128,0.1)';
-        } else {
-            badge.innerHTML = `<span style="color:#ff4d4f;font-weight:bold;"><i class="ph ph-warning-circle"></i> یافت نشد / منقضی</span>`;
-            actionDiv.style.display = 'none';
-            form.style.display = 'block';
-            document.getElementById('card-whatsapp').style.borderColor = 'rgba(255,77,79,0.4)';
-        }
-        checkDashboardSession();
-    } catch (e) {
-        alert("خطا در ارتباط با سرور");
-        btn.innerHTML = 'بررسی وضعیت نشست واتساپ';
-    }
-}
-
-async function requestWhatsappCode() {
-    const phone = document.getElementById('whatsapp-phone-input').value;
-    if (!phone || phone.length < 10) {
-        alert("لطفاً یک شماره موبایل معتبر وارد کنید.");
-        return;
-    }
-
-    const btn = document.querySelector('#whatsapp-phone-step button');
-    const originalText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال دریافت کد اتصال...';
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 85000);
-
-    try {
-        const res = await fetch('api/settings.php?action=request_whatsapp_code', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ phone }),
-            signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        const data = await res.json();
-
-        if (data.status === 'success') {
-            document.getElementById('whatsapp-pairing-code').innerText = data.code;
-            document.getElementById('whatsapp-phone-step').style.display = 'none';
-            document.getElementById('whatsapp-code-step').style.display = 'block';
-            if (whatsappPollingInterval) clearInterval(whatsappPollingInterval);
-            whatsappPollingInterval = setInterval(checkWhatsappStatusContinuous, 2000);
-        } else {
-            alert(data.message || "خطا در دریافت کد اتصال");
-            btn.disabled = false;
-            btn.innerHTML = originalText;
-        }
-    } catch (e) {
-        clearTimeout(timeoutId);
-        if (e.name === 'AbortError') {
-            alert("زمان پاسخگویی سرویس واتساپ به پایان رسید. لطفاً مجدداً امتحان کنید.");
-        } else {
-            alert("ارتباط با سرور برقرار نشد: " + (e.message || ""));
-        }
-        btn.disabled = false;
-        btn.innerHTML = originalText;
-    }
-}
-
-let whatsappPollingInterval = null;
-
-async function checkWhatsappStatusContinuous() {
-    const btn = document.getElementById('whatsapp-wait-btn');
-    if (btn) btn.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال تایید اتصال...';
-    try {
-        const res = await fetch('api/settings.php?action=check_whatsapp_status');
-        const data = await res.json();
-        
-        if (data.status === 'success') {
-            clearInterval(whatsappPollingInterval);
-            alert("نشست واتساپ با موفقیت فعال شد!");
-            document.getElementById('whatsapp-session-form').style.display = 'none';
-            document.getElementById('whatsapp-session-action').style.display = 'block';
-            checkWhatsappSessionUI();
-            checkDashboardSession();
-        } else if (data.status === 'error') {
-            clearInterval(whatsappPollingInterval);
-            alert("پروسه ورود متوقف شد یا با خطا مواجه شد.");
-            resetWhatsappAuth();
-        }
-    } catch (e) {
-        // ignore fetch error in interval
-    }
-}
-
-function resetWhatsappAuth() {
-    if (whatsappPollingInterval) clearInterval(whatsappPollingInterval);
-    document.getElementById('whatsapp-phone-step').style.display = 'block';
-    document.getElementById('whatsapp-code-step').style.display = 'none';
-    const btn = document.querySelector('#whatsapp-phone-step button');
-    if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = 'دریافت کد اتصال';
-    }
-    fetch('api/settings.php?action=reset_whatsapp_auth').catch(() => {});
-}
-
-async function deleteWhatsappSession() {
-    const isConfirmed = await customConfirm("آیا مطمئن هستید که می‌خواهید این نشست را حذف کنید؟");
-    if (!isConfirmed) return;
-
-    const badge = document.getElementById('badge-whatsapp');
-    badge.innerHTML = '<i class="ph ph-spinner-gap" style="animation: spin 1s linear infinite;"></i> در حال خروج...';
-
-    try {
-        await fetch('api/settings.php?action=delete_whatsapp_token');
-        checkWhatsappSessionUI();
-        checkDashboardSession();
-    } catch (e) {
-        alert("ارتباط با سرور برقرار نشد");
-    }
 }
 
 
@@ -4801,249 +4452,4 @@ function initBackupDropzones() {
   });
 }
 
-// ==========================================
-// --- Proxy Settings Management ---
-// ==========================================
 
-function escapeProxyHtml(str) {
-  if (str === null || str === undefined) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
-}
-
-async function loadProxySettingsUI() {
-  const badge = document.getElementById('proxy-status-badge');
-  const enableSwitch = document.getElementById('proxy-enable-switch');
-  const typeSelect = document.getElementById('proxy-type');
-  const hostInput = document.getElementById('proxy-host');
-  const portInput = document.getElementById('proxy-port');
-  const userInput = document.getElementById('proxy-username');
-  const passInput = document.getElementById('proxy-password');
-  const resBox = document.getElementById('proxy-test-result');
-
-  if (resBox) resBox.style.display = 'none';
-
-  try {
-    const res = await fetch('api/settings.php?action=get_proxy_settings');
-    const data = await res.json();
-    const isSuccess = data.success === true || data.status === 'success';
-    const p = data.proxy || data.data;
-    if (isSuccess && p) {
-      if (enableSwitch) enableSwitch.checked = !!p.enabled;
-      if (typeSelect) typeSelect.value = p.type || 'socks5';
-      if (hostInput) hostInput.value = p.host || '127.0.0.1';
-      if (portInput) portInput.value = p.port || 1080;
-      if (userInput) userInput.value = p.username || '';
-      if (passInput) passInput.value = p.password || '';
-
-      toggleProxyForm(!!p.enabled);
-
-      if (badge) {
-        if (p.enabled) {
-          badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (<span style="direction: ltr; font-family: Arial, sans-serif !important; display: inline-block;">${escapeProxyHtml(p.type.toUpperCase())}://${escapeProxyHtml(p.host)}:${escapeProxyHtml(p.port.toString())}</span>)</span>`;
-        } else {
-          badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
-        }
-      }
-    }
-  } catch (err) {
-    console.error('Error loading proxy settings:', err);
-    if (badge) {
-      badge.innerHTML = `<span style="color: #ef4444;"><i class="ph ph-warning-circle"></i> خطا در دریافت تنظیمات پروکسی</span>`;
-    }
-  }
-}
-
-function toggleProxyForm(enabled) {
-  const formBody = document.getElementById('proxy-form-body');
-  if (formBody) {
-    formBody.style.transition = 'opacity 0.25s ease';
-    formBody.style.opacity = enabled ? '1' : '0.7';
-  }
-  const badge = document.getElementById('proxy-status-badge');
-  if (badge) {
-    const type = document.getElementById('proxy-type')?.value || 'socks5';
-    const host = document.getElementById('proxy-host')?.value || '127.0.0.1';
-    const port = document.getElementById('proxy-port')?.value || '1080';
-    if (enabled) {
-      badge.innerHTML = `<span style="color: #22c55e; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-check-circle-fill"></i> فعال (<span style="direction: ltr; font-family: Arial, sans-serif !important; display: inline-block;">${escapeProxyHtml(type.toUpperCase())}://${escapeProxyHtml(host)}:${escapeProxyHtml(port)}</span>)</span>`;
-    } else {
-      badge.innerHTML = `<span style="color: #94a3b8; display: inline-flex; align-items: center; gap: 4px;"><i class="ph ph-prohibit"></i> غیرفعال (ترافیک مستقیم بدون پروکسی)</span>`;
-    }
-  }
-}
-
-async function saveProxySettingsUI(btn) {
-  const enableSwitch = document.getElementById('proxy-enable-switch');
-  const typeSelect = document.getElementById('proxy-type');
-  const hostInput = document.getElementById('proxy-host');
-  const portInput = document.getElementById('proxy-port');
-  const userInput = document.getElementById('proxy-username');
-  const passInput = document.getElementById('proxy-password');
-
-  const hostVal = hostInput ? hostInput.value.trim() : '127.0.0.1';
-  const portVal = portInput ? parseInt(portInput.value, 10) : 1080;
-
-  if (!hostVal) {
-    showToast('خطای ورودی', 'لطفاً آدرس یا آی‌پی سرور پروکسی را وارد نمایید.', 'error');
-    if (hostInput) hostInput.focus();
-    return;
-  }
-
-  if (isNaN(portVal) || portVal < 1 || portVal > 65535) {
-    showToast('خطای ورودی', 'پورت پروکسی باید عددی بین 1 تا 65535 باشد.', 'error');
-    if (portInput) portInput.focus();
-    return;
-  }
-
-  // If user entered a host and clicks save, ensure enableSwitch is checked if it was off
-  if (hostVal && enableSwitch && !enableSwitch.checked) {
-    enableSwitch.checked = true;
-    toggleProxyForm(true);
-  }
-
-  const payload = {
-    enabled: enableSwitch ? !!enableSwitch.checked : true,
-    type: typeSelect ? typeSelect.value : 'socks5',
-    host: hostVal,
-    port: portVal,
-    username: userInput ? userInput.value.trim() : '',
-    password: passInput ? passInput.value : '',
-    remote_dns: true
-  };
-
-  const originalContent = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="ph ph-spinner-gap spin"></i> در حال ذخیره و اعمال...';
-  }
-
-  try {
-    const res = await fetch('api/settings.php?action=save_proxy_settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    const isSuccess = data.success === true || data.status === 'success';
-
-    if (isSuccess) {
-      showToast('ذخیره موفق', data.message || 'تنظیمات پروکسی با موفقیت ذخیره و روی واتساپ اعمال شد.', 'success');
-      await loadProxySettingsUI();
-    } else {
-      showToast('خطا در ذخیره', data.error || data.message || 'ذخیره تنظیمات با شکست مواجه شد.', 'error');
-    }
-  } catch (err) {
-    console.error('Error saving proxy settings:', err);
-    showToast('خطای ارتباط', 'عدم برقراری ارتباط با سرور: ' + err.message, 'error');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = originalContent;
-    }
-  }
-}
-
-async function testProxyConnectionUI(btn) {
-  const typeSelect = document.getElementById('proxy-type');
-  const hostInput = document.getElementById('proxy-host');
-  const portInput = document.getElementById('proxy-port');
-  const userInput = document.getElementById('proxy-username');
-  const passInput = document.getElementById('proxy-password');
-  const resBox = document.getElementById('proxy-test-result');
-
-  const hostVal = hostInput ? hostInput.value.trim() : '127.0.0.1';
-  const portVal = portInput ? parseInt(portInput.value, 10) : 1080;
-
-  if (!hostVal) {
-    showToast('خطای ورودی', 'لطفاً آدرس یا آی‌پی سرور پروکسی را وارد نمایید.', 'error');
-    return;
-  }
-
-  const payload = {
-    type: typeSelect ? typeSelect.value : 'socks5',
-    host: hostVal,
-    port: portVal,
-    username: userInput ? userInput.value.trim() : '',
-    password: passInput ? passInput.value : ''
-  };
-
-  if (resBox) {
-    resBox.style.display = 'block';
-    resBox.style.background = 'rgba(0, 240, 255, 0.08)';
-    resBox.style.border = '1px solid rgba(0, 240, 255, 0.25)';
-    resBox.style.color = '#00f0ff';
-    resBox.innerHTML = '<div style="display: flex; align-items: center; gap: 8px;"><i class="ph ph-spinner-gap spin" style="font-size: 16px;"></i> در حال بررسی اتصال به پروکسی...</div>';
-  }
-
-  const originalContent = btn ? btn.innerHTML : '';
-  if (btn) {
-    btn.disabled = true;
-    btn.innerHTML = '<i class="ph ph-spinner-gap spin"></i> در حال تست...';
-  }
-
-  try {
-    const res = await fetch('api/settings.php?action=test_proxy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    const isSuccess = data.success === true || data.status === 'success';
-
-    if (resBox) {
-      if (isSuccess) {
-        resBox.style.background = 'rgba(34, 197, 94, 0.12)';
-        resBox.style.border = '1px solid rgba(34, 197, 94, 0.35)';
-        resBox.style.color = '#4ade80';
-        const lat = data.latency_ms !== undefined ? data.latency_ms : data.latency;
-        const latencyText = lat !== undefined ? `${lat} ms` : '';
-        resBox.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <i class="ph ph-check-circle-fill" style="font-size: 18px; color: #22c55e;"></i>
-              <span>${escapeProxyHtml(data.message || 'اتصال موفق')}</span>
-            </div>
-            ${latencyText ? `<span style="direction: ltr; font-family: Arial, sans-serif !important; background: rgba(0,0,0,0.35); padding: 2px 10px; border-radius: 6px; font-weight: bold; border: 1px solid rgba(34,197,94,0.3); font-size: 11.5px;">${escapeProxyHtml(latencyText)}</span>` : ''}
-          </div>`;
-        showToast('تست موفق پروکسی', `اتصال برقرار شد${latencyText ? ` (${latencyText})` : ''}`, 'success');
-      } else {
-        resBox.style.background = 'rgba(239, 68, 68, 0.12)';
-        resBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
-        resBox.style.color = '#f87171';
-        const errDetail = data.error || data.message || 'پروکسی پاسخگو نیست. لطفاً آدرس و پورت را بررسی کنید.';
-        resBox.innerHTML = `
-          <div style="display: flex; align-items: flex-start; gap: 8px;">
-            <i class="ph ph-warning-circle-fill" style="font-size: 18px; color: #ef4444; flex-shrink: 0; margin-top: 1px;"></i>
-            <div>
-              <strong>خطا در برقراری ارتباط با پروکسی:</strong>
-              <div style="margin-top: 4px; font-size: 12px; line-height: 1.5; opacity: 0.9;">${escapeProxyHtml(errDetail)}</div>
-            </div>
-          </div>`;
-        showToast('خطای تست پروکسی', errDetail, 'error');
-      }
-    }
-  } catch (err) {
-    console.error('Error testing proxy:', err);
-    if (resBox) {
-      resBox.style.background = 'rgba(239, 68, 68, 0.12)';
-      resBox.style.border = '1px solid rgba(239, 68, 68, 0.35)';
-      resBox.style.color = '#f87171';
-      resBox.innerHTML = `
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <i class="ph ph-warning-circle-fill" style="font-size: 18px; color: #ef4444;"></i>
-          <span>خطای شبکه در فراخوانی ای‌پی‌آی سرور: ${escapeProxyHtml(err.message)}</span>
-        </div>`;
-    }
-    showToast('خطای ارتباط', err.message, 'error');
-  } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.innerHTML = originalContent;
-    }
-  }
-}

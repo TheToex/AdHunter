@@ -25,11 +25,7 @@ $divar_cookie_file = '/var/www/sessions/crawlers/divar/divar_cookies.json';
 $sheypoor_config_file = __DIR__ . '/../../../crawlers/Sheypoor_Crawler/crawler_settings.json';
 $sheypoor_cookie_file = '/var/www/sessions/crawlers/sheypoor/sheypoor_cookies.json';
 $bale_config_file = '/var/www/sessions/senders/bale/settings.json';
-$rubika_config_file = '/var/www/sessions/senders/rubika/settings.json';
-$whatsapp_config_file = '/var/www/sessions/senders/whatsapp/settings.json';
-$proxy_settings_file = '/var/www/sessions/proxy_settings.json';
 $bale_session_dir = '/var/www/sessions/senders/bale/';
-$rubika_session_dir = '/var/www/sessions/senders/rubika/';
 
 // Helper to escape SQL values
 function sqlEscapeVal($pdo, $val) {
@@ -130,27 +126,12 @@ if ($action === 'download_full') {
         if (file_exists($bale_config_file)) {
             $zip->addFile($bale_config_file, 'configs/bale_settings.json');
         }
-        if (file_exists($rubika_config_file)) {
-            $zip->addFile($rubika_config_file, 'configs/rubika_settings.json');
-        }
-        if (file_exists($whatsapp_config_file)) {
-            $zip->addFile($whatsapp_config_file, 'configs/whatsapp_settings.json');
-        }
-        if (file_exists($proxy_settings_file)) {
-            $zip->addFile($proxy_settings_file, 'configs/proxy_settings.json');
-        }
 
-        // E. Sender Sessions (Bale & Rubika account session files)
+        // E. Sender Sessions (Bale account session files)
         $baleFiles = glob($bale_session_dir . '*_account.bale');
         if (!empty($baleFiles)) {
             foreach ($baleFiles as $bf) {
                 $zip->addFile($bf, 'sessions/bale/' . basename($bf));
-            }
-        }
-        $rubikaFiles = glob($rubika_session_dir . '*_account.rp');
-        if (!empty($rubikaFiles)) {
-            foreach ($rubikaFiles as $rf) {
-                $zip->addFile($rf, 'sessions/rubika/' . basename($rf));
             }
         }
 
@@ -165,8 +146,7 @@ if ($action === 'download_full') {
                 "crawls_count" => count($crawls),
                 "users_count" => count($users),
                 "has_divar_token" => file_exists($divar_cookie_file),
-                "bale_accounts" => count($baleFiles ?: []),
-                "rubika_accounts" => count($rubikaFiles ?: [])
+                "bale_accounts" => count($baleFiles ?: [])
             ]
         ];
         $zip->addFromString('backup_manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
@@ -483,31 +463,6 @@ if ($action === 'restore_full') {
                 @file_put_contents($bale_config_file, $baleCfg);
                 $configsRestored++;
             }
-            // Rubika Settings
-            $rubikaCfg = $zip->getFromName('configs/rubika_settings.json');
-            if ($rubikaCfg !== false) {
-                $dir = dirname($rubika_config_file);
-                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
-                @file_put_contents($rubika_config_file, $rubikaCfg);
-                $configsRestored++;
-            }
-            // WhatsApp Settings
-            $whatsappCfg = $zip->getFromName('configs/whatsapp_settings.json');
-            if ($whatsappCfg !== false) {
-                $dir = dirname($whatsapp_config_file);
-                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
-                @file_put_contents($whatsapp_config_file, $whatsappCfg);
-                $configsRestored++;
-            }
-            // Proxy Settings
-            $proxyCfg = $zip->getFromName('configs/proxy_settings.json');
-            if ($proxyCfg !== false) {
-                $dir = dirname($proxy_settings_file);
-                if (!is_dir($dir)) { @mkdir($dir, 0777, true); }
-                @file_put_contents($proxy_settings_file, $proxyCfg);
-                @chmod($proxy_settings_file, 0666);
-                $configsRestored++;
-            }
 
             // Restore Bale Sessions
             for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -516,11 +471,6 @@ if ($action === 'restore_full') {
                     $bFileContent = $zip->getFromIndex($i);
                     $destPath = $bale_session_dir . basename($name);
                     @file_put_contents($destPath, $bFileContent);
-                    $configsRestored++;
-                } elseif (str_starts_with($name, 'sessions/rubika/') && str_ends_with($name, '.rp')) {
-                    $rFileContent = $zip->getFromIndex($i);
-                    $destPath = $rubika_session_dir . basename($name);
-                    @file_put_contents($destPath, $rFileContent);
                     $configsRestored++;
                 }
             }

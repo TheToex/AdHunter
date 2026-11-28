@@ -235,7 +235,7 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <select autocomplete="off" class="custom-select" dir="rtl" id="crawler-platform" onchange="showCrawlerForm()" style="padding-right: 45px;">
 <option disabled="" hidden="" selected="" value="">انتخاب کنید</option>
 <option value="divar">دیوار</option>
-<option value="sheypoor">شیپور (در حال توسعه)</option>
+<option value="sheypoor">شیپور</option>
 </select>
 </div>
 </div>
@@ -569,8 +569,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <label class="noselect" style="display: block; color: var(--text-main); font-size: 14px; margin-bottom: 5px;">پلتفرم ارسال:</label>
 <div style="position: relative; margin-bottom: 25px;"><i class="ph ph-paper-plane-tilt" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 20px; z-index: 10;"></i><select class="custom-select" dir="rtl" id="sender-platform" style="padding-right: 45px;">
 <option selected="" value="bale">بله</option>
-<option value="rubika">روبیکا</option>
-<option value="whatsapp">واتساپ</option>
 </select>
 </div>
 <h3 class="noselect" style="margin-top: 0; margin-bottom: 12px; font-size: 15px; color: var(--accent); display: flex; align-items: center; gap: 8px;"><i class="ph ph-text-aa" style="font-size: 18px;"></i> متن پیام</h3>
@@ -776,7 +774,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div class="inner-nav-item" id="nav-settings-crawler" onclick="switchSettingsTab('crawler')">پیکربندی کاوشگرها</div>
 <div class="inner-nav-item" id="nav-settings-platforms" onclick="switchSettingsTab('platforms')">پیکربندی پیام‌رسان‌ها</div>
 <div class="inner-nav-item active" id="nav-settings-sessions" onclick="switchSettingsTab('sessions')">نشست‌ها</div>
-<div class="inner-nav-item" id="nav-settings-proxy" onclick="switchSettingsTab('proxy')">مدیریت پروکسی‌ها</div>
 <div class="inner-nav-item" id="nav-settings-backup" onclick="switchSettingsTab('backup')">بکاپ و بازگردانی</div>
 </div>
 </div>
@@ -844,26 +841,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
                 در این بخش می‌توانید سرعت، تاخیر و سایر تنظیمات ربات‌های ارسال پیام را شخصی‌سازی کنید.
               </p>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
-<!-- Rubika Config Card -->
-<div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
-<div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-<img height="32" src="assets/images/rubika_logo.png" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));" width="32"/>
-<div>
-<h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان روبیکا</h4>
-<div class="status-text">روبیکا</div>
-</div>
-</div>
-<div style="margin-bottom: 15px;">
-<label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
-<div style="display: flex; align-items: center; gap: 10px;">
-<button onclick="document.getElementById('config-rubika-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
-<input class="custom-input" id="config-rubika-delay" lang="en" min="0" step="1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="15"/>
-<button onclick="document.getElementById('config-rubika-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
-</div>
-<div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
-</div>
-<button class="glow-btn" onclick="saveCrawlerConfig('rubika', this)" style="width: 100%;">ذخیره تنظیمات</button>
-</div>
 <!-- Bale Config Card -->
 <div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
 <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
@@ -883,27 +860,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 <div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
 </div>
 <button class="glow-btn" onclick="saveCrawlerConfig('bale', this)" style="width: 100%;">ذخیره تنظیمات</button>
-</div>
-
-
-<div class="card" style="padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
-<div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-<img height="32" src="assets/images/whatsapp_logo.svg" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(37, 211, 102, 0.4));" width="32"/>
-<div>
-<h4 style="margin: 0; font-size: 15px;">تنظیمات پیام‌رسان واتساپ</h4>
-<div class="status-text">واتساپ</div>
-</div>
-</div>
-<div style="margin-bottom: 15px;">
-<label style="display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 8px;">تأخیر بین ارسال پیام‌ها (ثانیه)</label>
-<div style="display: flex; align-items: center; gap: 10px;">
-<button onclick="document.getElementById('config-whatsapp-delay').stepDown()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-minus"></i></button>
-<input class="custom-input" id="config-whatsapp-delay" lang="en" min="0" step="1" style="font-family: Arial, sans-serif !important; width: 100%; direction: ltr; text-align: center;" type="number" value="15"/>
-<button onclick="document.getElementById('config-whatsapp-delay').stepUp()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; width: 35px; height: 35px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'"><i class="ph ph-plus"></i></button>
-</div>
-<div style="font-size: 11px; color: var(--text-muted); margin-top: 5px;">* عدد کمتر = سرعت بیشتر (خطر مسدودی حساب)</div>
-</div>
-<button class="glow-btn" onclick="saveCrawlerConfig('whatsapp', this)" style="width: 100%;">ذخیره تنظیمات</button>
 </div>
 </div>
 </div>
@@ -1006,49 +962,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 </div>
-<!-- Rubika Card -->
-<div id="card-rubika" style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;">
-<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-<div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
-<img height="32" src="assets/images/rubika_logo.png" style="border-radius: 8px; filter: drop-shadow(0 0 5px rgba(29, 177, 101, 0.4));" width="32"/>
-</div>
-<div>
-<h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">روبیکا</h4>
-<div id="badge-rubika" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
-</div>
-</div>
-</div>
-<!-- Action Area -->
-<div id="rubika-session-action">
-<button class="glow-btn" onclick="checkRubikaSessionUI()" style="width: 100%;">بررسی وضعیت نشست روبیکا</button>
-</div>
-<!-- Input Form (Hidden by default) -->
-<div id="rubika-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
-<!-- Auto Login (SMS) -->
-<div id="rubika-auto-login">
-<p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال خودکار به روبیکا، شماره موبایل خود را وارد کنید تا کد تایید ارسال شود:</p>
-<div id="rubika-phone-step">
-<input autocomplete="off" class="custom-input" id="input-rubika-phone" placeholder="مثلاً 09123456789" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr;" type="text"/>
-<button class="glow-btn" onclick="requestRubikaCode()" style="width: 100%;">ارسال کد تایید پیامکی</button>
-</div>
-<div id="rubika-code-step" style="display: none;">
-<input autocomplete="off" class="custom-input" id="input-rubika-code" placeholder="کد 6 رقمی پیامک شده" style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: center; letter-spacing: 5px; font-weight: bold;" type="text"/>
-<button class="glow-btn" onclick="verifyRubikaCode()" style="width: 100%;">تایید و اتصال به روبیکا</button>
-<button onclick="resetRubikaAuth()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;">تغییر شماره / تلاش مجدد</button>
-</div>
-</div>
-<div style="text-align: center; margin: 15px 0;">
-<span style="font-size: 11px; color: rgba(255,255,255,0.2);">──────── یا ────────</span>
-</div>
-<!-- Manual Login -->
-<div id="rubika-manual-login">
-<p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">در صورت بروز مشکل در پیامک، توکن (Token) خود را مستقیماً وارد کنید:</p>
-<input autocomplete="off" class="custom-input" id="input-rubika-token" placeholder="eyJhGciOiJIUzI1Ni..." style="width: 100%; font-size: 12px; padding: 10px; margin-bottom: 10px; direction: ltr; font-family: monospace;" type="text"/>
-<button onclick="saveRubikaTokenUI()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: rgba(255,255,255,0.05); color: white; border: 1px solid rgba(255,255,255,0.1); cursor: pointer;">ثبت توکن دستی</button>
-</div>
-</div>
-</div>
 <!-- Bale Card -->
 <div id="card-bale" style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;">
 <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
@@ -1093,49 +1006,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 <!-- Placeholder for future sites -->
-
-<div id="card-whatsapp" style="background: rgba(18, 23, 33, 0.6); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 15px; padding: 25px; transition: 0.3s;">
-<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
-<div style="display: flex; align-items: center; gap: 12px;">
-<div style="width: 45px; height: 45px; background: rgba(0,0,0,0.3); border-radius: 12px; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05);">
-<img height="28" src="assets/images/whatsapp_logo.svg" style="border-radius: 6px;" width="28"/>
-</div>
-<div>
-<h4 class="noselect" style="margin: 0 0 5px 0; font-size: 15px; color: white;">واتساپ</h4>
-<div id="badge-whatsapp" style="font-size: 11px; color: var(--text-muted);">نیاز به بررسی</div>
-</div>
-</div>
-</div>
-<div id="whatsapp-session-action">
-<button class="glow-btn" onclick="checkWhatsappSessionUI()" style="width: 100%;">بررسی وضعیت نشست واتساپ</button>
-</div>
-<div id="whatsapp-session-form" style="display: none; margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
-<div id="whatsapp-auto-login">
-<p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6;">جهت اتصال به واتساپ، شماره موبایل خود را وارد کنید تا کد اتصال تولید شود:</p>
-<div id="whatsapp-phone-step">
-<input autocomplete="off" class="custom-input" id="whatsapp-phone-input" placeholder="مثال: 09123456789 یا 989..." style="width: 100%; padding: 12px; margin-bottom: 10px; direction: ltr; text-align: left;" type="text"/>
-<button class="glow-btn" onclick="requestWhatsappCode()" style="width: 100%;">دریافت کد اتصال</button>
-</div>
-<div id="whatsapp-code-step" style="display: none; text-align: center;">
-<div style="font-size: 13px; color: #4ade80; font-weight: bold; margin-bottom: 10px;">کد اتصال شما تولید شد (کد پیامک نمی‌شود):</div>
-<div id="whatsapp-pairing-code" style="font-size: 26px; font-weight: bold; letter-spacing: 6px; color: #25d366; background: rgba(0,0,0,0.6); border: 1px dashed rgba(37, 211, 102, 0.4); padding: 15px; border-radius: 12px; margin-bottom: 15px; font-family: monospace;">----</div>
-<div style="background: rgba(37, 211, 102, 0.08); border: 1px solid rgba(37, 211, 102, 0.25); border-radius: 10px; padding: 12px 16px; margin-bottom: 15px; text-align: right; font-size: 12px; line-height: 1.9; color: #e2e8f0;">
-  <div style="font-weight: bold; color: #25d366; margin-bottom: 5px; display: flex; align-items: center; gap: 6px;">
-    <i class="ph ph-device-mobile" style="font-size: 16px;"></i> مراحل وارد کردن کد در واتساپ گوشی:
-  </div>
-  <ol style="margin: 0; padding-right: 18px; color: var(--text-muted);">
-    <li>در گوشی خود وارد برنامه <b>WhatsApp</b> شوید.</li>
-    <li>به منوی <b>تنظیمات (Settings) &gt; دستگاه‌های متصل (Linked devices)</b> بروید.</li>
-    <li>روی <b>اتصال یک دستگاه (Link a device)</b> بزنید.</li>
-    <li>پایین صفحه گزینه <b>اتصال با شماره تلفن (Link with phone number instead)</b> را لمس کنید و <b>کد بالا</b> را وارد نمایید.</li>
-  </ol>
-</div>
-<button class="glow-btn" id="whatsapp-wait-btn" onclick="checkWhatsappStatusContinuous()" style="width: 100%;">در حال انتظار برای تایید شما در گوشی...</button>
-<button onclick="resetWhatsappAuth()" style="width: 100%; padding: 10px; font-size: 12px; border-radius: 8px; background: transparent; color: var(--text-muted); border: none; cursor: pointer; margin-top: 5px;">تغییر شماره / تلاش مجدد</button>
-</div>
-</div>
-</div>
-</div>
 <div style="background: rgba(18, 23, 33, 0.3); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 15px; padding: 25px; display: flex; align-items: center; justify-content: center; opacity: 0.5;">
 <div style="text-align: center;">
 <i class="ph ph-plus" style="font-size: 24px; color: var(--text-muted); margin-bottom: 5px;"></i>
@@ -1143,112 +1013,6 @@ if (!isset($_SESSION['logged_in']) || $_SESSION['logged_in'] !== true) {
 </div>
 </div>
 </div>
-</div>
-<!-- Proxy Settings Tab -->
-<div id="settings-tab-proxy" style="display: none;">
-  <div style="margin-bottom: 20px;">
-    <h3 class="noselect" style="margin: 0 0 6px 0; font-size: 16px; display: flex; align-items: center; gap: 8px;">
-      <i class="ph ph-shield-check" style="font-size: 20px; color: var(--accent); transform: translateY(-1px);"></i>
-      مدیریت و پیکربندی پروکسی (Proxy Settings)
-    </h3>
-    <p style="color: var(--text-muted); font-size: 13.5px; margin: 0; line-height: 1.6;">
-      پیکربندی پروکسی برای عبور ترافیک سیستم و پلتفرم‌ها از فیلترینگ و تحریم‌ها. با فعال‌سازی، کلیه تبادلات شبکه از طریق این پروکسی هدایت می‌شوند.
-    </p>
-  </div>
-
-  <div class="proxy-tab-wrapper" style="display: grid; grid-template-columns: 1fr; max-width: 780px; gap: 20px;">
-    <!-- Main Proxy Card -->
-    <div class="card proxy-settings-card" id="card-proxy-settings" style="padding: 24px; background: rgba(18, 23, 33, 0.65); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.35);">
-      
-      <!-- Header status bar inside card -->
-      <div class="proxy-card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.07); flex-wrap: wrap; gap: 12px;">
-        <div class="proxy-card-header-left" style="display: flex; align-items: center; gap: 12px;">
-          <div style="width: 44px; height: 44px; border-radius: 12px; background: rgba(0, 240, 255, 0.1); border: 1px solid rgba(0, 240, 255, 0.3); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <i class="ph ph-globe-hemisphere-west" style="font-size: 24px; color: var(--accent);"></i>
-          </div>
-          <div>
-            <h4 style="margin: 0; font-size: 15px; color: white;">پروکسی سراسری سیستم</h4>
-            <div id="proxy-status-badge" style="font-size: 11.5px; color: var(--text-muted); margin-top: 2px;">
-              <span style="color: #94a3b8;"><i class="ph ph-circle"></i> وضعیت: بررسی نشده</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Master Switch -->
-        <label class="proxy-master-switch" style="display: flex; align-items: center; gap: 10px; cursor: pointer; background: rgba(0,0,0,0.3); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); user-select: none;">
-          <input type="checkbox" id="proxy-enable-switch" onchange="toggleProxyForm(this.checked)" style="width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;">
-          <span style="font-size: 13px; font-weight: bold; color: white;">فعال‌سازی پروکسی</span>
-        </label>
-      </div>
-
-      <!-- Form Fields -->
-      <div id="proxy-form-body">
-        <div class="proxy-grid-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
-          <!-- Proxy Type -->
-          <div>
-            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">نوع پروتکل (Protocol):</label>
-            <div style="position: relative;">
-              <select id="proxy-type" class="custom-input custom-select" style="width: 100%; font-size: 13.5px; padding-left: 12px; padding-right: 40px; cursor: pointer;">
-                <option value="socks5" selected>SOCKS5</option>
-                <option value="http">HTTP</option>
-              </select>
-              <i class="ph ph-brackets-curly" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-            </div>
-          </div>
-
-          <!-- Port -->
-          <div>
-            <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">پورت سرور (Port):</label>
-            <div style="position: relative;">
-              <input type="number" id="proxy-port" class="custom-input" placeholder="1080" value="1080" min="1" max="65535" lang="en" style="width: 100%; direction: ltr; font-family: Arial, sans-serif !important; font-size: 14px; padding-left: 12px; padding-right: 40px;">
-              <i class="ph ph-hash" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-            </div>
-          </div>
-        </div>
-
-        <!-- Host -->
-        <div style="margin-bottom: 16px;">
-          <label style="display: block; font-size: 13px; color: var(--text-main); margin-bottom: 7px; font-weight: 500;">آدرس سرور یا آی‌پی (Host / IP):</label>
-          <div style="position: relative;">
-            <input type="text" id="proxy-host" class="custom-input" placeholder="127.0.0.1" value="127.0.0.1" lang="en" style="width: 100%; direction: ltr; font-family: Arial, sans-serif !important; font-size: 14px; padding-left: 12px; padding-right: 40px;">
-            <i class="ph ph-desktop" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 18px; pointer-events: none;"></i>
-          </div>
-          <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 5px; line-height: 1.6;">
-            <i class="ph ph-info" style="color: var(--accent);"></i> نکته داکر: اگر نرم‌افزار پروکسی (v2ray / clash / warp) روی سیستم شما فعال است، مقدار <code style="direction: ltr; display: inline-block; font-family: Arial, monospace !important;">127.0.0.1</code> به صورت خودکار به <code style="direction: ltr; display: inline-block; font-family: Arial, monospace !important;">172.28.0.1</code> نگاشت می‌شود.
-          </div>
-        </div>
-
-        <!-- Auth: Username & Password (Optional) -->
-        <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
-          <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px;">
-            <i class="ph ph-lock-key"></i> احراز هویت پروکسی (اختیاری):
-          </div>
-          <div class="proxy-grid-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-            <div>
-              <input type="text" id="proxy-username" class="custom-input" placeholder="نام کاربری (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
-            </div>
-            <div>
-              <input type="password" id="proxy-password" class="custom-input" placeholder="کلمه عبور (اختیاری)" style="width: 100%; font-size: 13px; direction: ltr;">
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Test Result Box -->
-        <div id="proxy-test-result" style="display: none; margin-bottom: 18px; padding: 12px 16px; border-radius: 10px; font-size: 12.5px;"></div>
-
-        <!-- Buttons -->
-        <div class="proxy-buttons-row" style="display: flex; gap: 12px; flex-wrap: wrap;">
-          <button type="button" class="glow-btn" id="btn-save-proxy" onclick="saveProxySettingsUI(this)" style="flex: 2; min-width: 160px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px;">
-            <i class="ph ph-floppy-disk"></i> ذخیره و اعمال آنی تنظیمات
-          </button>
-          <button type="button" class="glow-btn outline" id="btn-test-proxy" onclick="testProxyConnectionUI(this)" style="flex: 1; min-width: 140px; padding: 11px; font-size: 13px; display: flex; align-items: center; justify-content: center; gap: 7px; border-radius: 10px; border-color: rgba(0, 240, 255, 0.4); color: var(--accent);">
-            <i class="ph ph-plugs-connected"></i> تست اتصال پروکسی
-          </button>
-        </div>
-
-      </div>
-    </div>
-  </div>
 </div>
 <!-- Backup & Restore Tab -->
 <div id="settings-tab-backup" style="display: none;">

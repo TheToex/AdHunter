@@ -675,43 +675,6 @@ aside *::selection {
     overflow-y: visible !important;
     height: auto !important;
   }
-  /* Proxy Settings Responsive (Mobile) */
-  .proxy-settings-card {
-    padding: 16px !important;
-    border-radius: 14px !important;
-  }
-  .proxy-card-header {
-    flex-direction: column !important;
-    align-items: stretch !important;
-    gap: 14px !important;
-  }
-  .proxy-master-switch {
-    width: 100% !important;
-    justify-content: center !important;
-    box-sizing: border-box !important;
-    padding: 10px 14px !important;
-  }
-  .proxy-grid-row {
-    grid-template-columns: 1fr !important;
-    gap: 12px !important;
-  }
-  .proxy-engine-box {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 10px !important;
-  }
-  .proxy-engine-badge {
-    align-self: flex-start !important;
-  }
-  .proxy-buttons-row {
-    flex-direction: column !important;
-    gap: 10px !important;
-  }
-  .proxy-buttons-row button {
-    width: 100% !important;
-    flex: 1 1 100% !important;
-    padding: 12px !important;
-  }
   .sidebar {
     position: fixed;
     top: 0;

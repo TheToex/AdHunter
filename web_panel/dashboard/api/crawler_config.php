@@ -27,8 +27,6 @@ $sheypoor_session_config = '/var/www/sessions/crawlers/sheypoor/crawler_settings
 $sheypoor_local_session_config = __DIR__ . '/../../../sessions/crawlers/sheypoor/crawler_settings.json';
 
 $bale_config_file = '/var/www/sessions/senders/bale/settings.json';
-$rubika_config_file = '/var/www/sessions/senders/rubika/settings.json';
-$whatsapp_config_path = '/var/www/sessions/senders/whatsapp/settings.json';
 
 if ($action === 'get') {
     if ($platform === 'divar') {
@@ -86,30 +84,10 @@ if ($action === 'get') {
         }
         echo json_encode($result);
         exit;
-    } else if ($platform === 'rubika') {
-        $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
-        if (file_exists($rubika_config_file)) {
-            $config = json_decode(file_get_contents($rubika_config_file), true);
-            if (is_array($config) && isset($config['DELAY_BETWEEN_MESSAGES'])) {
-                $result['DELAY_BETWEEN_MESSAGES'] = floatval($config['DELAY_BETWEEN_MESSAGES']);
-            }
-        }
-        echo json_encode($result);
-        exit;
     } else if ($platform === 'bale') {
         $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
         if (file_exists($bale_config_file)) {
             $config = json_decode(file_get_contents($bale_config_file), true);
-            if (is_array($config) && isset($config['DELAY_BETWEEN_MESSAGES'])) {
-                $result['DELAY_BETWEEN_MESSAGES'] = floatval($config['DELAY_BETWEEN_MESSAGES']);
-            }
-        }
-        echo json_encode($result);
-        exit;
-    } else if ($platform === 'whatsapp') {
-        $result = ["DELAY_BETWEEN_MESSAGES" => 15.0];
-        if (file_exists($whatsapp_config_path)) {
-            $config = json_decode(file_get_contents($whatsapp_config_path), true);
             if (is_array($config) && isset($config['DELAY_BETWEEN_MESSAGES'])) {
                 $result['DELAY_BETWEEN_MESSAGES'] = floatval($config['DELAY_BETWEEN_MESSAGES']);
             }
@@ -211,22 +189,6 @@ if ($action === 'save') {
         
         echo json_encode(["status" => "success", "message" => "تنظیمات شیپور با موفقیت ذخیره شد."]);
         exit;
-    } else if ($platform === 'rubika') {
-        $current = ["DELAY_BETWEEN_MESSAGES" => 15.0];
-        if (file_exists($rubika_config_file)) {
-            $current = json_decode(file_get_contents($rubika_config_file), true) ?: $current;
-        }
-        
-        if (isset($data['delay']) && $data['delay'] !== "") {
-            $current['DELAY_BETWEEN_MESSAGES'] = floatval($data['delay']);
-        }
-        
-        $dir = dirname($rubika_config_file);
-        @mkdir($dir, 0777, true);
-        @file_put_contents($rubika_config_file, json_encode($current, JSON_PRETTY_PRINT));
-        
-        echo json_encode(["status" => "success", "message" => "تنظیمات روبیکا با موفقیت ذخیره شد."]);
-        exit;
     } else if ($platform === 'bale') {
         $current = ["DELAY_BETWEEN_MESSAGES" => 15.0];
         if (file_exists($bale_config_file)) {
@@ -242,22 +204,6 @@ if ($action === 'save') {
         @file_put_contents($bale_config_file, json_encode($current, JSON_PRETTY_PRINT));
         
         echo json_encode(["status" => "success", "message" => "تنظیمات بله با موفقیت ذخیره شد."]);
-        exit;
-    } else if ($platform === 'whatsapp') {
-        $current = ["DELAY_BETWEEN_MESSAGES" => 15.0];
-        if (file_exists($whatsapp_config_path)) {
-            $current = json_decode(file_get_contents($whatsapp_config_path), true) ?: $current;
-        }
-        
-        if (isset($data['delay']) && $data['delay'] !== "") {
-            $current['DELAY_BETWEEN_MESSAGES'] = floatval($data['delay']);
-        }
-        
-        $dir = dirname($whatsapp_config_path);
-        @mkdir($dir, 0777, true);
-        @file_put_contents($whatsapp_config_path, json_encode($current, JSON_PRETTY_PRINT));
-        
-        echo json_encode(["status" => "success", "message" => "تنظیمات واتساپ با موفقیت ذخیره شد."]);
         exit;
     } else {
         echo json_encode(["status" => "error", "message" => "Unknown platform"]);

@@ -39,10 +39,16 @@ async def verify_code(phone: str, code: str, transaction_hash: str):
     else:
         phone_int = int(phone)
         
-    client = Client(session_file=f"/sessions/senders/bale/{phone_int}_account.bale")
+    session_path = f"/sessions/senders/bale/{phone_int}_account.bale"
+    client = Client(session_file=session_path)
     try:
         response = await client.validate_code(code=code, transaction_hash=transaction_hash)
         if hasattr(response, 'user'):
+            try:
+                import os
+                os.chmod(session_path, 0o666)
+            except Exception:
+                pass
             return {"status": "success", "session": f"{phone_int}_account.bale"}
         else:
             return {"status": "error", "message": "کد نامعتبر است"}

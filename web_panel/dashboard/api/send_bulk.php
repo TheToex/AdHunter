@@ -4,7 +4,7 @@ require_once '../../auth.php';
 header('Content-Type: application/json');
 
 $input = file_get_contents('php://input');
-$platform = $_GET['platform'] ?? 'rubika';
+$platform = $_GET['platform'] ?? 'bale';
 
 $internal_api_url = "http://sender:8000/api/send_bulk/" . $platform;
 

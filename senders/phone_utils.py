@@ -74,25 +74,17 @@ def normalize_iranian_mobile(raw_phone: Any) -> Optional[str]:
 
     return None
 
-def format_phone_for_platform(mobile_09: str, platform: str) -> str:
+def format_phone_for_platform(mobile_09: str, platform: str = 'bale') -> str:
     """
     Converts a validated 09xxxxxxxxx number into the platform-specific format:
     - bale: +989xxxxxxxxx
-    - rubika: +989xxxxxxxxx
-    - whatsapp: 989xxxxxxxxx
     """
     normalized = normalize_iranian_mobile(mobile_09)
     if not normalized:
         raise ValueError(f"Invalid Iranian mobile format: {mobile_09}")
 
     clean_98 = "98" + normalized[1:]
-    plat = platform.lower()
-    if plat == 'whatsapp':
-        return clean_98
-    elif plat in ('bale', 'rubika'):
-        return "+" + clean_98
-    else:
-        return "+" + clean_98
+    return "+" + clean_98
 
 def filter_and_deduplicate_phones(phones: List[Any]) -> Tuple[List[str], int]:
     """
